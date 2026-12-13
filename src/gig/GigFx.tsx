@@ -1,6 +1,6 @@
 // Theme effects for the Gig tab: a full-window canvas drawn by a worker on an OffscreenCanvas, so drawing never
-// runs on the main thread. Christmas (fx/fxWorker.ts) snows over the panels; Ambient (fx/auroraWorker.ts) and
-// Sci-fi (fx/spaceWorker.ts) draw a sky behind them. This side only tells the worker the window size,
+// runs on the main thread. Christmas (fx/fxWorker.ts) snows over the panels; Ambient (fx/auroraWorker.ts),
+// Sci-fi (fx/spaceWorker.ts) and the stage themes (fx/stageWorker.ts) draw a sky behind them. This side only tells the worker the window size,
 // where the lights hang (under the app's top bar) and the music's level, ten times a second.
 import { useEffect, useRef } from 'react'
 import { engine } from '../audio/engine'
@@ -14,7 +14,10 @@ const makeWorker = (scene: ThemeId) =>
     ? new Worker(new URL('./fx/fxWorker.ts', import.meta.url), { type: 'module' })
     : scene === 'scifi'
       ? new Worker(new URL('./fx/spaceWorker.ts', import.meta.url), { type: 'module' })
-      : new Worker(new URL('./fx/auroraWorker.ts', import.meta.url), { type: 'module' })
+      : scene === 'ambient'
+        ? new Worker(new URL('./fx/auroraWorker.ts', import.meta.url), { type: 'module' })
+        : // Jazz, Blues, Alternative rock, Pop and Party share one worker; its name picks the scene.
+          new Worker(new URL('./fx/stageWorker.ts', import.meta.url), { type: 'module', name: scene })
 
 export function GigFx({ scene }: { scene: ThemeId }) {
   const ref = useRef<HTMLDivElement>(null)

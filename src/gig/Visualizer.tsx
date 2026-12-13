@@ -5,7 +5,7 @@
 //    orange where it's well over the goal and blue where it's well under, with one line of advice.
 //  - Bars: the whole mix as spectrum bars with falling peaks.
 //  - Scope: the mix's waveform on a glowing phosphor screen.
-//  - Flow: a slow, swirling feedback picture around a ring that breathes with the sound (snow for Christmas, a star warp for Sci-fi, warm motes for Ambient).
+//  - Flow: a slow, swirling feedback picture around a ring that breathes with the sound (snow for Christmas, a star warp for Sci-fi and Alternative rock, confetti for Pop and Party, warm motes for the rest).
 // Every mode shows where the loop is (the line along the bottom) and the beat in the bar (four dots).
 // Drawn on a 2D canvas at 30 frames a second, only while it's on screen and the window is visible; the analysers
 // run in the browser's audio engine, so the audio itself does no extra work.
@@ -33,11 +33,16 @@ interface Palette {
   bars: [string, string, string]
   ring: string[]
   /** What drifts through the Flow picture: snow (Christmas), a warp of stars (Sci-fi) or warm motes (Ambient). */
-  particles: 'snow' | 'stars' | 'motes'
+  particles: 'snow' | 'stars' | 'motes' | 'confetti'
 }
 const PALETTES: Record<ThemeId, Palette> = {
   ambient: { bg: '#090c13', guitar: '#f2b84b', loops: '#35d0c0', pads: '#a07cf0', bars: ['#1aa89c', '#7d6cf0', '#f2b84b'], ring: ['#35d0c0', '#7d6cf0', '#f2b84b', '#5aa7f0'], particles: 'motes' },
   xmas: { bg: '#0c090b', guitar: '#ffd166', loops: '#ef4444', pads: '#22c55e', bars: ['#16a34a', '#ef4444', '#ffd166'], ring: ['#ef4444', '#22c55e', '#ffd166', '#f8fafc'], particles: 'snow' },
+  jazz: { bg: '#100a08', guitar: '#f2c063', loops: '#c8553d', pads: '#e8d5b0', bars: ['#8c3b2b', '#c8553d', '#f2c063'], ring: ['#f2c063', '#c8553d', '#e8d5b0', '#9a6a3a'], particles: 'motes' },
+  blues: { bg: '#070b16', guitar: '#ffb347', loops: '#3d7bff', pads: '#7fd1ff', bars: ['#1f4fbf', '#3d7bff', '#ffb347'], ring: ['#3d7bff', '#ffb347', '#7fd1ff', '#e6eeff'], particles: 'motes' },
+  altrock: { bg: '#0b0707', guitar: '#ff3b2f', loops: '#e8e2d6', pads: '#ff9a2f', bars: ['#7a1410', '#ff3b2f', '#ff9a2f'], ring: ['#ff3b2f', '#ff9a2f', '#e8e2d6', '#7a1410'], particles: 'stars' },
+  pop: { bg: '#120a1c', guitar: '#ff6fb5', loops: '#6fd8ff', pads: '#ffd36f', bars: ['#b05cff', '#ff6fb5', '#ffd36f'], ring: ['#ff6fb5', '#6fd8ff', '#ffd36f', '#b05cff'], particles: 'confetti' },
+  party: { bg: '#0a0614', guitar: '#ffe14d', loops: '#ff3dbb', pads: '#3dffb5', bars: ['#7a3dff', '#ff3dbb', '#ffe14d'], ring: ['#ff3dbb', '#3dffb5', '#ffe14d', '#3da8ff'], particles: 'confetti' },
   scifi: { bg: '#05060f', guitar: '#ff5cd6', loops: '#22e4ff', pads: '#a3ff5c', bars: ['#22e4ff', '#8b5cff', '#ff5cd6'], ring: ['#22e4ff', '#ff5cd6', '#8b5cff', '#e0f7ff'], particles: 'stars' },
 }
 
@@ -462,6 +467,19 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
           g!.moveTo(W / 2 + c * d0 * reach, H / 2 + sn * d0 * reach)
           g!.lineTo(W / 2 + c * f.y * reach, H / 2 + sn * f.y * reach)
           g!.stroke()
+        }
+      } else if (pal.particles === 'confetti') {
+        // Confetti tumbling down: a flat piece of paper turning, so its width swings with time.
+        for (const f of flakes) {
+          f.y += f.v * 0.8 * (1 + bass * 2)
+          f.x += Math.sin(now / 900 + f.p) * 0.0008
+          if (f.y > 1.02) {
+            f.y = -0.02
+            f.x = Math.random()
+          }
+          g!.fillStyle = pal.ring[Math.floor(f.p * 10) % pal.ring.length]
+          const w = Math.abs(Math.sin(now / 300 + f.p * 5)) * (f.r + 1.5) * dpr
+          g!.fillRect(f.x * W - w / 2, f.y * H, w, (f.r + 1) * 1.6 * dpr)
         }
       } else {
         // Warm motes rising slowly, like dust in a sunbeam; they glow brighter with the music.

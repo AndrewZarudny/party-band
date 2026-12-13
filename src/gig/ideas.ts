@@ -246,7 +246,181 @@ export const SCIFI_IDEAS: GigIdea[] = [
   },
 ]
 
-export const ideasFor = (theme: ThemeId): GigIdea[] => (theme === 'xmas' ? XMAS_IDEAS : theme === 'scifi' ? SCIFI_IDEAS : BUILT_IN_IDEAS)
+export const JAZZ_IDEAS: GigIdea[] = [
+  {
+    title: 'Your first ii-V-I in F',
+    mood: 'A gentle swing in F major: the chord change all of jazz is built on.',
+    tone: 'Jazz clean',
+    bars: 4,
+    bpm: 100,
+    steps: [
+      { head: 'Set up.', text: '_Jazz clean_ tone, _Bars_, _4_ bars, _100_ BPM, _Click_ on. The Rhodes and the walking bass are four bars at 100 BPM, so they line up with the loop. Show _16_ pads.' },
+      { head: 'The band.', text: 'On the first click of a bar press [6] (walking bass), and on the next bar\'s first click [5] (Rhodes comping). They play **Gm7** · **C7** · **Fmaj7** · **Fmaj7**.' },
+      { head: 'The drums.', text: 'Press [1] for the swing beat: ride cymbal, hi-hat on 2 and 4. It follows the looper\'s tempo.' },
+      { head: 'Track 1, your chords.', text: 'Press [Q] and play the same chords as short stabs on beats 2 and 4, using three-note shapes: **Gm7** (3x33xx), **C7** (x323xx), **Fmaj7** (1x22xx).' },
+      { head: 'Now play.', text: 'Untick _Click_. Play the F major pentatonic (F G A C D), 5th fret, short phrases with space. Land on **A** or **E** over Fmaj7: they sound the most jazzy.' },
+      { head: 'The ending.', text: 'Hit [Z] (horn stab) on the last bar, stop everything with [Space], and strike [7] (Rhodes chord) to finish.' },
+    ],
+    tip: 'Swing means long-short eighths: say "doo-bah doo-bah" as you play and your notes will swing too.',
+  },
+  {
+    title: 'Bossa nova on two chords',
+    mood: 'Soft and sunny, Brazilian style: two chords, nylon-string feel.',
+    tone: 'Clean',
+    bars: 2,
+    bpm: 128,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _2_ bars, _128_ BPM, _Click_ on.' },
+      { head: 'The groove.', text: 'Press [2] for the bossa nova beat.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and play **Am7** (x0201x) for a bar and **D9** (x5455x) for a bar. Pluck the bass note with your thumb on 1 and 3 and the top strings together with your fingers in between.' },
+      { head: 'Track 2, colour.', text: 'Press [W] and strike [8] (vibraphone) at the start of each **Am7**.' },
+      { head: 'Now play.', text: 'Untick _Click_. Play a slow melody from the A minor pentatonic (A C D E G), 5th position, with gentle slides.' },
+    ],
+  },
+]
+
+export const BLUES_IDEAS: GigIdea[] = [
+  {
+    title: '12-bar shuffle in E',
+    mood: 'The classic blues: three chords, twelve bars, a shuffle you can feel in your chest.',
+    tone: 'Blues crunch',
+    bars: 12,
+    bpm: 96,
+    steps: [
+      { head: 'Set up.', text: '_Blues crunch_ tone, _Bars_, _12_ bars, _96_ BPM, _Click_ on. Show _16_ pads.' },
+      { head: 'The groove.', text: 'Press [1] for the shuffle beat, then [5] (Hammond organ on E7) for a warm bed under the start.' },
+      { head: 'Track 1, the rhythm.', text: 'Press [Q] and play the shuffle riff, long-short: the open low E with the A string at the 2nd fret, then at the 4th fret, back and forth. Move it across: four bars of **E**, two of **A** (A and D strings), two of **E**, then **B** · **A** · **E** · **B**.' },
+      { head: 'Stop the organ.', text: 'Press [5] again once the track is going so it doesn\'t fight the **A** and **B** bars.' },
+      { head: 'Now play.', text: 'Untick _Click_. Solo in the E minor pentatonic (open position or 12th fret: E G A B D). Bend the G string from A to B, and answer each phrase with a rest.' },
+      { head: 'The ending.', text: 'On the last **B**, hit [Z] (band stop hit), let it ring, then [Space].' },
+    ],
+    tip: 'Call and response: play a short phrase, then let [7] (harmonica) answer it.',
+  },
+  {
+    title: 'Slow blues after midnight',
+    mood: 'A slow 12/8 blues in A: room for long bends and big notes.',
+    tone: 'Blues lead (drive pedal)',
+    bars: 4,
+    bpm: 60,
+    steps: [
+      { head: 'Set up.', text: '_Blues lead (drive pedal)_ tone, _Bars_, _4_ bars, _60_ BPM, _Click_ on. Show _16_ pads.' },
+      { head: 'The groove.', text: 'Press [2] for the slow 12/8 blues beat.' },
+      { head: 'Track 1, two chords.', text: 'Press [Q]: two bars of **A7** (x02020), two of **D7** (xx0212), one strum on each beat, letting them ring.' },
+      { head: 'Now play.', text: 'Untick _Click_. A minor pentatonic at the 5th fret (A C D E G). Bend the 7th fret on the G string up a whole step, slowly, and add vibrato at the top.' },
+      { head: 'Feel it.', text: 'Strike [8] (blues piano) between your phrases, and save [Z] (band stop hit) for the very end.' },
+    ],
+  },
+]
+
+export const ALTROCK_IDEAS: GigIdea[] = [
+  {
+    title: 'Heavy drop D riff',
+    mood: 'Loud and syncopated, early-2000s alt-metal style, in D.',
+    tone: 'Modern metal',
+    bars: 2,
+    bpm: 100,
+    steps: [
+      { head: 'Set up.', text: 'Tune your low E string down to D (it should match the open D string an octave lower). _Modern metal_ tone, _Bars_, _2_ bars, _100_ BPM, _Click_ on. Show _16_ pads.' },
+      { head: 'The drums.', text: 'Press [1] for the nu-metal beat.' },
+      { head: 'Track 1, the riff.', text: 'Press [Q] and chug the open low **D** in sixteenths with your palm muting, and hit **F5** (3rd fret, one finger across the low two strings) and **G5** (5th fret) on the kick hits.' },
+      { head: 'Track 2, the hook.', text: 'Press [W] and strike [5] (dark piano) at the start of the loop.' },
+      { head: 'Now play.', text: 'Untick _Click_. Play the riff along, then break it up: hit [6] (scratch) in a gap, [8] (gang shout) on the 4 of the second bar.' },
+      { head: 'The drop.', text: 'Stop the loops with [Space], hit [C] (sub drop), then all in again with [V] (impact) and a big **D5**.' },
+    ],
+    tip: 'Palm muting is half the sound: rest the side of your picking hand on the strings right by the bridge.',
+  },
+  {
+    title: 'Quiet verse, loud chorus',
+    mood: 'Moody piano verse, then the guitars kick in: the big alt rock move.',
+    tone: 'Clean',
+    bars: 4,
+    bpm: 100,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _4_ bars, _100_ BPM, _Click_ on. Show _16_ pads.' },
+      { head: 'The verse.', text: 'Press [5] (dark piano): **Dm** · **Bb** · **F** · **C**. Press [Q] and pick single notes of each chord over it.' },
+      { head: 'Build.', text: 'Strike [N] (riser) four beats before the top of the loop.' },
+      { head: 'The chorus.', text: 'Start [2] (alt rock drive beat) on the one, switch to the _Grunge_ tone and strum power chords **D5** · **A#5** · **F5** · **C5** in eighths.' },
+      { head: 'Now play.', text: 'Untick _Click_, record the chorus on [W] and solo over it in D minor pentatonic (10th fret: D F G A C).' },
+    ],
+  },
+]
+
+export const POP_IDEAS: GigIdea[] = [
+  {
+    title: 'The four chords',
+    mood: 'Bright, happy and catchy: C, G, Am, F, the chords of a thousand hits.',
+    tone: 'Clean',
+    bars: 4,
+    bpm: 110,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _4_ bars, _110_ BPM, _Click_ on. The pluck loop is four bars at 110 BPM. Show _16_ pads.' },
+      { head: 'The beat.', text: 'Press [1] for the pop beat.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and strum **C** · **G** · **Am** · **F**, one chord a bar: down, down-up, up-down-up.' },
+      { head: 'The sparkle.', text: 'On a bar\'s first click start [5] (pluck loop), and tap [3] (snap) on 2 and 4 if you like.' },
+      { head: 'Now play.', text: 'Untick _Click_. Hum a tune over it, then play it on the top two strings: C major pentatonic (C D E G A).' },
+      { head: 'The big finish.', text: 'Hit [B] (riser) before the last bar, then [,] (impact) and [7] (supersaw stab) on the one, and stop.' },
+    ],
+    tip: 'A pop hook is short and repeats: two or three notes, played the same way every time.',
+  },
+  {
+    title: 'Dance-pop with vocal chops',
+    mood: 'A four-on-the-floor pop groove on Am, F, C, G.',
+    tone: 'Funk clean',
+    bars: 4,
+    bpm: 120,
+    steps: [
+      { head: 'Set up.', text: '_Funk clean_ tone, _Bars_, _4_ bars, _120_ BPM, _Click_ on.' },
+      { head: 'The beat.', text: 'Press [2] (four on the floor) and [6] (bright pad).' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and play **Am** · **F** · **C** · **G** with short muted eighth strums on the top four strings.' },
+      { head: 'Track 2, the hook.', text: 'Tick _Record pads into loops_, press [W] and tap [8] (vocal chop) on the first beat of bars 1 and 3. Untick it after.' },
+      { head: 'Now play.', text: 'Untick _Click_. Play the A minor pentatonic at the 5th fret and end phrases on **A** or **C**.' },
+    ],
+  },
+]
+
+export const PARTY_IDEAS: GigIdea[] = [
+  {
+    title: 'Disco party in A minor',
+    mood: 'Get everyone moving: a disco beat, a house bass and funky chords.',
+    tone: 'Funk clean',
+    bars: 2,
+    bpm: 124,
+    steps: [
+      { head: 'Set up.', text: '_Funk clean_ tone, _Bars_, _2_ bars, _124_ BPM, _Click_ on. The house bass is two bars at 124 BPM. Show _16_ pads.' },
+      { head: 'The groove.', text: 'Press [1] (disco beat) and, on a bar\'s first click, [5] (house bass).' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and play **Am7** (x0201x) as short sixteenth "chicka" strums with your fretting hand lightly muting between them, then **D9** (x5455x) on the second bar.' },
+      { head: 'Hype.', text: 'Untick _Click_. Hit [8] (hey!) on the 4 of a bar, [7] (air horn) when someone dances.' },
+      { head: 'Build and drop.', text: 'Stop the beat with [1], strike [V] (riser) for a bar, then [B] (impact) and [1] again on the one. Add [C] (crowd cheer).' },
+    ],
+    tip: 'Funk strumming: keep your hand moving in sixteenths all the time and only let some strums hit the strings.',
+  },
+  {
+    title: 'Funk jam on one chord',
+    mood: 'One chord, a lot of groove: E minor funk.',
+    tone: 'Funk clean',
+    bars: 2,
+    bpm: 108,
+    steps: [
+      { head: 'Set up.', text: '_Funk clean_ tone, _Bars_, _2_ bars, _108_ BPM, _Click_ on. Show _16_ pads.' },
+      { head: 'The groove.', text: 'Press [2] for the party funk beat.' },
+      { head: 'Track 1, the scratch.', text: 'Press [Q] and play **Em7** (022030) as muted sixteenth strums, accenting the "and" of beats 2 and 4.' },
+      { head: 'Track 2, a riff.', text: 'Press [W] and play **E G A** on the low E and A strings (0, 3rd fret, open A), short and bouncy.' },
+      { head: 'Now play.', text: 'Untick _Click_. Solo with E minor pentatonic at the 12th fret, hit [Z] (siren) and [X] (whistle) for fun.' },
+    ],
+  },
+]
+
+const THEME_IDEAS: Record<ThemeId, GigIdea[]> = {
+  ambient: BUILT_IN_IDEAS,
+  xmas: XMAS_IDEAS,
+  scifi: SCIFI_IDEAS,
+  jazz: JAZZ_IDEAS,
+  blues: BLUES_IDEAS,
+  altrock: ALTROCK_IDEAS,
+  pop: POP_IDEAS,
+  party: PARTY_IDEAS,
+}
+export const ideasFor = (theme: ThemeId): GigIdea[] => THEME_IDEAS[theme] ?? BUILT_IN_IDEAS
 
 // ---- Ideas written by Claude, kept in this browser ---------------------------------------------------
 
