@@ -507,7 +507,12 @@ export async function previewSound(id: string, pitch = 0) {
   setPreviewId(id)
   const b = await gigBus()
   const buf = isSampleId(id) ? await sampleBuffer(b.ctx, id) : await soundBuffer(b.ctx, id)
-  if (!buf || previewId !== id) return
+  if (previewId !== id) return
+  if (!buf) {
+    // Couldn't load or decode it: don't leave the row showing ■ over silence.
+    console.warn(`[gig] no audio for ${id}`)
+    return stopPreview()
+  }
   const src = b.ctx.createBufferSource()
   src.buffer = buf
   if (pitch) src.playbackRate.value = Math.pow(2, pitch / 12)

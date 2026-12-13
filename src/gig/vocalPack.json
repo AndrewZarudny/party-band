@@ -2,7 +2,7 @@
  "name": "Fretwise CC0 vocal pack",
  "source": "freesound.org",
  "license": "CC0-1.0 (public domain dedication), checked on each sound page 2026-12-13",
- "processing": "HQ Ogg Vorbis previews; silence trimmed (except tempo loops), 4 ms fade in, 15-40 ms fade out, gain to -18 LUFS with true peak at or under -1 dBTP, re-encoded Ogg Vorbis q6 at 44.1 kHz",
+ "processing": "HQ Ogg Vorbis previews; silence trimmed (except tempo loops), 4 ms fade in, 15-40 ms fade out, gain to -14 LUFS with true peak at or under -1 dBTP, re-encoded Ogg Vorbis q6 at 44.1 kHz",
  "sounds": [
   {
    "id": "cc0:656753",
