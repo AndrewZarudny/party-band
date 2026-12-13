@@ -1,7 +1,9 @@
-// The pad's sample browser: search every built-in sound and your saved loops ("My loops"), hear it, put it on the pad. Keys: type to search,
+// The pad's sample browser: search every built-in sound (made in code, the band's drums, and the recorded CC0
+// vocal pack) and your saved loops ("My loops"), hear it, put it on the pad. Search reads names, tags, moods,
+// keys and tempos; quick picks under the box add a word. Keys: type to search,
 // ↑ ↓ move (and play), Space plays or stops, Enter puts it on the pad, Esc closes.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { searchSounds } from './sounds'
+import { QUICK_SEARCHES, SOUNDS, searchSounds } from './sounds'
 import type { SoundFilter } from './sounds'
 import { toggleFav, useSoundFavs } from './soundFavs'
 import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPadSample, setPadSound, setPreviewVolume, stopPreview } from './pads'
@@ -10,7 +12,7 @@ import { deleteSample, isSampleId, refreshSamples, searchSamples, useSamples } f
 import type { SavedSample } from './samples'
 
 type Group = SoundFilter | 'My loops'
-const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
+const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Vocal pack', 'Vocals', 'Ambient', 'Christmas', 'FX', 'Drums']
 
 interface Item {
   id: string
@@ -18,6 +20,8 @@ interface Item {
   group: string
   loops?: boolean
   desc?: string
+  kind?: string
+  credit?: { title: string; author: string; url: string }
 }
 
 /** Built-in sounds and saved loops matching the search, starred ones first. */
@@ -156,7 +160,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           ref={search}
           className="gig-browser-search"
           autoFocus
-          placeholder="Search sounds: bell, choir, riser, C major, loop…"
+          placeholder={`Search ${SOUNDS.length} sounds: choir, ooh, breath, dreamy, Am, F#, 140 bpm…`}
           value={query}
           onChange={(ev) => {
             setQuery(ev.target.value)
@@ -164,6 +168,26 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
             setSel(0)
           }}
         />
+        <div className="gig-browser-quick" role="group" aria-label="Quick searches">
+          {QUICK_SEARCHES.map((w) => {
+            const on = ` ${query.toLowerCase()} `.includes(` ${w} `)
+            return (
+              <button
+                key={w}
+                className={`gig-browser-chip ${on ? 'on' : ''}`}
+                onClick={() => {
+                  const q = on ? ` ${query} `.replace(new RegExp(` ${w} `, 'i'), ' ').trim() : `${query.trim()} ${w}`.trim()
+                  setQuery(q)
+                  setOrder(favs)
+                  setSel(0)
+                  search.current?.focus()
+                }}
+              >
+                {w}
+              </button>
+            )
+          })}
+        </div>
         <div className="gig-browser-groups" role="group" aria-label="Sound groups">
           {GROUPS.map((g) => (
             <button
@@ -187,7 +211,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
             ) : group === 'My loops' && !query ? (
               <p className="hint">No saved loops yet. Record a track in the looper, then press Save on it: it shows here, ready for any pad.</p>
             ) : (
-              <p className="hint">Nothing matches “{query}”. Try another word, or All.</p>
+              <p className="hint">Nothing matches “{query}”. Try fewer words, another word, or All.</p>
             ))}
           {list.map((s, i) => (
             <div
@@ -196,6 +220,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               role="option"
               aria-selected={i === at}
               className={`gig-browser-row ${i === at ? 'sel' : ''} ${meta.sound === s.id ? 'current' : ''}`}
+              title={s.credit ? `"${s.credit.title}" by ${s.credit.author}, Freesound, CC0 (public domain)` : undefined}
               onClick={() => {
                 setSel(i)
                 void previewSound(s.id, meta.pitch ?? 0)
@@ -230,7 +255,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               </span>
               <span className="gig-browser-desc">{s.desc}</span>
               <span className="gig-browser-kind">
-                {s.group} · {s.loops ? '⟳ loop' : 'one shot'}
+                {s.kind ?? s.group} · {s.loops ? '⟳ loop' : 'one shot'}
                 {isSampleId(s.id) && (
                   <button
                     className={`btn small gig-browser-del ${confirmDel === s.id ? 'primary' : 'ghost'}`}

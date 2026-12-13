@@ -187,6 +187,10 @@
 .gig-browser-search { padding: 10px 12px; font: inherit; font-size: 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
 .gig-browser-search:focus { outline: none; border-color: var(--accent); }
 .gig-browser-groups { display: flex; gap: 6px; flex-wrap: wrap; }
+.gig-browser-quick { display: flex; gap: 4px; flex-wrap: wrap; }
+.gig-browser-chip { font: 600 0.75rem/1.2 inherit; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+.gig-browser-chip:hover { color: var(--text); border-color: rgb(var(--accent-rgb) / 0.6); }
+.gig-browser-chip.on { background: rgb(var(--accent-rgb) / 0.2); color: var(--accent); border-color: var(--accent); }
 .gig-browser-n { margin-left: 6px; opacity: 0.6; font-size: 0.85em; }
 .gig-browser-list { overflow-y: auto; min-height: 120px; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
 .gig-browser-row { display: grid; grid-template-columns: 34px 26px minmax(120px, 0.9fr) minmax(0, 1.6fr) auto auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
