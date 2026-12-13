@@ -1,0 +1,4266 @@
+{
+ "name": "Fretwise CC0 vocal pack",
+ "source": "freesound.org",
+ "license": "CC0-1.0 (public domain dedication), checked on each sound page 2026-12-13",
+ "processing": "HQ Ogg Vorbis previews; silence trimmed (except tempo loops), 4 ms fade in, 15-40 ms fade out, gain to -18 LUFS with true peak at or under -1 dBTP, re-encoded Ogg Vorbis q6 at 44.1 kHz",
+ "sounds": [
+  {
+   "id": "cc0:656753",
+   "file": "656753-breath-in-and-sigh.ogg",
+   "name": "Breath in and sigh",
+   "cat": "Breath",
+   "mood": [
+    "calm",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "inhale",
+    "gasp",
+    "breath",
+    "breathing",
+    "sigh"
+   ],
+   "sec": 3.27,
+   "src": {
+    "title": "BREATHING.mp3",
+    "author": "fmarcond",
+    "url": "https://freesound.org/people/fmarcond/sounds/656753/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:319247",
+   "file": "319247-breath-in-short.ogg",
+   "name": "Breath in, short",
+   "cat": "Breath",
+   "mood": [
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "beatbox",
+    "percussive",
+    "beat box",
+    "beats",
+    "breath",
+    "human",
+    "vocal",
+    "voice"
+   ],
+   "sec": 0.42,
+   "src": {
+    "title": "Breath In",
+    "author": "mooncubedesign",
+    "url": "https://freesound.org/people/mooncubedesign/sounds/319247/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:319246",
+   "file": "319246-breath-out-short.ogg",
+   "name": "Breath out, short",
+   "cat": "Breath",
+   "mood": [
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "beatbox",
+    "percussive",
+    "beat",
+    "beat box",
+    "breath",
+    "human",
+    "vocal"
+   ],
+   "sec": 0.34,
+   "src": {
+    "title": "Breath Out",
+    "author": "mooncubedesign",
+    "url": "https://freesound.org/people/mooncubedesign/sounds/319246/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:9520",
+   "file": "9520-breath-whoosh.ogg",
+   "name": "Breath whoosh",
+   "cat": "Breath",
+   "mood": [
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "doppler",
+    "noise",
+    "breath",
+    "crisp",
+    "white"
+   ],
+   "sec": 0.53,
+   "src": {
+    "title": "breath-noise+doppler.wav",
+    "author": "burnttoys",
+    "url": "https://freesound.org/people/burnttoys/sounds/9520/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:252225",
+   "file": "252225-deep-inhale.ogg",
+   "name": "Deep inhale",
+   "cat": "Breath",
+   "mood": [
+    "tense",
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "breath",
+    "deep",
+    "inhale"
+   ],
+   "sec": 1.64,
+   "src": {
+    "title": "deep inhale.wav",
+    "author": "Reitanna",
+    "url": "https://freesound.org/people/Reitanna/sounds/252225/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:65619",
+   "file": "65619-exhale-sigh.ogg",
+   "name": "Exhale sigh",
+   "cat": "Breath",
+   "mood": [
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "breath",
+    "exhale",
+    "sigh"
+   ],
+   "sec": 1.24,
+   "src": {
+    "title": "Exhale_10115a.wav",
+    "author": "otherthings",
+    "url": "https://freesound.org/people/otherthings/sounds/65619/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:345961",
+   "file": "345961-male-breath.ogg",
+   "name": "Male breath",
+   "cat": "Breath",
+   "mood": [
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "human",
+    "breath",
+    "male",
+    "vocal"
+   ],
+   "sec": 0.92,
+   "src": {
+    "title": "breath.mp3",
+    "author": "HKKIT",
+    "url": "https://freesound.org/people/HKKIT/sounds/345961/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:65621",
+   "file": "65621-quick-inhale.ogg",
+   "name": "Quick inhale",
+   "cat": "Breath",
+   "mood": [
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "gasp",
+    "breath",
+    "inhale",
+    "neutral"
+   ],
+   "sec": 1.29,
+   "src": {
+    "title": "Inhale_10115b.wav",
+    "author": "otherthings",
+    "url": "https://freesound.org/people/otherthings/sounds/65621/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:400851",
+   "file": "400851-space-breathing.ogg",
+   "name": "Space breathing",
+   "cat": "Breath",
+   "mood": [
+    "mysterious",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "phaser",
+    "reverb",
+    "breath",
+    "breathing",
+    "fantasy",
+    "heavy",
+    "large",
+    "sci fi",
+    "space"
+   ],
+   "sec": 5.67,
+   "src": {
+    "title": "Space Breathing.wav",
+    "author": "AnusProductions",
+    "url": "https://freesound.org/people/AnusProductions/sounds/400851/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:523980",
+   "file": "523980-dark-la-chant.ogg",
+   "name": "Dark la chant",
+   "cat": "Chant",
+   "mood": [
+    "dark",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "synth",
+    "chant",
+    "dark",
+    "fantasy",
+    "loop",
+    "mystery",
+    "vocal",
+    "abstract",
+    "effect",
+    "freaky",
+    "future",
+    "lo fi",
+    "noise",
+    "sci fi"
+   ],
+   "sec": 5.94,
+   "src": {
+    "title": "Lala_short Synth Vocal Dark Chant Mystery Fantasy Loop_20200625_01.wav",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/523980/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:319254",
+   "file": "319254-high-chant.ogg",
+   "name": "High chant",
+   "cat": "Chant",
+   "mood": [
+    "mysterious",
+    "bright"
+   ],
+   "loops": false,
+   "tags": [
+    "ritual",
+    "chant",
+    "choir",
+    "female",
+    "male",
+    "vocal",
+    "voice"
+   ],
+   "note": "F4",
+   "sec": 8.3,
+   "src": {
+    "title": "High chant.wav",
+    "author": "adharca",
+    "url": "https://freesound.org/people/adharca/sounds/319254/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:319253",
+   "file": "319253-low-chant.ogg",
+   "name": "Low chant",
+   "cat": "Chant",
+   "mood": [
+    "mysterious",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "ritual",
+    "chant",
+    "choir",
+    "vocal",
+    "voice"
+   ],
+   "sec": 12.98,
+   "src": {
+    "title": "Low chant.wav",
+    "author": "adharca",
+    "url": "https://freesound.org/people/adharca/sounds/319253/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:425413",
+   "file": "425413-angel-awaken-pad.ogg",
+   "name": "Angel awaken pad",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "pad",
+    "harmony",
+    "ambient",
+    "angelic",
+    "atmosphere",
+    "choir",
+    "cinematic",
+    "dark",
+    "drone",
+    "vocal"
+   ],
+   "sec": 26.27,
+   "src": {
+    "title": "Angel Awaken Pad",
+    "author": "Kurlyjoe",
+    "url": "https://freesound.org/people/Kurlyjoe/sounds/425413/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:608892",
+   "file": "608892-angel-reveal-aah.ogg",
+   "name": "Angel reveal aah",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "bright"
+   ],
+   "loops": false,
+   "tags": [
+    "ah",
+    "angel",
+    "aah",
+    "reveal"
+   ],
+   "note": "D#3",
+   "sec": 1.92,
+   "src": {
+    "title": "Angel Reveal.wav",
+    "author": "MarknKris1996",
+    "url": "https://freesound.org/people/MarknKris1996/sounds/608892/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:814340",
+   "file": "814340-angelic-vocals.ogg",
+   "name": "Angelic vocals",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "angel",
+    "pad",
+    "ambience",
+    "ambient",
+    "angelic",
+    "atmos",
+    "atmosphere",
+    "cathedral",
+    "chamber",
+    "chant",
+    "chill",
+    "choir",
+    "delay",
+    "dream"
+   ],
+   "note": "F4",
+   "sec": 25.01,
+   "src": {
+    "title": "Angelic Vocals FX",
+    "author": "CVLTIV8R",
+    "url": "https://freesound.org/people/CVLTIV8R/sounds/814340/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:783935",
+   "file": "783935-breathing-choir-pad.ogg",
+   "name": "Breathing choir pad",
+   "cat": "Choir",
+   "mood": [
+    "calm",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "pad",
+    "bed",
+    "breath",
+    "floating",
+    "breathing",
+    "choir",
+    "classic",
+    "drone",
+    "one shot",
+    "sound design",
+    "synth"
+   ],
+   "key": "E minor",
+   "note": "C4",
+   "sec": 21.34,
+   "src": {
+    "title": "MUSCMisc_Breathing Choir Pad.Floating Pan 1 C4_EM",
+    "author": "newlocknew",
+    "url": "https://freesound.org/people/newlocknew/sounds/783935/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:458146",
+   "file": "458146-cathedral-choir.ogg",
+   "name": "Cathedral choir",
+   "cat": "Choir",
+   "mood": [
+    "holy",
+    "epic"
+   ],
+   "loops": false,
+   "tags": [
+    "church",
+    "organ",
+    "chamber",
+    "cathedral",
+    "choir"
+   ],
+   "sec": 5.45,
+   "src": {
+    "title": "Choir 2.aif",
+    "author": "DiArchangeli",
+    "url": "https://freesound.org/people/DiArchangeli/sounds/458146/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:555269",
+   "file": "555269-choir-aa-in-e-major.ogg",
+   "name": "Choir aa in E major",
+   "cat": "Choir",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "chord",
+    "major",
+    "auditory",
+    "chamber",
+    "choir",
+    "echo",
+    "ensemble",
+    "female",
+    "male",
+    "men",
+    "notification",
+    "reverb",
+    "ring",
+    "ringtone"
+   ],
+   "key": "E major",
+   "sec": 4.5,
+   "src": {
+    "title": "Choir Notification Ringtone Tone E Major.aif",
+    "author": "DiArchangeli",
+    "url": "https://freesound.org/people/DiArchangeli/sounds/555269/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:211494",
+   "file": "211494-choir-aah-bed.ogg",
+   "name": "Choir aah bed",
+   "cat": "Choir",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": true,
+   "tags": [
+    "ah",
+    "pad",
+    "sustain",
+    "artificial",
+    "choir"
+   ],
+   "sec": 6.85,
+   "src": {
+    "title": "choir_aah.wav",
+    "author": "Diboz",
+    "url": "https://freesound.org/people/Diboz/sounds/211494/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:47183",
+   "file": "47183-choir-aahs-on-c.ogg",
+   "name": "Choir aahs on C",
+   "cat": "Choir",
+   "mood": [
+    "warm",
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "ah",
+    "sustain"
+   ],
+   "note": "C4",
+   "sec": 1.9,
+   "src": {
+    "title": "086 Choir Aahs 1_c33f7f7f.wav",
+    "author": "elnaturel",
+    "url": "https://freesound.org/people/elnaturel/sounds/47183/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:502946",
+   "file": "502946-choir-crescendo.ogg",
+   "name": "Choir crescendo",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "build",
+    "glissando",
+    "rise",
+    "vocal",
+    "choir",
+    "chord",
+    "crescendo",
+    "sliding"
+   ],
+   "sec": 7.36,
+   "src": {
+    "title": "Vocal_crescendo.wav",
+    "author": "cellokratzer",
+    "url": "https://freesound.org/people/cellokratzer/sounds/502946/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:685679",
+   "file": "685679-choir-humming-in-a-minor.ogg",
+   "name": "Choir humming in A minor",
+   "cat": "Choir",
+   "mood": [
+    "dark",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "hum",
+    "mmm",
+    "ambience",
+    "ambient",
+    "atmosphere",
+    "choir",
+    "dark",
+    "drone",
+    "humming",
+    "noise",
+    "pad",
+    "processed",
+    "sing",
+    "singing"
+   ],
+   "key": "A minor",
+   "sec": 14.32,
+   "src": {
+    "title": "Humming in A Minor",
+    "author": "xkeril",
+    "url": "https://freesound.org/people/xkeril/sounds/685679/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:685680",
+   "file": "685680-choir-humming-in-f-sharp-minor.ogg",
+   "name": "Choir humming in F# minor",
+   "cat": "Choir",
+   "mood": [
+    "dark",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "hum",
+    "mmm",
+    "ambience",
+    "ambient",
+    "atmosphere",
+    "choir",
+    "dark",
+    "drone",
+    "humming",
+    "noise",
+    "pad",
+    "processed",
+    "sing",
+    "singing"
+   ],
+   "key": "F# minor",
+   "sec": 16.92,
+   "src": {
+    "title": "Humming in F# Minor",
+    "author": "xkeril",
+    "url": "https://freesound.org/people/xkeril/sounds/685680/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:516210",
+   "file": "516210-choir-loop-big-hall.ogg",
+   "name": "Choir loop, big hall",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "hall",
+    "reverb",
+    "choir",
+    "cinematic",
+    "dramatic",
+    "dynamic",
+    "loop",
+    "movie",
+    "solo",
+    "soundtrack",
+    "trailer"
+   ],
+   "note": "A2",
+   "sec": 8.59,
+   "src": {
+    "title": "Choir Loop Big Hall reverb",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/516210/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:578334",
+   "file": "578334-choir-sting.ogg",
+   "name": "Choir sting",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "holy"
+   ],
+   "loops": false,
+   "tags": [
+    "hymn",
+    "church",
+    "hit",
+    "choir",
+    "choral",
+    "cinematic",
+    "melodic",
+    "organ",
+    "pipe organ",
+    "prayer",
+    "religion",
+    "religious"
+   ],
+   "sec": 6.26,
+   "src": {
+    "title": "Choir Sting 10",
+    "author": "nomiqbomi",
+    "url": "https://freesound.org/people/nomiqbomi/sounds/578334/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:274121",
+   "file": "274121-choir-one-chord.ogg",
+   "name": "Choir, one chord",
+   "cat": "Choir",
+   "mood": [
+    "warm",
+    "heavenly"
+   ],
+   "loops": false,
+   "tags": [
+    "harmony",
+    "chord",
+    "angelic",
+    "choir",
+    "voices"
+   ],
+   "sec": 3.62,
+   "src": {
+    "title": "Choir of Voices - Single Chord",
+    "author": "bone666138",
+    "url": "https://freesound.org/people/bone666138/sounds/274121/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:516211",
+   "file": "516211-cinematic-choir-loop.ogg",
+   "name": "Cinematic choir loop",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "dark"
+   ],
+   "loops": true,
+   "tags": [
+    "hall",
+    "big",
+    "booming",
+    "choir",
+    "cinematic",
+    "dramatic",
+    "dynamic",
+    "epic",
+    "loop",
+    "movie",
+    "solo",
+    "soundtrack",
+    "tragedy"
+   ],
+   "note": "A2",
+   "sec": 7.87,
+   "src": {
+    "title": "Choir Loop",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/516211/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:763910",
+   "file": "763910-crowd-sings-aah-on-f.ogg",
+   "name": "Crowd sings aah on F",
+   "cat": "Choir",
+   "mood": [
+    "warm",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "ah",
+    "group",
+    "sustain",
+    "aah",
+    "choir",
+    "f natural",
+    "singing",
+    "vowels"
+   ],
+   "note": "F3",
+   "sec": 8.25,
+   "src": {
+    "title": "CRWDSing_Ahh Vowel Sung Near F 02_ShaneVincent_GSC24_XY-AKG214-96k.wav",
+    "author": "ShangusBurger",
+    "url": "https://freesound.org/people/ShangusBurger/sounds/763910/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:277305",
+   "file": "277305-delay-choir.ogg",
+   "name": "Delay choir",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "bright"
+   ],
+   "loops": true,
+   "tags": [
+    "analog",
+    "echo",
+    "analogues",
+    "atmospheric",
+    "chorus",
+    "hybrid",
+    "modular",
+    "pad",
+    "paradise"
+   ],
+   "note": "E5",
+   "sec": 19.39,
+   "src": {
+    "title": "dly_choir1.wav",
+    "author": "TZTH999",
+    "url": "https://freesound.org/people/TZTH999/sounds/277305/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:558416",
+   "file": "558416-dream-vocal-chord.ogg",
+   "name": "Dream vocal chord",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "synth",
+    "chord",
+    "ambient",
+    "artificial",
+    "atmosphere",
+    "chorus",
+    "divine",
+    "dream",
+    "dreamy",
+    "heavenly",
+    "jingle",
+    "keyboard",
+    "mysterious"
+   ],
+   "sec": 6.13,
+   "src": {
+    "title": "Mystery dream vocal chord",
+    "author": "skylarjulian",
+    "url": "https://freesound.org/people/skylarjulian/sounds/558416/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:684108",
+   "file": "684108-dreaming-choir-2-bars.ogg",
+   "name": "Dreaming choir, 2 bars",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "electro",
+    "chords",
+    "choir",
+    "dreaming",
+    "loop",
+    "ooh",
+    "synth"
+   ],
+   "bpm": 100,
+   "sec": 5.33,
+   "src": {
+    "title": "Dreaming electro 2 Bars - 100 BPM 3/4",
+    "author": "trader_one",
+    "url": "https://freesound.org/people/trader_one/sounds/684108/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:394226",
+   "file": "394226-epiphany-choir-haaa.ogg",
+   "name": "Epiphany choir haaa",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "bright"
+   ],
+   "loops": false,
+   "tags": [
+    "ah",
+    "synth",
+    "choir",
+    "choral",
+    "epiphany",
+    "synthesizer"
+   ],
+   "note": "A3",
+   "sec": 3.53,
+   "src": {
+    "title": "Haaaa Epiphany Choir",
+    "author": "daalvinz",
+    "url": "https://freesound.org/people/daalvinz/sounds/394226/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:315852",
+   "file": "315852-female-cluster-chord.ogg",
+   "name": "Female cluster chord",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "dissonant",
+    "reverb",
+    "choir",
+    "chord",
+    "cluster chord",
+    "female",
+    "heavenly",
+    "singing",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "note": "E5",
+   "sec": 9.15,
+   "src": {
+    "title": "cluster chord reverb.aiff",
+    "author": "bevibeldesign",
+    "url": "https://freesound.org/people/bevibeldesign/sounds/315852/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:187470",
+   "file": "187470-hallelujah.ogg",
+   "name": "Hallelujah",
+   "cat": "Choir",
+   "mood": [
+    "holy",
+    "festive"
+   ],
+   "loops": false,
+   "tags": [
+    "church",
+    "christmas",
+    "choir",
+    "short"
+   ],
+   "sec": 8.9,
+   "src": {
+    "title": "hallelujah",
+    "author": "magixmusic",
+    "url": "https://freesound.org/people/magixmusic/sounds/187470/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:392172",
+   "file": "392172-heavenly-choir-ahh.ogg",
+   "name": "Heavenly choir ahh",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "angel",
+    "ahh",
+    "choir",
+    "heaven"
+   ],
+   "sec": 6.38,
+   "src": {
+    "title": "AHHHH",
+    "author": "random_intruder",
+    "url": "https://freesound.org/people/random_intruder/sounds/392172/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:880764",
+   "file": "880764-holy-light-choir-and-bells.ogg",
+   "name": "Holy light choir and bells",
+   "cat": "Choir",
+   "mood": [
+    "heavenly",
+    "festive"
+   ],
+   "loops": false,
+   "tags": [
+    "major",
+    "swell",
+    "bells",
+    "ability",
+    "angelic",
+    "bless",
+    "cast",
+    "casting",
+    "choir",
+    "divine",
+    "fantasy",
+    "game",
+    "heavenly"
+   ],
+   "note": "A2",
+   "sec": 5.86,
+   "src": {
+    "title": "Holy Light Spell",
+    "author": "Qvantor",
+    "url": "https://freesound.org/people/Qvantor/sounds/880764/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:561253",
+   "file": "561253-male-choir-atmos.ogg",
+   "name": "Male choir atmos",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "hardstyle",
+    "choir",
+    "choral",
+    "church",
+    "kick ducked",
+    "male"
+   ],
+   "key": "F minor",
+   "bpm": 150,
+   "sec": 11.26,
+   "src": {
+    "title": "Hardstyle Atmos10_Fmin_150BPM.wav",
+    "author": "Sorinious_Genious",
+    "url": "https://freesound.org/people/Sorinious_Genious/sounds/561253/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:819290",
+   "file": "819290-mystical-choir-swell-1.ogg",
+   "name": "Mystical choir swell 1",
+   "cat": "Choir",
+   "mood": [
+    "mysterious",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "rise",
+    "choir",
+    "choirs",
+    "choral",
+    "fantasy",
+    "human",
+    "magical",
+    "mystical",
+    "reverb",
+    "singing",
+    "stacked",
+    "swell"
+   ],
+   "sec": 5.15,
+   "src": {
+    "title": "Mystical female choir swell 01",
+    "author": "Johnmode",
+    "url": "https://freesound.org/people/Johnmode/sounds/819290/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:819291",
+   "file": "819291-mystical-choir-swell-2.ogg",
+   "name": "Mystical choir swell 2",
+   "cat": "Choir",
+   "mood": [
+    "mysterious",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "rise",
+    "choir",
+    "choirs",
+    "choral",
+    "fantasy",
+    "human",
+    "magical",
+    "mystical",
+    "reverb",
+    "singing",
+    "stacked",
+    "swell"
+   ],
+   "sec": 5.14,
+   "src": {
+    "title": "Mystical female choir swell 02",
+    "author": "Johnmode",
+    "url": "https://freesound.org/people/Johnmode/sounds/819291/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:819349",
+   "file": "819349-mystical-choir-swell-3.ogg",
+   "name": "Mystical choir swell 3",
+   "cat": "Choir",
+   "mood": [
+    "mysterious",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "rise",
+    "choir",
+    "choirs",
+    "choral",
+    "fantasy",
+    "human",
+    "magical",
+    "mystical",
+    "reverb",
+    "singing",
+    "stacked",
+    "swell"
+   ],
+   "sec": 5.59,
+   "src": {
+    "title": "Mystical female choir swell 03",
+    "author": "Johnmode",
+    "url": "https://freesound.org/people/Johnmode/sounds/819349/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:684074",
+   "file": "684074-ooh-choir-chords-intro.ogg",
+   "name": "Ooh choir chords, intro",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "cinematic",
+    "chords",
+    "ambient",
+    "background",
+    "choir",
+    "intro",
+    "ooh",
+    "vocals"
+   ],
+   "bpm": 100,
+   "sec": 14.1,
+   "src": {
+    "title": "Cinematic mixed choir chords intro - 100 BPM",
+    "author": "trader_one",
+    "url": "https://freesound.org/people/trader_one/sounds/684074/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:684603",
+   "file": "684603-ooh-choir-chords-part-2.ogg",
+   "name": "Ooh choir chords, part 2",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "cinematic",
+    "chords",
+    "ambient",
+    "background",
+    "choir",
+    "film",
+    "intro",
+    "movie",
+    "ooh",
+    "vocals"
+   ],
+   "bpm": 100,
+   "sec": 11.34,
+   "src": {
+    "title": "Cinematic mixed choir chords intro - Part 1 - 100 BPM",
+    "author": "trader_one",
+    "url": "https://freesound.org/people/trader_one/sounds/684603/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:511081",
+   "file": "511081-ooh-vox-celestial-dm7.ogg",
+   "name": "Ooh vox, celestial Dm7",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "heavenly"
+   ],
+   "loops": true,
+   "tags": [
+    "synth",
+    "chord",
+    "minor",
+    "choir",
+    "d min",
+    "ooh",
+    "vox",
+    "additive synthesis"
+   ],
+   "key": "D minor",
+   "sec": 10.08,
+   "src": {
+    "title": "Ooh VOX Synth - Celestial Strings - D min7 Chord.wav",
+    "author": "voxlab",
+    "url": "https://freesound.org/people/voxlab/sounds/511081/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:76381",
+   "file": "76381-orchestral-choir.ogg",
+   "name": "Orchestral choir",
+   "cat": "Choir",
+   "mood": [
+    "epic",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "ah",
+    "choir",
+    "orchestral",
+    "softsynth",
+    "vocal"
+   ],
+   "sec": 9.27,
+   "src": {
+    "title": "Choir 1.wav",
+    "author": "jditzel",
+    "url": "https://freesound.org/people/jditzel/sounds/76381/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:444491",
+   "file": "444491-short-choir-aah.ogg",
+   "name": "Short choir aah",
+   "cat": "Choir",
+   "mood": [
+    "bright",
+    "epic"
+   ],
+   "loops": false,
+   "tags": [
+    "stab",
+    "hit",
+    "ah",
+    "aaah",
+    "aah",
+    "artefact",
+    "choir",
+    "holy",
+    "sacred"
+   ],
+   "note": "B4",
+   "sec": 2.33,
+   "src": {
+    "title": "Short Choir",
+    "author": "Breviceps",
+    "url": "https://freesound.org/people/Breviceps/sounds/444491/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:825228",
+   "file": "825228-soft-choir-hum-loop.ogg",
+   "name": "Soft choir hum loop",
+   "cat": "Choir",
+   "mood": [
+    "calm",
+    "heavenly"
+   ],
+   "loops": true,
+   "tags": [
+    "hum",
+    "mmm",
+    "angelic",
+    "soft",
+    "choir",
+    "fantasy",
+    "game",
+    "loop"
+   ],
+   "note": "B3",
+   "sec": 4.85,
+   "src": {
+    "title": "Choir Hum Loop for Game Loot",
+    "author": "armandem",
+    "url": "https://freesound.org/people/armandem/sounds/825228/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:361786",
+   "file": "361786-synth-chorus-ah.ogg",
+   "name": "Synth chorus ah",
+   "cat": "Choir",
+   "mood": [
+    "bright",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "synth",
+    "chord",
+    "choir",
+    "chorus",
+    "sing",
+    "singing",
+    "synth chorus"
+   ],
+   "note": "G#4",
+   "sec": 5.95,
+   "src": {
+    "title": "synthchorus_AH_G#_D#_G#.mp3",
+    "author": "tec_studio",
+    "url": "https://freesound.org/people/tec_studio/sounds/361786/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:625157",
+   "file": "625157-vox-pad-dm7.ogg",
+   "name": "Vox pad Dm7",
+   "cat": "Choir",
+   "mood": [
+    "dreamy",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "synth",
+    "chord",
+    "minor",
+    "synth vox",
+    "synth choir",
+    "vox",
+    "vox pad",
+    "choir"
+   ],
+   "key": "D minor",
+   "sec": 11.6,
+   "src": {
+    "title": "VOX Pad chord Dmin7",
+    "author": "voxlab",
+    "url": "https://freesound.org/people/voxlab/sounds/625157/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:161507",
+   "file": "161507-chopped-vocal-loop.ogg",
+   "name": "Chopped vocal loop",
+   "cat": "Chop",
+   "mood": [
+    "energetic",
+    "cool"
+   ],
+   "loops": true,
+   "tags": [
+    "female",
+    "glitch",
+    "stutter",
+    "chopped",
+    "dubstep",
+    "loop",
+    "panned",
+    "vocal"
+   ],
+   "sec": 1.71,
+   "src": {
+    "title": "Chopped Vocal Loop 1",
+    "author": "wenter13",
+    "url": "https://freesound.org/people/wenter13/sounds/161507/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:474209",
+   "file": "474209-glitch-vocal-chop.ogg",
+   "name": "Glitch vocal chop",
+   "cat": "Chop",
+   "mood": [
+    "cool",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "stutter",
+    "abstract",
+    "digital",
+    "effect",
+    "electric",
+    "glitch",
+    "glitchy",
+    "malfunction",
+    "noise",
+    "punchy",
+    "random",
+    "sound design",
+    "strange",
+    "vocal"
+   ],
+   "sec": 0.98,
+   "src": {
+    "title": "Glitching Vocal Chop.m4a",
+    "author": "f-r-a-g-i-l-e",
+    "url": "https://freesound.org/people/f-r-a-g-i-l-e/sounds/474209/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:817239",
+   "file": "817239-high-vocoder-line.ogg",
+   "name": "High vocoder line",
+   "cat": "Chop",
+   "mood": [
+    "bright",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "synth",
+    "chop",
+    "singing",
+    "synthetic",
+    "synthy",
+    "vocal",
+    "vocoded",
+    "voice"
+   ],
+   "sec": 3.62,
+   "src": {
+    "title": "High_Vocode_Line",
+    "author": "aotustudios",
+    "url": "https://freesound.org/people/aotustudios/sounds/817239/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:469018",
+   "file": "469018-house-vocal-chops.ogg",
+   "name": "House vocal chops",
+   "cat": "Chop",
+   "mood": [
+    "happy",
+    "energetic"
+   ],
+   "loops": true,
+   "tags": [
+    "female",
+    "dance",
+    "2-step",
+    "groove",
+    "groovy",
+    "house",
+    "loop",
+    "repetitive",
+    "sequence",
+    "tech",
+    "techno",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "sec": 3.78,
+   "src": {
+    "title": "vocal3.wav",
+    "author": "arnasarnas",
+    "url": "https://freesound.org/people/arnasarnas/sounds/469018/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:629053",
+   "file": "629053-plucky-vocal-melody.ogg",
+   "name": "Plucky vocal melody",
+   "cat": "Chop",
+   "mood": [
+    "dreamy",
+    "cool"
+   ],
+   "loops": true,
+   "tags": [
+    "synth",
+    "chop",
+    "cinematic",
+    "loop",
+    "melodic",
+    "melody",
+    "midtempo",
+    "pluck",
+    "synthy",
+    "vocal"
+   ],
+   "key": "G minor",
+   "bpm": 93,
+   "sec": 5.16,
+   "src": {
+    "title": "Plucky Vocal Synth Melody 2 [93bpm] [G Minor]",
+    "author": "deadrobotmusic",
+    "url": "https://freesound.org/people/deadrobotmusic/sounds/629053/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:24068",
+   "file": "24068-the-light-processed.ogg",
+   "name": "The light, processed",
+   "cat": "Chop",
+   "mood": [
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "delay",
+    "processed",
+    "vocal"
+   ],
+   "sec": 6.11,
+   "src": {
+    "title": "the light.wav",
+    "author": "John Rayson",
+    "url": "https://freesound.org/people/John%20Rayson/sounds/24068/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:648371",
+   "file": "648371-trippy-vocals.ogg",
+   "name": "Trippy vocals",
+   "cat": "Chop",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "psychedelic",
+    "ambience",
+    "ambient",
+    "atmosphere",
+    "choir",
+    "cinematic",
+    "dark",
+    "moody",
+    "trippy",
+    "vocal",
+    "vocals",
+    "vox"
+   ],
+   "key": "A minor",
+   "bpm": 80,
+   "sec": 6.0,
+   "src": {
+    "title": "Trippy Vocals (Am 80bpm).wav",
+    "author": "tifferr",
+    "url": "https://freesound.org/people/tifferr/sounds/648371/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:816906",
+   "file": "816906-umph.ogg",
+   "name": "Umph",
+   "cat": "Chop",
+   "mood": [
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "tenor",
+    "hit",
+    "dance",
+    "loopmusic",
+    "vocal"
+   ],
+   "sec": 1.0,
+   "src": {
+    "title": "Umph high",
+    "author": "robinlyons",
+    "url": "https://freesound.org/people/robinlyons/sounds/816906/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:859897",
+   "file": "859897-vocal-chop-loop-140-bpm.ogg",
+   "name": "Vocal chop loop, 140 BPM",
+   "cat": "Chop",
+   "mood": [
+    "energetic",
+    "cool"
+   ],
+   "loops": true,
+   "tags": [
+    "female",
+    "chop",
+    "vocal",
+    "girl"
+   ],
+   "bpm": 140,
+   "sec": 1.74,
+   "src": {
+    "title": "EarlyFiles-Vocal Chop Loop 2-140bpm",
+    "author": "CAT-FOX_ALEX",
+    "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/859897/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:591761",
+   "file": "591761-vocal-fill.ogg",
+   "name": "Vocal fill",
+   "cat": "Chop",
+   "mood": [
+    "mysterious",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "weird",
+    "ambient",
+    "fill",
+    "vocal"
+   ],
+   "sec": 2.61,
+   "src": {
+    "title": "Vocal Fill.wav",
+    "author": "crockemboosh",
+    "url": "https://freesound.org/people/crockemboosh/sounds/591761/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:565077",
+   "file": "565077-vocal-hit.ogg",
+   "name": "Vocal hit",
+   "cat": "Chop",
+   "mood": [
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "drum",
+    "pad",
+    "beat",
+    "drum pad",
+    "drum synth",
+    "electronic",
+    "vocal",
+    "vocal hit",
+    "vox"
+   ],
+   "sec": 1.39,
+   "src": {
+    "title": "Vocal Hit Spiryt 2",
+    "author": "ovvcuxs",
+    "url": "https://freesound.org/people/ovvcuxs/sounds/565077/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:628222",
+   "file": "628222-vocal-one-shot.ogg",
+   "name": "Vocal one-shot",
+   "cat": "Chop",
+   "mood": [
+    "energetic",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "hit",
+    "stab",
+    "one shot",
+    "synth",
+    "vocal"
+   ],
+   "sec": 12.04,
+   "src": {
+    "title": "Vocal OneShot.wav",
+    "author": "jdagenet",
+    "url": "https://freesound.org/people/jdagenet/sounds/628222/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:884303",
+   "file": "884303-vox-loop-140-bpm.ogg",
+   "name": "Vox loop, 140 BPM",
+   "cat": "Chop",
+   "mood": [
+    "energetic"
+   ],
+   "loops": true,
+   "tags": [
+    "trance",
+    "edm",
+    "male",
+    "loop",
+    "psytrance",
+    "vocal",
+    "vox"
+   ],
+   "bpm": 140,
+   "sec": 8.58,
+   "src": {
+    "title": "Vocal_Loop_Vox 1_140bpm",
+    "author": "CAT-FOX_ALEX",
+    "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/884303/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:884306",
+   "file": "884306-vox-one-shot-on-c-sharp.ogg",
+   "name": "Vox one-shot on C#",
+   "cat": "Chop",
+   "mood": [
+    "cool",
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "hit",
+    "male",
+    "chop",
+    "edm",
+    "one shot",
+    "vocal",
+    "vox"
+   ],
+   "sec": 2.85,
+   "src": {
+    "title": "Vocal_One-shot_Vox 1_#C",
+    "author": "CAT-FOX_ALEX",
+    "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/884306/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:699926",
+   "file": "699926-who-on-a-sharp.ogg",
+   "name": "Who! on A#",
+   "cat": "Chop",
+   "mood": [
+    "epic",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "chant",
+    "autotune",
+    "reverb",
+    "a sharp",
+    "b flat",
+    "human",
+    "male",
+    "man",
+    "singing",
+    "sung",
+    "vocal",
+    "voice",
+    "vox"
+   ],
+   "sec": 2.88,
+   "src": {
+    "title": "Who! - A#/Bb.wav",
+    "author": "8bitmyketison",
+    "url": "https://freesound.org/people/8bitmyketison/sounds/699926/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:812467",
+   "file": "812467-angelic-fanfare-1.ogg",
+   "name": "Angelic fanfare 1",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "heavenly"
+   ],
+   "loops": false,
+   "tags": [
+    "celebration",
+    "choir",
+    "ambiance",
+    "angel",
+    "angelic",
+    "blissful",
+    "celebratory",
+    "cheer",
+    "cheerful",
+    "cinematic",
+    "divine",
+    "ethereal",
+    "fanfare",
+    "fantasy"
+   ],
+   "sec": 4.73,
+   "src": {
+    "title": "Angelic Fanfare 1",
+    "author": "qubodup",
+    "url": "https://freesound.org/people/qubodup/sounds/812467/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:812468",
+   "file": "812468-angelic-fanfare-2.ogg",
+   "name": "Angelic fanfare 2",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "heavenly"
+   ],
+   "loops": false,
+   "tags": [
+    "celebration",
+    "choir",
+    "ambiance",
+    "angel",
+    "angelic",
+    "blissful",
+    "celebratory",
+    "cheer",
+    "cheerful",
+    "cinematic",
+    "divine",
+    "ethereal",
+    "fanfare",
+    "fantasy"
+   ],
+   "sec": 5.01,
+   "src": {
+    "title": "Angelic Fanfare 2",
+    "author": "qubodup",
+    "url": "https://freesound.org/people/qubodup/sounds/812468/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:812469",
+   "file": "812469-angelic-fanfare-3.ogg",
+   "name": "Angelic fanfare 3",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "heavenly"
+   ],
+   "loops": false,
+   "tags": [
+    "celebration",
+    "choir",
+    "ambiance",
+    "angel",
+    "angelic",
+    "blissful",
+    "celebratory",
+    "cheer",
+    "cheerful",
+    "cinematic",
+    "divine",
+    "ethereal",
+    "fanfare",
+    "fantasy"
+   ],
+   "sec": 4.0,
+   "src": {
+    "title": "Angelic Fanfare 3",
+    "author": "qubodup",
+    "url": "https://freesound.org/people/qubodup/sounds/812469/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:611864",
+   "file": "611864-elf-says-merry-christmas.ogg",
+   "name": "Elf says Merry Christmas",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "greeting",
+    "xmas",
+    "christmas",
+    "elf",
+    "merry"
+   ],
+   "sec": 4.01,
+   "src": {
+    "title": "Merry Christmas elf.wav",
+    "author": "propertysupers",
+    "url": "https://freesound.org/people/propertysupers/sounds/611864/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:610308",
+   "file": "610308-gravelly-ho-ho-ho.ogg",
+   "name": "Gravelly ho ho ho",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "santa",
+    "xmas",
+    "christmas",
+    "santa claus",
+    "flat affect",
+    "gravelly voice",
+    "holiday"
+   ],
+   "sec": 3.49,
+   "src": {
+    "title": "ho ho ho gravelly.wav",
+    "author": "cognito perceptu",
+    "url": "https://freesound.org/people/cognito%20perceptu/sounds/610308/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:564871",
+   "file": "564871-ho-ho-ho.ogg",
+   "name": "Ho ho ho",
+   "cat": "Christmas",
+   "mood": [
+    "festive"
+   ],
+   "loops": false,
+   "tags": [
+    "santa",
+    "claus",
+    "xmas",
+    "christmas"
+   ],
+   "sec": 3.24,
+   "src": {
+    "title": "hohoho.wav",
+    "author": "Lottjonn",
+    "url": "https://freesound.org/people/Lottjonn/sounds/564871/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:546553",
+   "file": "546553-ho-ho-ho-female.ogg",
+   "name": "Ho ho ho, female",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "greeting",
+    "xmas",
+    "australian",
+    "christmas",
+    "female",
+    "festive",
+    "ho",
+    "merry",
+    "speech",
+    "talk",
+    "voice",
+    "woman"
+   ],
+   "sec": 3.68,
+   "src": {
+    "title": "Ho Ho Ho Merry Christmas.wav",
+    "author": "FunnyVoices",
+    "url": "https://freesound.org/people/FunnyVoices/sounds/546553/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:172302",
+   "file": "172302-ho-ho-hooo-merry-christmas.ogg",
+   "name": "Ho ho hooo, Merry Christmas",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "santa",
+    "xmas",
+    "christmas",
+    "ho",
+    "merry"
+   ],
+   "sec": 3.59,
+   "src": {
+    "title": "Ho ho hooo ,Merry Christmas.wav",
+    "author": "sovy",
+    "url": "https://freesound.org/people/sovy/sounds/172302/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:136777",
+   "file": "136777-merry-christmas-and-a-happy-new-year.ogg",
+   "name": "Merry Christmas and a Happy New Year",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "greeting",
+    "xmas",
+    "christmas",
+    "happy",
+    "merry",
+    "vocal",
+    "voice",
+    "wish"
+   ],
+   "sec": 2.59,
+   "src": {
+    "title": "Voice: Xmas & New Year",
+    "author": "davidbain",
+    "url": "https://freesound.org/people/davidbain/sounds/136777/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:170536",
+   "file": "170536-merry-christmas-sung.ogg",
+   "name": "Merry Christmas, sung",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "singing",
+    "xmas",
+    "christian",
+    "christmas",
+    "holiday",
+    "holidays",
+    "silly",
+    "spoken word"
+   ],
+   "sec": 4.75,
+   "src": {
+    "title": "merry Christmas (sung).wav",
+    "author": "cognito perceptu",
+    "url": "https://freesound.org/people/cognito%20perceptu/sounds/170536/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:170531",
+   "file": "170531-merry-christmas-sung-higher.ogg",
+   "name": "Merry Christmas, sung higher",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "singing",
+    "xmas",
+    "christian",
+    "christmas",
+    "holiday",
+    "holidays"
+   ],
+   "sec": 2.73,
+   "src": {
+    "title": "merry Christmas (sung  higher).wav",
+    "author": "cognito perceptu",
+    "url": "https://freesound.org/people/cognito%20perceptu/sounds/170531/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:110641",
+   "file": "110641-santa-ho-ho-ho-1.ogg",
+   "name": "Santa ho ho ho 1",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "santa",
+    "claus",
+    "xmas",
+    "christmas",
+    "hohoho"
+   ],
+   "sec": 2.65,
+   "src": {
+    "title": "santa - ho ho ho #1.wav",
+    "author": "canucklovingbrit",
+    "url": "https://freesound.org/people/canucklovingbrit/sounds/110641/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:110642",
+   "file": "110642-santa-ho-ho-ho-2.ogg",
+   "name": "Santa ho ho ho 2",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "santa",
+    "claus",
+    "xmas",
+    "christmas",
+    "hohoho"
+   ],
+   "sec": 2.56,
+   "src": {
+    "title": "santa - ho ho ho #2.wav",
+    "author": "canucklovingbrit",
+    "url": "https://freesound.org/people/canucklovingbrit/sounds/110642/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:706777",
+   "file": "706777-twinkle-choir.ogg",
+   "name": "Twinkle choir",
+   "cat": "Christmas",
+   "mood": [
+    "festive",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "choir",
+    "loop"
+   ],
+   "sec": 12.8,
+   "src": {
+    "title": "twinkle choir.wav",
+    "author": "njjn",
+    "url": "https://freesound.org/people/njjn/sounds/706777/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:871594",
+   "file": "871594-dark-voice-drone-1.ogg",
+   "name": "Dark voice drone 1",
+   "cat": "Drone",
+   "mood": [
+    "dark",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "bed",
+    "abstract",
+    "ambient",
+    "atmospheric",
+    "background",
+    "bass",
+    "cinematic",
+    "dark",
+    "deep",
+    "drone",
+    "eerie",
+    "experimental",
+    "loop",
+    "low"
+   ],
+   "note": "F2",
+   "sec": 24.84,
+   "src": {
+    "title": "Dark Voice Drone 01 - Loop",
+    "author": "kkenny101",
+    "url": "https://freesound.org/people/kkenny101/sounds/871594/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:872936",
+   "file": "872936-dark-voice-drone-2.ogg",
+   "name": "Dark voice drone 2",
+   "cat": "Drone",
+   "mood": [
+    "dark",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "bed",
+    "abstract",
+    "ambient",
+    "atmospheric",
+    "background",
+    "bass",
+    "cinematic",
+    "dark",
+    "deep",
+    "drone",
+    "eerie",
+    "experimental",
+    "loop",
+    "low"
+   ],
+   "note": "E2",
+   "sec": 25.02,
+   "src": {
+    "title": "Dark Voice Drone 02 - Loop",
+    "author": "kkenny101",
+    "url": "https://freesound.org/people/kkenny101/sounds/872936/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:873035",
+   "file": "873035-dark-voice-drone-3.ogg",
+   "name": "Dark voice drone 3",
+   "cat": "Drone",
+   "mood": [
+    "dark",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "bed",
+    "abstract",
+    "ambient",
+    "atmospheric",
+    "background",
+    "bass",
+    "cinematic",
+    "dark",
+    "deep",
+    "drone",
+    "eerie",
+    "experimental",
+    "loop",
+    "low"
+   ],
+   "note": "A#2",
+   "sec": 9.06,
+   "src": {
+    "title": "Dark Voice Drone 03 - Loop",
+    "author": "kkenny101",
+    "url": "https://freesound.org/people/kkenny101/sounds/873035/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:262774",
+   "file": "262774-disco-choir-drone.ogg",
+   "name": "Disco choir drone",
+   "cat": "Drone",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "choir",
+    "divine",
+    "ambient",
+    "artificial",
+    "dreamy",
+    "drone",
+    "evolving",
+    "pad",
+    "soundscape",
+    "space"
+   ],
+   "sec": 10.37,
+   "src": {
+    "title": "discomchoir.wav",
+    "author": "ShuntyLad",
+    "url": "https://freesound.org/people/ShuntyLad/sounds/262774/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:883075",
+   "file": "883075-throat-resonance.ogg",
+   "name": "Throat resonance",
+   "cat": "Drone",
+   "mood": [
+    "mysterious",
+    "dark"
+   ],
+   "loops": true,
+   "tags": [
+    "formant",
+    "ambient",
+    "drone",
+    "experimental",
+    "loop",
+    "loopable",
+    "raw",
+    "resonance",
+    "resonant",
+    "sound design",
+    "synthetic",
+    "texture",
+    "throat",
+    "vocal"
+   ],
+   "sec": 12.47,
+   "src": {
+    "title": "Throat 01 – Synthetic Dry Vocal Resonance Loop",
+    "author": "kkenny101",
+    "url": "https://freesound.org/people/kkenny101/sounds/883075/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:82655",
+   "file": "82655-two-voice-drone.ogg",
+   "name": "Two-voice drone",
+   "cat": "Drone",
+   "mood": [
+    "calm",
+    "dark"
+   ],
+   "loops": true,
+   "tags": [
+    "hum",
+    "drone",
+    "vocal"
+   ],
+   "note": "D3",
+   "sec": 7.97,
+   "src": {
+    "title": "drone1.wav",
+    "author": "spr0ut",
+    "url": "https://freesound.org/people/spr0ut/sounds/82655/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:796581",
+   "file": "796581-vocal-harmonics.ogg",
+   "name": "Vocal harmonics",
+   "cat": "Drone",
+   "mood": [
+    "mysterious",
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "subharmonic",
+    "chords",
+    "bass",
+    "harmony",
+    "sub harmonic",
+    "vocal",
+    "vocal chop",
+    "voice"
+   ],
+   "sec": 15.39,
+   "src": {
+    "title": "Vocal harmonics, subharmonics",
+    "author": "Rvgerxini",
+    "url": "https://freesound.org/people/Rvgerxini/sounds/796581/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:609580",
+   "file": "609580-air-riser.ogg",
+   "name": "Air riser",
+   "cat": "FX",
+   "mood": [
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "inhale",
+    "wind",
+    "build",
+    "air",
+    "one shot",
+    "riser"
+   ],
+   "sec": 4.67,
+   "src": {
+    "title": "riser4.wav",
+    "author": "CJspellsfish",
+    "url": "https://freesound.org/people/CJspellsfish/sounds/609580/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:338047",
+   "file": "338047-choir-wow.ogg",
+   "name": "Choir wow",
+   "cat": "FX",
+   "mood": [
+    "bright",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "whoosh",
+    "reverb",
+    "artificial",
+    "choir",
+    "effect",
+    "wow"
+   ],
+   "sec": 3.33,
+   "src": {
+    "title": "Wow Sound.wav",
+    "author": "LittleRainySeasons",
+    "url": "https://freesound.org/people/LittleRainySeasons/sounds/338047/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:704683",
+   "file": "704683-dark-reverse-vocal.ogg",
+   "name": "Dark reverse vocal",
+   "cat": "FX",
+   "mood": [
+    "dark",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "reversed",
+    "swell",
+    "ambient",
+    "dark",
+    "deep",
+    "effect",
+    "film score",
+    "human",
+    "male",
+    "reverse",
+    "shoegaze",
+    "shoegazing",
+    "trippy"
+   ],
+   "sec": 5.95,
+   "src": {
+    "title": "Vocal Dark Ambient Reverse Effect.mp3",
+    "author": "Dpath",
+    "url": "https://freesound.org/people/Dpath/sounds/704683/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:135372",
+   "file": "135372-filter-wao.ogg",
+   "name": "Filter wao",
+   "cat": "FX",
+   "mood": [
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "sweep",
+    "delay",
+    "experimental",
+    "filter"
+   ],
+   "sec": 1.84,
+   "src": {
+    "title": "waoo.wav",
+    "author": "Blackie666",
+    "url": "https://freesound.org/people/Blackie666/sounds/135372/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:503817",
+   "file": "503817-gated-vocal-riser.ogg",
+   "name": "Gated vocal riser",
+   "cat": "FX",
+   "mood": [
+    "energetic",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "build",
+    "buildup",
+    "gate",
+    "reverse",
+    "riser",
+    "sweep",
+    "swell",
+    "uplifter",
+    "vocal"
+   ],
+   "bpm": 130,
+   "sec": 11.97,
+   "src": {
+    "title": "gated riser.wav",
+    "author": "reathance",
+    "url": "https://freesound.org/people/reathance/sounds/503817/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:572573",
+   "file": "572573-lfo-voice.ogg",
+   "name": "LFO voice",
+   "cat": "FX",
+   "mood": [
+    "mysterious",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "wobble",
+    "abstract",
+    "lfo",
+    "melody",
+    "vocal",
+    "voice"
+   ],
+   "key": "D minor",
+   "sec": 6.39,
+   "src": {
+    "title": "LFO Voice [D Min]",
+    "author": "deadrobotmusic",
+    "url": "https://freesound.org/people/deadrobotmusic/sounds/572573/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:319031",
+   "file": "319031-lifeform-voice.ogg",
+   "name": "Lifeform voice",
+   "cat": "FX",
+   "mood": [
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "synth",
+    "human",
+    "melody",
+    "vocal",
+    "voice"
+   ],
+   "sec": 7.54,
+   "src": {
+    "title": "Lifeform-like Synth",
+    "author": "Teacoma",
+    "url": "https://freesound.org/people/Teacoma/sounds/319031/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:444455",
+   "file": "444455-magic-chorus.ogg",
+   "name": "Magic chorus",
+   "cat": "FX",
+   "mood": [
+    "heavenly",
+    "bright"
+   ],
+   "loops": false,
+   "tags": [
+    "angel",
+    "sparkle",
+    "game",
+    "chorus",
+    "effect",
+    "magic",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "sec": 1.01,
+   "src": {
+    "title": "Magic chorus",
+    "author": "punisherdan",
+    "url": "https://freesound.org/people/punisherdan/sounds/444455/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:878345",
+   "file": "878345-male-vocal-riser.ogg",
+   "name": "Male vocal riser",
+   "cat": "FX",
+   "mood": [
+    "tense",
+    "epic"
+   ],
+   "loops": false,
+   "tags": [
+    "build",
+    "reversed",
+    "reverb",
+    "cinematic",
+    "riser",
+    "vocal"
+   ],
+   "sec": 7.43,
+   "src": {
+    "title": "Riser_Vocal Riser_Male",
+    "author": "CAT-FOX_ALEX",
+    "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/878345/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:627225",
+   "file": "627225-prometheus-choir-swell.ogg",
+   "name": "Prometheus choir swell",
+   "cat": "FX",
+   "mood": [
+    "epic",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "cinematic",
+    "transition",
+    "ambient",
+    "atmosphere",
+    "choir",
+    "ethereal",
+    "film",
+    "floating",
+    "pad",
+    "sci fi"
+   ],
+   "sec": 9.6,
+   "src": {
+    "title": "fx_prometheus.wav",
+    "author": "harrisonlace",
+    "url": "https://freesound.org/people/harrisonlace/sounds/627225/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:561255",
+   "file": "561255-reverse-female-vocal.ogg",
+   "name": "Reverse female vocal",
+   "cat": "FX",
+   "mood": [
+    "dreamy",
+    "epic"
+   ],
+   "loops": false,
+   "tags": [
+    "reversed",
+    "swell",
+    "female",
+    "reverse",
+    "vocal",
+    "voice"
+   ],
+   "key": "F minor",
+   "bpm": 150,
+   "sec": 3.19,
+   "src": {
+    "title": "Hardstyle Atmos12_Fmin_150BPM.wav",
+    "author": "Sorinious_Genious",
+    "url": "https://freesound.org/people/Sorinious_Genious/sounds/561255/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:555916",
+   "file": "555916-reverse-reverb-chop-loop.ogg",
+   "name": "Reverse reverb chop loop",
+   "cat": "FX",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "reversed",
+    "chop",
+    "loop",
+    "melodic",
+    "vocal",
+    "vocals"
+   ],
+   "key": "C# minor",
+   "bpm": 128,
+   "sec": 15.0,
+   "src": {
+    "title": "vocal chop loop 1 [reverse reverbs only] [C Sharp Minor] [128bpm]",
+    "author": "deadrobotmusic",
+    "url": "https://freesound.org/people/deadrobotmusic/sounds/555916/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:365959",
+   "file": "365959-reverse-vocal-pad.ogg",
+   "name": "Reverse vocal pad",
+   "cat": "FX",
+   "mood": [
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "reversed",
+    "swell",
+    "modulated",
+    "reverse",
+    "voice"
+   ],
+   "sec": 7.3,
+   "src": {
+    "title": "vocal reverse.wav",
+    "author": "jeff82mk",
+    "url": "https://freesound.org/people/jeff82mk/sounds/365959/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:700915",
+   "file": "700915-reverse-vox-loop-cassette.ogg",
+   "name": "Reverse vox loop, cassette",
+   "cat": "FX",
+   "mood": [
+    "dreamy",
+    "cool"
+   ],
+   "loops": true,
+   "tags": [
+    "reversed",
+    "lofi",
+    "tape",
+    "cassette",
+    "found sound",
+    "lo fi",
+    "loop",
+    "loops",
+    "noise",
+    "side chain",
+    "sidechain",
+    "vocal",
+    "vocal loop",
+    "vox"
+   ],
+   "bpm": 120,
+   "sec": 4.0,
+   "src": {
+    "title": "Reverse Vox Loop 120 BPM.wav",
+    "author": "8bitmyketison",
+    "url": "https://freesound.org/people/8bitmyketison/sounds/700915/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:881473",
+   "file": "881473-vocal-build-up.ogg",
+   "name": "Vocal build-up",
+   "cat": "FX",
+   "mood": [
+    "energetic",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "riser",
+    "edm",
+    "build",
+    "buildup",
+    "transition",
+    "vocal"
+   ],
+   "bpm": 128,
+   "sec": 14.96,
+   "src": {
+    "title": "Vocal Buildup 1_128bpm",
+    "author": "CAT-FOX_ALEX",
+    "url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/881473/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:487697",
+   "file": "487697-vocal-chop-riser.ogg",
+   "name": "Vocal chop riser",
+   "cat": "FX",
+   "mood": [
+    "energetic",
+    "tense"
+   ],
+   "loops": false,
+   "tags": [
+    "build",
+    "granular",
+    "dance",
+    "drop",
+    "dubstep",
+    "edm",
+    "house",
+    "riser",
+    "suspense",
+    "tension",
+    "trance",
+    "trippy"
+   ],
+   "sec": 8.0,
+   "src": {
+    "title": "Vocal Chop Riser .wav",
+    "author": "rubenrox",
+    "url": "https://freesound.org/people/rubenrox/sounds/487697/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:763890",
+   "file": "763890-crowd-hums-mmm-on-f.ogg",
+   "name": "Crowd hums mmm on F",
+   "cat": "Hum",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": true,
+   "tags": [
+    "humming",
+    "group",
+    "choir",
+    "f natural",
+    "mmm",
+    "singing"
+   ],
+   "note": "F3",
+   "sec": 8.54,
+   "src": {
+    "title": "CRWDSing_Mmm Hummed Near F_ShaneVincent_GSC24_XY-AKG214-96k.wav",
+    "author": "ShangusBurger",
+    "url": "https://freesound.org/people/ShangusBurger/sounds/763890/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:727700",
+   "file": "727700-high-female-hum.ogg",
+   "name": "High female hum",
+   "cat": "Hum",
+   "mood": [
+    "calm",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "humming",
+    "mmm",
+    "female",
+    "vocal"
+   ],
+   "note": "F5",
+   "sec": 2.06,
+   "src": {
+    "title": "female vocal high humming",
+    "author": "owstu",
+    "url": "https://freesound.org/people/owstu/sounds/727700/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:69979",
+   "file": "69979-hummed-tune.ogg",
+   "name": "Hummed tune",
+   "cat": "Hum",
+   "mood": [
+    "calm",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "melody",
+    "humming",
+    "girl",
+    "hum",
+    "tune",
+    "vocal",
+    "voice"
+   ],
+   "sec": 25.14,
+   "src": {
+    "title": "girlprettyvoicehumming.wav",
+    "author": "nayruslove",
+    "url": "https://freesound.org/people/nayruslove/sounds/69979/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:754952",
+   "file": "754952-low-hum.ogg",
+   "name": "Low hum",
+   "cat": "Hum",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": true,
+   "tags": [
+    "humming",
+    "mmm",
+    "mouth",
+    "body",
+    "vocal"
+   ],
+   "note": "G2",
+   "sec": 9.49,
+   "src": {
+    "title": "humming",
+    "author": "AlexTerziyski",
+    "url": "https://freesound.org/people/AlexTerziyski/sounds/754952/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:763894",
+   "file": "763894-crowd-sings-ooh-on-f.ogg",
+   "name": "Crowd sings ooh on F",
+   "cat": "Ooh & aah",
+   "mood": [
+    "warm",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "group",
+    "choir",
+    "sustain",
+    "f natural",
+    "ooh",
+    "singing",
+    "vowels"
+   ],
+   "note": "F3",
+   "sec": 9.02,
+   "src": {
+    "title": "CRWDSing_U Ooh Vowel Sung Near F 02_ShaneVincent_GSC24_XY-AKG214-96k.wav",
+    "author": "ShangusBurger",
+    "url": "https://freesound.org/people/ShangusBurger/sounds/763894/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:537088",
+   "file": "537088-fantasy-ooh.ogg",
+   "name": "Fantasy ooh",
+   "cat": "Ooh & aah",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "space",
+    "ambient",
+    "fantasy",
+    "ooh",
+    "outer space",
+    "sci fi",
+    "soundscapes",
+    "strange",
+    "unusual",
+    "vocal",
+    "voice",
+    "weird",
+    "bizarre",
+    "cool"
+   ],
+   "sec": 10.75,
+   "src": {
+    "title": "Ooh Fantasy Vocal Fantasy 20200929.wav",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/537088/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:523185",
+   "file": "523185-fantasy-sung-voice.ogg",
+   "name": "Fantasy sung voice",
+   "cat": "Ooh & aah",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "reverb",
+    "ambience",
+    "atmosphere",
+    "fantasy",
+    "sing",
+    "vocal",
+    "voice"
+   ],
+   "note": "D4",
+   "sec": 7.89,
+   "src": {
+    "title": "Fantasy Voice Vocal Sound Sing Reverb Mastered 20200620_01.wav",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/523185/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:315855",
+   "file": "315855-female-f-reverb-loop.ogg",
+   "name": "Female F, reverb loop",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "sustain",
+    "loopable",
+    "female",
+    "loop",
+    "reverb",
+    "singing",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "note": "F5",
+   "sec": 3.45,
+   "src": {
+    "title": "female f reverb loop.aiff",
+    "author": "bevibeldesign",
+    "url": "https://freesound.org/people/bevibeldesign/sounds/315855/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:628801",
+   "file": "628801-female-note-on-c.ogg",
+   "name": "Female note on C",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "sung",
+    "note",
+    "female",
+    "sing",
+    "vocal",
+    "voice"
+   ],
+   "sec": 3.14,
+   "src": {
+    "title": "voc snippets 1 note (5).wav",
+    "author": "owstu",
+    "url": "https://freesound.org/people/owstu/sounds/628801/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:508367",
+   "file": "508367-female-note-on-g.ogg",
+   "name": "Female note on G",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "sung",
+    "note",
+    "short",
+    "female",
+    "sing",
+    "voice"
+   ],
+   "note": "G3",
+   "sec": 0.81,
+   "src": {
+    "title": "Female Vocal SIngle Note G (0).wav",
+    "author": "owstu",
+    "url": "https://freesound.org/people/owstu/sounds/508367/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:836586",
+   "file": "836586-female-voice-in-a-cathedral.ogg",
+   "name": "Female voice in a cathedral",
+   "cat": "Ooh & aah",
+   "mood": [
+    "heavenly",
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "reverb",
+    "tone",
+    "atmospheric",
+    "beautiful",
+    "big",
+    "cathedral",
+    "chant",
+    "chill",
+    "dj",
+    "echo",
+    "echoing",
+    "female",
+    "girl",
+    "loop"
+   ],
+   "note": "F#4",
+   "sec": 5.14,
+   "src": {
+    "title": "Angelic Female Vocal in Cathedral",
+    "author": "CVLTIV8R",
+    "url": "https://freesound.org/people/CVLTIV8R/sounds/836586/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:126345",
+   "file": "126345-filtered-ah.ogg",
+   "name": "Filtered ah",
+   "cat": "Ooh & aah",
+   "mood": [
+    "cool",
+    "dreamy"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "lofi",
+    "delay",
+    "vocal"
+   ],
+   "note": "F5",
+   "sec": 5.79,
+   "src": {
+    "title": "Filtered Ah.wav",
+    "author": "likmask",
+    "url": "https://freesound.org/people/likmask/sounds/126345/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:88447",
+   "file": "88447-intense-oh-2.ogg",
+   "name": "Intense oh 2",
+   "cat": "Ooh & aah",
+   "mood": [
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "girl",
+    "intense",
+    "oh",
+    "sing",
+    "singing",
+    "woman",
+    "yeah"
+   ],
+   "sec": 1.98,
+   "src": {
+    "title": "28a-voc02.wav",
+    "author": "davidou",
+    "url": "https://freesound.org/people/davidou/sounds/88447/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:88446",
+   "file": "88446-intense-oh-sung.ogg",
+   "name": "Intense oh, sung",
+   "cat": "Ooh & aah",
+   "mood": [
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "girl",
+    "intense",
+    "oh",
+    "sing",
+    "singing",
+    "woman",
+    "yeah"
+   ],
+   "sec": 2.93,
+   "src": {
+    "title": "28a-voc01.wav",
+    "author": "davidou",
+    "url": "https://freesound.org/people/davidou/sounds/88446/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:802522",
+   "file": "802522-male-ouuuh.ogg",
+   "name": "Male ouuuh",
+   "cat": "Ooh & aah",
+   "mood": [
+    "warm",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "hum",
+    "sing",
+    "male",
+    "man",
+    "vocal",
+    "chant",
+    "dry",
+    "ho",
+    "hype"
+   ],
+   "sec": 1.17,
+   "src": {
+    "title": "ouuuhh (hum/sing)",
+    "author": "Sadiquecat",
+    "url": "https://freesound.org/people/Sadiquecat/sounds/802522/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:368729",
+   "file": "368729-male-uuu-on-a.ogg",
+   "name": "Male uuu on A",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "dark"
+   ],
+   "loops": true,
+   "tags": [
+    "vowel",
+    "low",
+    "male",
+    "voice"
+   ],
+   "note": "A2",
+   "sec": 4.0,
+   "src": {
+    "title": "U-110.wav",
+    "author": "antoinevg",
+    "url": "https://freesound.org/people/antoinevg/sounds/368729/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:663189",
+   "file": "663189-man-sings-a-note.ogg",
+   "name": "Man sings a note",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "holy"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "church",
+    "hall",
+    "choir",
+    "human",
+    "man",
+    "singing",
+    "vocal",
+    "vocals",
+    "voice",
+    "vowels"
+   ],
+   "note": "A#3",
+   "sec": 6.05,
+   "src": {
+    "title": "Vocals - Man Singing Note",
+    "author": "TheEndOfACycle",
+    "url": "https://freesound.org/people/TheEndOfACycle/sounds/663189/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:213258",
+   "file": "213258-man-sings-looo.ogg",
+   "name": "Man sings looo",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "ambient",
+    "choir",
+    "human",
+    "man",
+    "sing",
+    "vocal",
+    "voice"
+   ],
+   "sec": 5.14,
+   "src": {
+    "title": "Man Sings \"Looo\"",
+    "author": "maurolupo",
+    "url": "https://freesound.org/people/maurolupo/sounds/213258/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:414990",
+   "file": "414990-oo-on-e-flat.ogg",
+   "name": "Oo on E flat",
+   "cat": "Ooh & aah",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": true,
+   "tags": [
+    "sung",
+    "note",
+    "e flat",
+    "vocal",
+    "voice"
+   ],
+   "note": "D#4",
+   "sec": 10.82,
+   "src": {
+    "title": "Recording.m4a",
+    "author": "b_phoenix",
+    "url": "https://freesound.org/people/b_phoenix/sounds/414990/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:419161",
+   "file": "419161-ooh-aha-backing-vocal.ogg",
+   "name": "Ooh aha backing vocal",
+   "cat": "Ooh & aah",
+   "mood": [
+    "happy",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "backing",
+    "aha",
+    "ahh",
+    "background",
+    "girl",
+    "human",
+    "oh",
+    "ooh",
+    "singing",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "sec": 8.07,
+   "src": {
+    "title": "ooh-aha.wav",
+    "author": "ellenmentor",
+    "url": "https://freesound.org/people/ellenmentor/sounds/419161/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:23021",
+   "file": "23021-ooh-ahh-reversed-tail.ogg",
+   "name": "Ooh ahh, reversed tail",
+   "cat": "Ooh & aah",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "delay",
+    "processed",
+    "vocal"
+   ],
+   "sec": 12.0,
+   "src": {
+    "title": "ooh ahh processed.wav",
+    "author": "John Rayson",
+    "url": "https://freesound.org/people/John%20Rayson/sounds/23021/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:63998",
+   "file": "63998-ooh-vocal-bite.ogg",
+   "name": "Ooh vocal bite",
+   "cat": "Ooh & aah",
+   "mood": [
+    "cool",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "hip",
+    "hop",
+    "abstract",
+    "beats",
+    "dance",
+    "funky",
+    "soul",
+    "vocal",
+    "vocals"
+   ],
+   "note": "A2",
+   "sec": 5.39,
+   "src": {
+    "title": "ooh 1.wav",
+    "author": "Halima Ahkdar",
+    "url": "https://freesound.org/people/Halima%20Ahkdar/sounds/63998/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:679210",
+   "file": "679210-smooth-vox-on-f.ogg",
+   "name": "Smooth vox on F",
+   "cat": "Ooh & aah",
+   "mood": [
+    "dreamy",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "flute-like",
+    "pad",
+    "choir",
+    "female",
+    "female choir",
+    "flute like vox",
+    "male",
+    "male choir",
+    "male vocal",
+    "oooo",
+    "singing",
+    "smooth voice",
+    "smooth vox"
+   ],
+   "note": "F4",
+   "sec": 4.44,
+   "src": {
+    "title": "Smooth Vox 1.wav",
+    "author": "Hajisounds",
+    "url": "https://freesound.org/people/Hajisounds/sounds/679210/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:315942",
+   "file": "315942-very-high-female-note.ogg",
+   "name": "Very high female note",
+   "cat": "Ooh & aah",
+   "mood": [
+    "heavenly",
+    "bright"
+   ],
+   "loops": false,
+   "tags": [
+    "soprano",
+    "angel",
+    "angelic",
+    "female",
+    "heavenly",
+    "high",
+    "high note",
+    "note",
+    "sing",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "note": "G5",
+   "sec": 11.61,
+   "src": {
+    "title": "high note.aiff",
+    "author": "bevibeldesign",
+    "url": "https://freesound.org/people/bevibeldesign/sounds/315942/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:362230",
+   "file": "362230-acapella-line.ogg",
+   "name": "Acapella line",
+   "cat": "Phrase",
+   "mood": [
+    "warm",
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "acapella",
+    "singing",
+    "a capella",
+    "a cappella",
+    "acappella",
+    "golden",
+    "hit",
+    "male vocal",
+    "one shot"
+   ],
+   "sec": 14.84,
+   "src": {
+    "title": "Monday's Storm Vocal Sample.wav",
+    "author": "Paranoye",
+    "url": "https://freesound.org/people/Paranoye/sounds/362230/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:843254",
+   "file": "843254-dreamy-vocal-loop.ogg",
+   "name": "Dreamy vocal loop",
+   "cat": "Phrase",
+   "mood": [
+    "dreamy",
+    "calm"
+   ],
+   "loops": true,
+   "tags": [
+    "shoegaze",
+    "dream",
+    "pop",
+    "dreampop",
+    "dreamy",
+    "vocal"
+   ],
+   "bpm": 140,
+   "sec": 14.14,
+   "src": {
+    "title": "Vocal loop 140bpm Dreamy",
+    "author": "Billyguiro",
+    "url": "https://freesound.org/people/Billyguiro/sounds/843254/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:523049",
+   "file": "523049-fantasy-sing-loop.ogg",
+   "name": "Fantasy sing loop",
+   "cat": "Phrase",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "reverb",
+    "amb",
+    "ambiance",
+    "ambience",
+    "atmosphere",
+    "attack",
+    "creature",
+    "effect",
+    "environment",
+    "fantasy",
+    "loop",
+    "mystery",
+    "sing",
+    "sound design"
+   ],
+   "sec": 7.44,
+   "src": {
+    "title": "PleaseSaveMyLife Vocal Fantasy Sing Loop Reverb Mastered_01.wav",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/523049/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:619136",
+   "file": "619136-female-vocal-72-bpm.ogg",
+   "name": "Female vocal, 72 BPM",
+   "cat": "Phrase",
+   "mood": [
+    "calm",
+    "dreamy"
+   ],
+   "loops": true,
+   "tags": [
+    "melody",
+    "female",
+    "vocal"
+   ],
+   "bpm": 72,
+   "sec": 30.0,
+   "src": {
+    "title": "vocal-3c-72bpm.wav",
+    "author": "SPARTALIEN",
+    "url": "https://freesound.org/people/SPARTALIEN/sounds/619136/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:698872",
+   "file": "698872-hey-crowd.ogg",
+   "name": "Hey! crowd",
+   "cat": "Phrase",
+   "mood": [
+    "energetic",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "group",
+    "shout",
+    "hey",
+    "male",
+    "vocal",
+    "voice"
+   ],
+   "sec": 1.96,
+   "src": {
+    "title": "Hey huge",
+    "author": "zvartafaran",
+    "url": "https://freesound.org/people/zvartafaran/sounds/698872/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:345083",
+   "file": "345083-hey-very-low.ogg",
+   "name": "Hey, very low",
+   "cat": "Phrase",
+   "mood": [
+    "cool",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "shout",
+    "deep",
+    "hey",
+    "low",
+    "man",
+    "vocal"
+   ],
+   "sec": 0.48,
+   "src": {
+    "title": "HEY VERY LOW 4.WAV",
+    "author": "metrostock99",
+    "url": "https://freesound.org/people/metrostock99/sounds/345083/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:153011",
+   "file": "153011-home-of-house-music.ogg",
+   "name": "Home of house music",
+   "cat": "Phrase",
+   "mood": [
+    "energetic",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "spoken",
+    "dj",
+    "male",
+    "phrase",
+    "processed",
+    "vocal"
+   ],
+   "sec": 2.25,
+   "src": {
+    "title": "Home-of-house-music",
+    "author": "Department64",
+    "url": "https://freesound.org/people/Department64/sounds/153011/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:213260",
+   "file": "213260-man-sings-lololo.ogg",
+   "name": "Man sings lololo",
+   "cat": "Phrase",
+   "mood": [
+    "happy",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "la",
+    "ambient",
+    "choir",
+    "human",
+    "man",
+    "sing",
+    "vocal",
+    "voice"
+   ],
+   "sec": 5.04,
+   "src": {
+    "title": "Man sings \"Lololo\"",
+    "author": "maurolupo",
+    "url": "https://freesound.org/people/maurolupo/sounds/213260/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:387947",
+   "file": "387947-oh-yeah.ogg",
+   "name": "Oh yeah",
+   "cat": "Phrase",
+   "mood": [
+    "cool"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "oh",
+    "vocal",
+    "yeah"
+   ],
+   "sec": 1.07,
+   "src": {
+    "title": "Oh yeah.wav",
+    "author": "Sami_Kullström",
+    "url": "https://freesound.org/people/Sami_Kullstr%C3%B6m/sounds/387947/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:171261",
+   "file": "171261-oh-yeah-deep.ogg",
+   "name": "Oh yeah, deep",
+   "cat": "Phrase",
+   "mood": [
+    "cool",
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "bass",
+    "oh",
+    "strong",
+    "yeah"
+   ],
+   "sec": 7.25,
+   "src": {
+    "title": "Oh yeah",
+    "author": "ImKoryu",
+    "url": "https://freesound.org/people/ImKoryu/sounds/171261/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:689110",
+   "file": "689110-oh-yeah-female.ogg",
+   "name": "Oh yeah, female",
+   "cat": "Phrase",
+   "mood": [
+    "cool",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "woman"
+   ],
+   "sec": 2.4,
+   "src": {
+    "title": "OhYeah.wav",
+    "author": "gaijinbuzz",
+    "url": "https://freesound.org/people/gaijinbuzz/sounds/689110/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:790687",
+   "file": "790687-poetic-female-melody.ogg",
+   "name": "Poetic female melody",
+   "cat": "Phrase",
+   "mood": [
+    "calm",
+    "warm"
+   ],
+   "loops": false,
+   "tags": [
+    "singing",
+    "female",
+    "melody",
+    "poetry",
+    "song",
+    "vocal",
+    "voice",
+    "woman"
+   ],
+   "sec": 5.32,
+   "src": {
+    "title": "feminine voice singing poetic melody",
+    "author": "buggly",
+    "url": "https://freesound.org/people/buggly/sounds/790687/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:256273",
+   "file": "256273-raag-phrase.ogg",
+   "name": "Raag phrase",
+   "cat": "Phrase",
+   "mood": [
+    "calm",
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "indian",
+    "classical",
+    "khamaj",
+    "raag",
+    "vocal"
+   ],
+   "sec": 4.96,
+   "src": {
+    "title": "Vocal-GMPDMG.wav",
+    "author": "pramod255",
+    "url": "https://freesound.org/people/pramod255/sounds/256273/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:816250",
+   "file": "816250-soulful-female-melody.ogg",
+   "name": "Soulful female melody",
+   "cat": "Phrase",
+   "mood": [
+    "warm",
+    "happy"
+   ],
+   "loops": false,
+   "tags": [
+    "soul",
+    "reverb",
+    "ambience",
+    "ambient",
+    "atmosphere",
+    "deep",
+    "funky",
+    "girl",
+    "groovy",
+    "lovely",
+    "melodic",
+    "melody",
+    "moving"
+   ],
+   "sec": 10.07,
+   "src": {
+    "title": "Soulful Woman Vocal Melody",
+    "author": "CVLTIV8R",
+    "url": "https://freesound.org/people/CVLTIV8R/sounds/816250/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:523048",
+   "file": "523048-space-sing-loop.ogg",
+   "name": "Space sing loop",
+   "cat": "Phrase",
+   "mood": [
+    "dreamy",
+    "mysterious"
+   ],
+   "loops": true,
+   "tags": [
+    "amb",
+    "ambiance",
+    "ambience",
+    "atmosphere",
+    "creature",
+    "effect",
+    "female",
+    "loop",
+    "sing",
+    "sound design",
+    "space",
+    "synthesizer",
+    "vocal",
+    "voice"
+   ],
+   "sec": 7.52,
+   "src": {
+    "title": "PleaseSaveMyLife Vocal Space Sing Loop Mastered_01.wav",
+    "author": "szegvari",
+    "url": "https://freesound.org/people/szegvari/sounds/523048/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:490948",
+   "file": "490948-uh-hey.ogg",
+   "name": "Uh hey",
+   "cat": "Phrase",
+   "mood": [
+    "cool",
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "shout",
+    "hey",
+    "uh",
+    "vocal"
+   ],
+   "sec": 2.76,
+   "src": {
+    "title": "UH HEY.mp3",
+    "author": "sleepyhead16",
+    "url": "https://freesound.org/people/sleepyhead16/sounds/490948/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:320739",
+   "file": "320739-yeah-group.ogg",
+   "name": "Yeah! group",
+   "cat": "Phrase",
+   "mood": [
+    "happy",
+    "energetic"
+   ],
+   "loops": false,
+   "tags": [
+    "shout",
+    "chord",
+    "dj",
+    "yeah",
+    "choir",
+    "happy",
+    "jingle",
+    "praise",
+    "voice"
+   ],
+   "sec": 3.29,
+   "src": {
+    "title": "Yeah!",
+    "author": "druki",
+    "url": "https://freesound.org/people/druki/sounds/320739/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:620041",
+   "file": "620041-girl-whispers.ogg",
+   "name": "Girl whispers",
+   "cat": "Whisper",
+   "mood": [
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "female",
+    "girl",
+    "voice",
+    "whisper"
+   ],
+   "sec": 2.41,
+   "src": {
+    "title": "Whisper.wav",
+    "author": "AlexMiller2000",
+    "url": "https://freesound.org/people/AlexMiller2000/sounds/620041/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:362503",
+   "file": "362503-midnight-whisper.ogg",
+   "name": "Midnight whisper",
+   "cat": "Whisper",
+   "mood": [
+    "mysterious",
+    "dark"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "midnight",
+    "vocal",
+    "voice",
+    "whisper",
+    "whispering"
+   ],
+   "sec": 9.1,
+   "src": {
+    "title": "Whispering Midnight.wav",
+    "author": "balloonhead",
+    "url": "https://freesound.org/people/balloonhead/sounds/362503/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:584650",
+   "file": "584650-short-whisper.ogg",
+   "name": "Short whisper",
+   "cat": "Whisper",
+   "mood": [
+    "mysterious"
+   ],
+   "loops": false,
+   "tags": [
+    "breath",
+    "noise",
+    "people",
+    "whisper"
+   ],
+   "sec": 0.79,
+   "src": {
+    "title": "Short Whisper",
+    "author": "LisadiKaprio",
+    "url": "https://freesound.org/people/LisadiKaprio/sounds/584650/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  },
+  {
+   "id": "cc0:850703",
+   "file": "850703-whispered-sigh.ogg",
+   "name": "Whispered sigh",
+   "cat": "Whisper",
+   "mood": [
+    "calm"
+   ],
+   "loops": false,
+   "tags": [
+    "male",
+    "breath",
+    "blow",
+    "bored",
+    "breathe",
+    "exhale",
+    "gust",
+    "nose",
+    "sigh",
+    "tired",
+    "whisper"
+   ],
+   "sec": 1.01,
+   "src": {
+    "title": "Male Whisper",
+    "author": "IENBA",
+    "url": "https://freesound.org/people/IENBA/sounds/850703/",
+    "license": "CC0-1.0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  }
+ ]
+}

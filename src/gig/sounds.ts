@@ -4,8 +4,9 @@
 // words; real vocals come from a recorded or loaded sound.
 import { loadManifest } from '../audio/sampler/bank'
 import type { DrumPiece } from '../audio/sampler/types'
+import { PACK, packBuffer } from './vocalPack'
 
-export type SoundGroup = 'Ambient' | 'Christmas' | 'Vocals' | 'FX' | 'Drums'
+export type SoundGroup = 'Ambient' | 'Christmas' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
 
 export interface SoundDef {
   id: string
@@ -15,6 +16,16 @@ export interface SoundDef {
   loops?: boolean
   /** A few words for the sample browser's search and list. */
   desc?: string
+  /** Other groups it shows under (a pack choir is also a Vocal). */
+  also?: SoundGroup[]
+  /** Recorded pack sounds: kind, search tags, mood, key or held note, tempo, and where it came from. */
+  kind?: string
+  tags?: string[]
+  mood?: string[]
+  key?: string
+  note?: string
+  bpm?: number
+  credit?: { title: string; author: string; url: string }
 }
 
 const DRUMS: { piece: DrumPiece; name: string; desc?: string }[] = [
@@ -65,20 +76,174 @@ export const SOUNDS: SoundDef[] = [
   { id: 'fx:vinyl', name: 'Tape stop', group: 'FX', desc: 'tape stop, slowing down to a halt' },
 ]
 
-/** Sounds whose name, group or description holds every word typed. */
+const packDesc = (p: (typeof PACK)[number]) =>
+  [
+    p.mood.join(', '),
+    p.key,
+    p.note && `on ${p.note.replace(/-?\d+$/, '')}`,
+    p.bpm && `${p.bpm} BPM`,
+    p.tags.filter((t) => !p.mood.includes(t)).slice(0, 4).join(', '),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+SOUNDS.push(
+  ...PACK.map(
+    (p): SoundDef => ({
+      id: p.id,
+      name: p.name,
+      group: 'Vocal pack',
+      also: p.cat === 'Christmas' ? ['Christmas', 'Vocals'] : p.cat === 'FX' ? ['FX', 'Vocals'] : ['Vocals'],
+      loops: p.loops,
+      desc: packDesc(p),
+      kind: p.cat,
+      tags: p.tags,
+      mood: p.mood,
+      key: p.key,
+      note: p.note,
+      bpm: p.bpm,
+      credit: { title: p.src.title, author: p.src.author, url: p.src.url },
+    }),
+  ),
+)
+
 export type SoundFilter = 'All' | 'Favorites' | SoundGroup
 
-/** Sounds whose name, group or description holds every word typed; starred ones first. */
-export function searchSounds(query: string, group: SoundFilter, favs: string[] = []) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const found = SOUNDS.filter((s) => {
-    if (group === 'Favorites' ? !favs.includes(s.id) : group !== 'All' && s.group !== group) return false
-    const hay = `${s.name} ${s.group} ${s.desc ?? ''} ${s.loops ? 'loop bed' : 'one shot hit'}`.toLowerCase()
-    return words.every((w) => hay.includes(w))
-  })
-  const star = (id: string) => (favs.includes(id) ? 0 : 1)
-  return found.sort((a, b) => star(a.id) - star(b.id))
+// ---- Search ------------------------------------------------------------------------------------------------
+// Every word typed must match the sound somewhere (name, kind, tags, mood, key, note, tempo, author,
+// description), by the start of a word, or anywhere for words of 4+ letters. Words have their usual
+// stand-ins (aah finds ah and ahh, xmas finds Christmas and Santa, calm finds soft and chill), and keys
+// read as musicians type them: "Am", "a minor", "F#", "f sharp", "Bb", "Dm7". Best matches come first:
+// a hit in the name beats one in the tags, which beats one in the description.
+
+const SYNONYMS: string[][] = [
+  ['ah', 'aah', 'ahh', 'aa', 'aaah', 'haaa'],
+  ['ooh', 'oo', 'oooo', 'ouuuh', 'uuu', 'oh'],
+  ['hum', 'humming', 'hummed', 'hums', 'mmm'],
+  ['breath', 'breathe', 'breathing', 'inhale', 'exhale', 'sigh'],
+  ['whisper', 'whispers', 'whispering', 'whispered'],
+  ['xmas', 'christmas', 'santa', 'festive', 'holiday'],
+  ['vox', 'vocal', 'vocals', 'voice', 'voices', 'sung', 'singing', 'sings'],
+  ['choir', 'choirs', 'choral', 'chorus', 'chant'],
+  ['chop', 'chops', 'chopped', 'stutter'],
+  ['riser', 'rise', 'build', 'buildup', 'crescendo', 'swell', 'uplifter'],
+  ['calm', 'soft', 'gentle', 'chill', 'relax', 'warm'],
+  ['dreamy', 'dream', 'dreaming', 'ethereal', 'floating', 'airy'],
+  ['dark', 'eerie', 'moody', 'deep'],
+  ['happy', 'joyful', 'cheerful', 'celebration'],
+  ['heavenly', 'heaven', 'angelic', 'angel', 'holy', 'divine', 'church', 'cathedral'],
+  ['female', 'woman', 'girl', 'soprano'],
+  ['male', 'man', 'men', 'tenor'],
+  ['reverse', 'reversed'],
+  ['loop', 'loops', 'loopable', 'bed', 'sustain'],
+  ['hit', 'stab', 'one shot', 'shot'],
+  ['pad', 'pads', 'drone'],
+]
+const SYN = new Map<string, string[]>()
+for (const g of SYNONYMS) for (const w of g) SYN.set(w, [...new Set([...(SYN.get(w) ?? []), ...g])])
+
+const FLATS: Record<string, string> = { db: 'c#', eb: 'd#', gb: 'f#', ab: 'g#', bb: 'a#' }
+const isNote = (w: string) => /^[a-g]#?$/.test(w)
+
+/** Lower case words, with keys spelled one way: "F sharp minor" and "F#m" both become "f# minor". */
+function words(text: string): string[] {
+  const out: string[] = []
+  const t = text
+    .toLowerCase()
+    .replace(/♯/g, '#')
+    .replace(/\b([a-g])\s*-?sharp\b/g, '$1#')
+    .replace(/\b([a-g])\s*-?flat\b/g, '$1b')
+  for (let w of t.split(/[^a-z0-9#]+/).filter(Boolean)) {
+    if (FLATS[w.replace(/m(in)?(7|9)?$/, '')] && /^[a-g]b(m|min)?(7|9)?$/.test(w)) {
+      const m = w.match(/^([a-g]b)(m|min)?/)!
+      out.push(FLATS[m[1]])
+      if (m[2]) out.push('minor')
+      continue
+    }
+    const k = w.match(/^([a-g]#?)(m|min|maj|major|minor)(7|9)?$/)
+    if (k) {
+      out.push(k[1], k[2].startsWith('maj') ? 'major' : 'minor')
+      continue
+    }
+    if (w === 'min') w = 'minor'
+    if (w === 'maj') w = 'major'
+    const bpm = w.match(/^(\d{2,3})bpm$/)
+    if (bpm) {
+      out.push(bpm[1], 'bpm')
+      continue
+    }
+    out.push(w)
+  }
+  return out
 }
+
+interface Hay {
+  s: SoundDef
+  i: number
+  fields: { w: string[]; text: string; weight: number }[]
+}
+let hays: Hay[] | null = null
+function hayOf(s: SoundDef, i: number): Hay {
+  const f = (text: string, weight: number) => ({ w: words(text), text: words(text).join(' '), weight })
+  const note = s.note ? `${s.note} ${s.note.replace(/-?\d+$/, '')}` : ''
+  return {
+    s,
+    i,
+    fields: [
+      f(s.name, 4),
+      f(`${s.kind ?? ''} ${s.group} ${(s.also ?? []).join(' ')} ${(s.tags ?? []).join(' ')} ${(s.mood ?? []).join(' ')}`, 2),
+      f(`${s.key ?? ''} ${note} ${s.bpm ? `${s.bpm} bpm` : ''} ${s.loops ? 'loop bed' : 'one shot hit'}`, 2),
+      f(`${s.desc ?? ''} ${s.credit ? `${s.credit.author} freesound cc0 recorded` : ''}`, 1),
+    ],
+  }
+}
+
+/** How well one typed word matches a field: 0 no, 1 by a word's start or inside a long word, 2 a whole word.
+ *  Note names and words of one or two letters ("ho", "ah") only match whole words. */
+function hit(word: string, field: Hay['fields'][number]): number {
+  if (isNote(word)) return field.w.includes(word) ? 2 : 0
+  let got = 0
+  for (const alt of SYN.get(word) ?? [word]) {
+    if (alt.includes(' ')) {
+      if (field.text.includes(alt)) return 2
+      continue
+    }
+    if (field.w.includes(alt)) return 2
+    if (alt.length > 2 && (field.w.some((w) => w.startsWith(alt)) || (alt.length >= 4 && field.text.includes(alt)))) got = 1
+  }
+  return got
+}
+
+/** Sounds that match every word typed, best match first; starred ones before the rest. */
+export function searchSounds(query: string, group: SoundFilter, favs: string[] = []) {
+  hays ??= SOUNDS.map(hayOf)
+  const q = words(query)
+  const found: { s: SoundDef; i: number; score: number }[] = []
+  for (const h of hays) {
+    const s = h.s
+    if (group === 'Favorites' ? !favs.includes(s.id) : group !== 'All' && s.group !== group && !s.also?.includes(group)) continue
+    let score = 0
+    let all = true
+    for (const w of q) {
+      let best = 0
+      for (const f of h.fields) {
+        const m = hit(w, f)
+        if (m) best = Math.max(best, f.weight + m - 1)
+      }
+      if (!best) {
+        all = false
+        break
+      }
+      score += best
+    }
+    if (all) found.push({ s, i: h.i, score })
+  }
+  const star = (id: string) => (favs.includes(id) ? 0 : 1)
+  return found.sort((a, b) => star(a.s.id) - star(b.s.id) || b.score - a.score || a.i - b.i).map((x) => x.s)
+}
+
+/** Handy words to search by, for the browser's quick picks. */
+export const QUICK_SEARCHES = ['choir', 'ooh', 'aah', 'hum', 'breath', 'whisper', 'chop', 'riser', 'ho ho ho', 'calm', 'dreamy', 'dark', 'heavenly', 'festive', 'female', 'male', 'loop']
 
 export const soundName = (id: string) => SOUNDS.find((s) => s.id === id)?.name ?? id
 
@@ -872,6 +1037,7 @@ const cache = new Map<string, Promise<AudioBuffer | null>>()
 /** The sound's buffer at this context's rate (made or loaded on first use); null if it can't be had. */
 export function soundBuffer(ctx: BaseAudioContext, id: string): Promise<AudioBuffer | null> {
   if (id.startsWith('drum:')) return drum(ctx, id.slice(5) as DrumPiece)
+  if (id.startsWith('cc0:')) return packBuffer(ctx, id)
   const key = `${ctx.sampleRate}:${id}`
   let p = cache.get(key)
   if (!p) {
