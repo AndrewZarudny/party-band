@@ -10,6 +10,7 @@ import { LessonsMode } from './modes/LessonsMode'
 import { ToneMode } from './modes/ToneMode'
 import { GigMode } from './modes/GigMode'
 import { TheoryMode } from './modes/TheoryMode'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { AudioPanel, AudioStatus } from './components/AudioPanel'
 import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
@@ -149,34 +150,47 @@ export default function App() {
       <main>
         {/* Song mode stays mounted so the loaded song survives switching to Jam. */}
         <div hidden={mode !== 'song'} className="mode-wrap">
-          <SongMode onToneLabel={onToneLabel} onImported={showSong} onEditTone={() => setPanel(true)} />
+          <ErrorBoundary name="Learn a song">
+            <SongMode onToneLabel={onToneLabel} onImported={showSong} onEditTone={() => setPanel(true)} />
+          </ErrorBoundary>
         </div>
         {/* One jam engine (clock, band, live session) serves both the Jam and Songs tabs. */}
         <div hidden={mode !== 'jam' && mode !== 'songs'} className="mode-wrap">
-          <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons' || mode === 'theory'} />
+          <ErrorBoundary name="Jam">
+            <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons' || mode === 'theory'} />
+          </ErrorBoundary>
         </div>
         {mode === 'tune' && (
           <div className="mode-wrap">
+            <ErrorBoundary name="The tuner">
             <TunerMode onConnect={() => setPanel(true)} />
+          </ErrorBoundary>
           </div>
         )}
         {mode === 'tone' && (
           <div className="mode-wrap">
+            <ErrorBoundary name="The Tone builder">
             <ToneMode onConnect={() => setPanel(true)} />
+          </ErrorBoundary>
           </div>
         )}
         {mode === 'gig' && (
           <div className="mode-wrap">
+            <ErrorBoundary name="The Gig tab">
             <GigMode onConnect={() => setPanel(true)} />
+          </ErrorBoundary>
           </div>
         )}
         {mode === 'theory' && (
           <div className="mode-wrap">
+            <ErrorBoundary name="The Theory tab">
             <TheoryMode />
+          </ErrorBoundary>
           </div>
         )}
         {mode === 'lessons' && (
           <div className="mode-wrap">
+            <ErrorBoundary name="Lessons">
             <LessonsMode
               onConnect={() => setPanel(true)}
               onOpenSong={(id) => {
@@ -184,12 +198,19 @@ export default function App() {
                 window.dispatchEvent(new CustomEvent('fretwise-open-song', { detail: id }))
               }}
             />
+            </ErrorBoundary>
           </div>
         )}
       </main>
       {/* The live coach: one conversation for the whole app, from Lessons to Learn a song and Jam. */}
-      <LiveCoachBar />
-      {panel && <AudioPanel onClose={() => setPanel(false)} t3kResult={t3kResult} onT3kDone={clearT3k} />}
+      <ErrorBoundary name="The live coach">
+        <LiveCoachBar />
+      </ErrorBoundary>
+      {panel && (
+        <ErrorBoundary name="The audio panel">
+          <AudioPanel onClose={() => setPanel(false)} t3kResult={t3kResult} onT3kDone={clearT3k} />
+        </ErrorBoundary>
+      )}
     </div>
   )
 }

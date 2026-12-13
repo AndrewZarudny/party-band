@@ -9,7 +9,10 @@ import type { BootLoader } from './account/sync'
 import { bootAccount } from './account/sync'
 import { startFavicon } from './favicon'
 import { installPedal } from './pedal'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { installErrorLog } from './errorLog'
 
+installErrorLog()
 startFavicon()
 // A foot pedal presses the screen's main or Next button (pedal.ts).
 installPedal()
@@ -70,7 +73,9 @@ async function start() {
   root.replaceChildren()
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <ErrorBoundary name="Fretwise">
+        <App />
+      </ErrorBoundary>
     </StrictMode>,
   )
 }
