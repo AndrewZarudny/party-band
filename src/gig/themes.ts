@@ -85,7 +85,7 @@ export const THEMES: GigTheme[] = [
     pads: [
       pad('drum:kick'),
       pad('drum:snare'),
-      pad('drum:hatClosed', 'shot', 0.8),
+      pad('beat:scifi-pulse', 'loop', 0.8),
       pad('sci:laser', 'shot', 0.8),
       pad('sci:pad', 'loop', 0.8),
       pad('sci:arp', 'loop', 0.7),

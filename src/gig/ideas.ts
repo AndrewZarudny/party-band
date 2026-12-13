@@ -240,7 +240,7 @@ export const SCIFI_IDEAS: GigIdea[] = [
       { head: 'Track 1, a pulse.', text: 'Press [Q] and pick eighth notes on the open **D** string for the whole loop, palm-muted.' },
       { head: 'Track 2, the riff.', text: 'Press [W] and play **D F G A**, then **Bb A G F**, one note per beat on the A and D strings.' },
       { head: 'The countdown.', text: 'Untick _Click_. Press [X] (computer bleeps) and play the riff along. Strike [B] (warp sweep) four beats before the top of the loop.' },
-      { head: 'Launch.', text: 'On the one: hit [N] (ship landing), start [7] (pulse bass) and [6] (synth arp), and play big **Dm** · **Bb** · **C** · **Dm** chords over it all.' },
+      { head: 'Launch.', text: 'On the one: hit [N] (ship landing), start [3] (sci-fi beat), [7] (pulse bass) and [6] (synth arp), and play big **Dm** · **Bb** · **C** · **Dm** chords over it all.' },
       { head: 'Back to orbit.', text: 'Stop the pads, _Mute_ Track 2, and fade out on the pulse alone.' },
     ],
   },

@@ -24,12 +24,9 @@ import { SampleBrowser } from '../gig/SampleBrowser'
 import { AutoMix } from '../gig/AutoMixPanel'
 import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
-<<<<<<< HEAD
 import { BeatBar } from '../gig/BeatBar'
 import { stopBeat, toggleBeat, warmBeat } from '../gig/beats'
-=======
 import type { ThemeId } from '../gig/themes'
->>>>>>> b32c11b (Gig: Sci-fi theme, and a full look for every theme)
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
