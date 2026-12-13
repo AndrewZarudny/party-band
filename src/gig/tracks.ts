@@ -36,6 +36,7 @@ class GigTrack extends AudioWorkletProcessor {
       else if (m.type === 'undo') c.undo();
       else if (m.type === 'clear') c.clear();
       else if (m.type === 'take') { this.wantTake = true; this.sendTake(); return; }
+      else if (m.type === 'mix') { const d = c.mix(); this.port.postMessage({ mix: d }, [d.buffer]); return; }
       else if (m.type === 'set' && m.data && m.data.length) {
         // A trimmed (or restored) first take: it becomes the loop, its top at 'top' (seconds; in the past to
         // carry on mid-loop, in the future to wait silently for it).
@@ -178,8 +179,11 @@ async function ensure(): Promise<Node[] | null> {
         const n = new AudioWorkletNode(b.ctx, 'gig-track', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' })
         const g = b.ctx.createGain()
         g.gain.value = view.tracks[i].muted ? 0 : view.tracks[i].volume
-        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number; take?: Float32Array; takeLen?: number }>) => {
-          if (e.data.take) {
+        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number; take?: Float32Array; takeLen?: number; mix?: Float32Array }>) => {
+          if (e.data.mix) {
+            mixWaiter[i]?.(e.data.mix)
+            mixWaiter[i] = null
+          } else if (e.data.take) {
             takeWaiter[i]?.({ data: e.data.take, len: e.data.takeLen ?? e.data.take.length })
             takeWaiter[i] = null
           } else onReport(i, e.data)
@@ -222,6 +226,23 @@ function onReport(i: number, d: { state: LoopState; layers: number; len: number;
 }
 
 const armAt: number[] = []
+const mixWaiter: (((d: Float32Array) => void) | null)[] = []
+
+/** Track i's loop as one sound (every layer summed), for saving it as a sample. Empty with no loop. */
+export function getTrackMix(i: number): Promise<Float32Array> {
+  return new Promise((resolve) => {
+    if (!nodes[i]) return resolve(new Float32Array(0))
+    mixWaiter[i] = resolve
+    send(i, { type: 'mix' })
+    window.setTimeout(() => {
+      if (mixWaiter[i] === resolve) {
+        mixWaiter[i] = null
+        resolve(new Float32Array(0))
+      }
+    }, 2000)
+  })
+}
+
 interface Take {
   data: Float32Array // as recorded, the tail after the loop's end included
   len: number // the loop's length in it

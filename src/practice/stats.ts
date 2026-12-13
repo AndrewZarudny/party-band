@@ -36,6 +36,27 @@ export const KIND_LABEL: Record<PracticeKind, string> = {
   songs: 'Learning songs',
   jam: 'Jamming',
   guitar: 'Just playing',
+  gig: 'Gig',
+  tone: 'Tone builder',
+  theory: 'Theory',
+}
+
+/**
+ * Minutes per activity over the last `days` calendar days (today included), by label, leaving out the ones at 0.
+ * For the coach: where the playing time went, in every tab.
+ */
+export function minutesByActivity(snap: Pick<PracticeSnapshot, 'days' | 'today'>, days: number): Record<string, number> {
+  const out: Record<string, number> = {}
+  const tot = zero()
+  for (let i = 0; i < days; i++) {
+    const s = snap.days.get(dayKey(daysBefore(snap.today, i)))
+    if (s) s.forEach((x, k) => (tot[k] += x))
+  }
+  KINDS.forEach((k, i) => {
+    const m = Math.round(tot[i] / 60)
+    if (m > 0) out[KIND_LABEL[k]] = m
+  })
+  return out
 }
 
 function bar(snap: PracticeSnapshot, date: Date): DayBar {

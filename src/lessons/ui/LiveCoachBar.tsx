@@ -7,6 +7,7 @@ import { loadStats } from '../../skills/store'
 import { useAccount } from '../../account/session'
 import { getPracticeSnapshot } from '../../practice/log'
 import { practiceDaySec } from '../../practice/data'
+import { minutesByActivity } from '../../practice/stats'
 import { dayKey, loadProgress } from '../progress'
 
 const STATUS: Record<string, string> = {
@@ -31,7 +32,7 @@ export function LiveCoachBar() {
           className="lc-start"
           onClick={() => {
             const now = new Date()
-            startLiveCoach(coachFacts(loadProgress(), loadStats(), now, 'open', { name: account?.name ?? null, todaySec: practiceDaySec(getPracticeSnapshot(), dayKey(now)), goalMin }))
+            startLiveCoach(coachFacts(loadProgress(), loadStats(), now, 'open', { name: account?.name ?? null, todaySec: practiceDaySec(getPracticeSnapshot(), dayKey(now)), goalMin, byActivity: { today: minutesByActivity(getPracticeSnapshot(), 1), last7Days: minutesByActivity(getPracticeSnapshot(), 7) } }))
           }}
           title="A coach you can talk to: it speaks after each run and answers what you ask"
         >
