@@ -799,6 +799,27 @@ export function fretwiseServer(): Plugin {
         }
       })
 
+      // Errors from the app's own windows on this Mac (src/diag/clientLog.ts), for diagnosing what the player sees.
+      server.middlewares.use('/api/client-log', async (req, res) => {
+        if (req.method !== 'POST') return json(res, 405, { error: 'POST only' })
+        try {
+          const { lines } = JSON.parse(await readBody(req)) as { lines?: { t?: string; tag?: string; msg?: string }[] }
+          if (!Array.isArray(lines)) return json(res, 400, { error: 'No lines' })
+          const dir = path.join(process.cwd(), 'logs')
+          const file = path.join(dir, 'client.log')
+          fs.mkdirSync(dir, { recursive: true })
+          if (fs.existsSync(file) && fs.statSync(file).size > 1024 * 1024) fs.renameSync(file, `${file}.1`)
+          const text = lines
+            .slice(0, 100)
+            .map((l) => `${String(l.t ?? '').slice(0, 30)} [${String(l.tag ?? '').slice(0, 30)}] ${String(l.msg ?? '').slice(0, 2000)}`)
+            .join('\n')
+          fs.appendFileSync(file, text + '\n')
+          json(res, 200, { ok: true })
+        } catch {
+          json(res, 400, { error: 'Bad log' })
+        }
+      })
+
       server.middlewares.use('/api/gig-idea', async (req, res) => {
         if (req.method !== 'POST') return json(res, 405, { error: 'POST only' })
         try {

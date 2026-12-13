@@ -1,5 +1,6 @@
 // First: moves an old sign-in over and starts watching storage writes for the account sync.
 import './account/install'
+import { installClientLog } from './diag/clientLog'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -11,6 +12,8 @@ import { startFavicon } from './favicon'
 import { installPedal } from './pedal'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { installErrorLog } from './errorLog'
+
+installClientLog()
 
 installErrorLog()
 startFavicon()

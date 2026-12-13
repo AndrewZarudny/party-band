@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { engine } from '../audio/engine'
 import { gigBus } from './bus'
+import { report } from '../diag/clientLog'
 
 export function GigFx() {
   const ref = useRef<HTMLDivElement>(null)
@@ -13,10 +14,19 @@ export function GigFx() {
     // A new canvas each time: a canvas handed to a worker can't be handed over again (React runs effects twice
     // in development, and the effect runs again after the effects are switched off and on).
     const cv = document.createElement('canvas')
-    if (!host || !('transferControlToOffscreen' in cv)) return
+    if (!host || !('transferControlToOffscreen' in cv)) {
+      report('gig-fx', 'no OffscreenCanvas in this browser: no snow')
+      return
+    }
     cv.className = 'gig-fx'
     host.appendChild(cv)
     const worker = new Worker(new URL('./fx/fxWorker.ts', import.meta.url), { type: 'module' })
+    worker.onerror = (e) => report('gig-fx', `worker failed: ${e.message || 'no message'} ${e.filename ?? ''}:${e.lineno ?? ''}`)
+    worker.onmessageerror = () => report('gig-fx', 'worker message error')
+    worker.onmessage = (e: MessageEvent<{ type: string; n?: number; err?: string }>) => {
+      if (e.data?.type === 'drawn') report('gig-fx', `drawing: ${e.data.n} frames in the first 2 s`)
+      else if (e.data?.type === 'error') report('gig-fx', `worker error: ${e.data.err}`)
+    }
     const off = cv.transferControlToOffscreen()
     // Sharp enough, and no more: past 1.5× the snow costs more than it shows.
     const dpr = () => Math.min(1.5, window.devicePixelRatio || 1)
