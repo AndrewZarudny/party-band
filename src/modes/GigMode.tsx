@@ -261,7 +261,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
   const meter = Math.min(1, Math.sqrt(level) * 3)
 
   return (
-    <div className={`gig theme-${pads.theme}`}>
+    <div className={`gig theme-${pads.theme} ${fx ? 'fx' : ''}`}>
       {pads.theme === 'xmas' && fx && <GigFx />}
       {/* ---- Theme: picks the pad sounds and the ideas ---- */}
       <div className="gig-theme" role="radiogroup" aria-label="Gig theme">
