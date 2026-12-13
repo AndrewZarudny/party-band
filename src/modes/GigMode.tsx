@@ -4,7 +4,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
-import { BUILT_IN, applyTone, currentSetup, loadPresets, onSetup } from '../audio/presets'
+import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
 import type { DrumPiece } from '../audio/sampler/types'
 import { setBusLevel } from '../gig/bus'
 import { PADS, PAD_KEYS, clearPad, hitPad, loadPadFile, recordPad, setPad, setPadKit, stopPads, usePads, warmPads } from '../gig/pads'
@@ -69,7 +69,9 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
   const pads = usePads()
   const rec = useSetRecorder()
   const setup = useSetup()
-  const [presets] = useState<TonePreset[]>(() => [...loadPresets(), ...BUILT_IN])
+  // Starred tones first (in star order), then the rest; re-read when a star changes (onSetup re-renders).
+  const favs = favoritePresets()
+  const presets: TonePreset[] = [...favs, ...[...loadPresets(), ...BUILT_IN].filter((p) => !favs.some((f) => f.id === p.id))]
   const [editing, setEditing] = useState<number | null>(null)
   const [mix, setMix] = useState(() => {
     try {
@@ -183,8 +185,8 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
         <div className="gig-tones">
           {presets.map((p) => (
             <button key={p.id} className={`gig-tone ${setup.presetId === p.id ? 'on' : ''}`} onClick={() => void applyTone(p)}>
+              {favs.some((f) => f.id === p.id) ? '★ ' : ''}
               {p.name}
-              {p.builtIn ? '' : ' ★'}
             </button>
           ))}
         </div>
