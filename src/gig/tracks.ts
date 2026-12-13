@@ -7,7 +7,7 @@ import { engine } from '../audio/engine'
 import { LoopCore } from '../audio/loopCore'
 import type { LoopState } from '../audio/loopCore'
 import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
-import { gigBus } from './bus'
+import { gigBus, wake } from './bus'
 import { nextBoundary } from './timing'
 
 export const TRACKS = 4
@@ -73,6 +73,8 @@ export interface GigLoopView {
   bars: number
   bpm: number
   click: boolean
+  /** Pad hits go into the loops too (recorded with the guitar), not only to the speakers. */
+  loopPads: boolean
   countIn: number | null
   /** The loop length in seconds once the first take is in, else 0. */
   loopSec: number
@@ -83,7 +85,7 @@ export interface GigLoopView {
 
 const blank = (): TrackView => ({ state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
 
-function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click'> {
+function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads'> {
   try {
     const o = JSON.parse(localStorage.getItem('gig-looper') ?? '{}') as Partial<GigLoopView>
     return {
@@ -91,9 +93,10 @@ function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click'> {
       bars: Number.isFinite(o.bars) ? Math.min(16, Math.max(1, o.bars!)) : 4,
       bpm: Number.isFinite(o.bpm) ? Math.min(240, Math.max(40, o.bpm!)) : 90,
       click: o.click !== false,
+      loopPads: o.loopPads !== false,
     }
   } catch {
-    return { mode: 'free', bars: 4, bpm: 90, click: true }
+    return { mode: 'free', bars: 4, bpm: 90, click: true, loopPads: true }
   }
 }
 
@@ -101,9 +104,9 @@ let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length
 const ls = new Set<() => void>()
 function set(p: Partial<GigLoopView>) {
   view = { ...view, ...p }
-  if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p) {
+  if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p || 'loopPads' in p) {
     try {
-      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, click: view.click }))
+      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, click: view.click, loopPads: view.loopPads }))
     } catch {
       /* storage unavailable */
     }
@@ -125,9 +128,11 @@ export const useGigLoop = () =>
 interface Node {
   n: AudioWorkletNode
   g: GainNode
+  a: AnalyserNode // what the track plays, before its volume (so a muted track still shows its sound)
 }
 let nodes: Node[] = []
 let starting: Promise<Node[] | null> | null = null
+let padsIn: GainNode | null = null // the pads, into every track's input (Loop the pads)
 let master = -1 // the track whose first take set the length (free mode, while it records)
 
 async function ensure(): Promise<Node[] | null> {
@@ -138,16 +143,24 @@ async function ensure(): Promise<Node[] | null> {
       const url = URL.createObjectURL(new Blob([PROCESSOR], { type: 'application/javascript' }))
       await b.ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url))
       const made: Node[] = []
+      padsIn = b.ctx.createGain()
+      padsIn.gain.value = view.loopPads ? 1 : 0
+      b.pads.connect(padsIn)
       for (let i = 0; i < TRACKS; i++) {
         const n = new AudioWorkletNode(b.ctx, 'gig-track', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' })
         const g = b.ctx.createGain()
         g.gain.value = view.tracks[i].muted ? 0 : view.tracks[i].volume
         n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number }>) => onReport(i, e.data)
         engine.output?.connect(n)
+        padsIn.connect(n)
         n.connect(g).connect(b.loops)
-        made.push({ n, g })
+        const a = b.ctx.createAnalyser()
+        a.fftSize = 1024
+        n.connect(a)
+        made.push({ n, g, a })
       }
       nodes = made
+      ;(globalThis as Record<string, unknown>).__gigNodes = made
       set({ ready: true, error: null })
       return nodes
     } catch (err) {
@@ -223,6 +236,7 @@ function startClicks() {
 
 /** The track's big button (also Q W E R and the main pedal): record, close the loop, overdub on and off, play. */
 export async function trackMain(i: number) {
+  wake()
   const ns = await ensure()
   const ctx = engine.ctx
   if (!ns || !ctx) return
@@ -276,6 +290,7 @@ export async function trackMain(i: number) {
 
 /** Plays every track from the top together, after a stop. */
 export function playAll() {
+  wake()
   const ctx = engine.ctx
   if (!ctx || !view.loopSec) return
   const at = ctx.currentTime + 0.05
@@ -340,7 +355,7 @@ export function setTrackMix(i: number, p: { muted?: boolean; volume?: number }) 
 
 export const selectTrack = (i: number) => set({ selected: ((i % TRACKS) + TRACKS) % TRACKS })
 
-export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click'>>) {
+export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads'>>) {
   // Length and tempo are fixed once a loop exists.
   if (anyLoop()) {
     delete p.mode
@@ -349,6 +364,20 @@ export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm
   }
   set(p)
   if (p.click !== undefined) startClicks()
+  if (p.loopPads !== undefined && padsIn && engine.ctx) padsIn.gain.setTargetAtTime(p.loopPads ? 1 : 0, engine.ctx.currentTime, 0.01)
+}
+
+const meterBuf = new Float32Array(1024)
+/** Peak level (0–1) each track is playing right now, for its meter. */
+export function trackPeaks(): number[] {
+  return Array.from({ length: TRACKS }, (_, i) => {
+    const a = nodes[i]?.a
+    if (!a) return 0
+    a.getFloatTimeDomainData(meterBuf)
+    let m = 0
+    for (let k = 0; k < meterBuf.length; k++) m = Math.max(m, Math.abs(meterBuf[k]))
+    return m
+  })
 }
 
 /** Start the worklets early (when the tab opens), so the first press records at once. */

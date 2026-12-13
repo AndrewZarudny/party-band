@@ -10,7 +10,7 @@ import { setBusLevel } from '../gig/bus'
 import { PADS, PAD_KEYS, clearPad, hitPad, loadPadFile, recordPad, setPad, setPadKit, stopPads, usePads, warmPads } from '../gig/pads'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
-import { TRACKS, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, undoTrack, useGigLoop, warmUp } from '../gig/tracks'
+import { TRACKS, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
 import '../gig/gig.css'
 
@@ -51,6 +51,38 @@ function Ring({ pos, color, active }: { pos: number; color: string; active: bool
   )
 }
 
+/**
+ * Each track's level, about 20 times a second, and which playing tracks have stayed silent for a whole loop
+ * (they recorded nothing: the app wasn't getting the guitar's sound).
+ */
+function useTrackMeters(lp: ReturnType<typeof useGigLoop>) {
+  const [m, setM] = useState<{ peaks: number[]; silent: boolean[] }>(() => ({ peaks: Array(TRACKS).fill(0), silent: Array(TRACKS).fill(false) }))
+  const state = useRef(lp)
+  useEffect(() => {
+    state.current = lp
+  })
+  useEffect(() => {
+    const loud: number[] = Array(TRACKS).fill(0) // last time each track made a sound (ms)
+    const since: number[] = Array(TRACKS).fill(0) // when each track started playing (ms)
+    const id = window.setInterval(() => {
+      const lpNow = state.current
+      const peaks = trackPeaks()
+      const now = performance.now()
+      const wait = Math.max(1500, lpNow.loopSec * 1000 + 500)
+      const silent = lpNow.tracks.map((t, i) => {
+        const on = t.state === 'playing' || t.state === 'overdubbing'
+        if (!on) since[i] = 0
+        else if (!since[i]) since[i] = now
+        if (peaks[i] > 0.003) loud[i] = now
+        return on && now - since[i] > wait && now - loud[i] > wait
+      })
+      setM({ peaks, silent })
+    }, 50)
+    return () => window.clearInterval(id)
+  }, [])
+  return m
+}
+
 function useSetup() {
   const [, force] = useReducer((x: number) => x + 1, 0)
   useEffect(() => onSetup(force), [])
@@ -59,7 +91,10 @@ function useSetup() {
 
 const isTyping = (t: EventTarget | null) => {
   const el = t as HTMLElement | null
-  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+  if (!el) return false
+  // A checkbox, slider or button keeps the keys working; only text boxes and menus take them.
+  if (el.tagName === 'INPUT') return !/^(checkbox|radio|range|button|submit)$/.test((el as HTMLInputElement).type)
+  return el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName)
 }
 
 export function GigMode({ onConnect }: { onConnect: () => void }) {
@@ -80,6 +115,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       return { loops: 1, pads: 1 }
     }
   })
+  const meters = useTrackMeters(lp)
   const taps = useRef<number[]>([])
   const fileIn = useRef<HTMLInputElement>(null)
 
@@ -231,10 +267,16 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           </div>
         </div>
         {lp.error && <p className="hint gig-err">{lp.error}</p>}
+        {meters.silent.some(Boolean) && (
+          <p className="hint gig-err">
+            A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst),
+            then clear the track and record again.
+          </p>
+        )}
         <p className="hint gig-help">
           {!hasLoop
             ? lp.mode === 'free'
-              ? 'Press a track (or Q W E R) and play; press again to close the loop. That length is the loop for every track.'
+              ? 'Press a track (or Q W E R), play guitar or pads, then press it again to close the loop. That length is the loop for every track.'
               : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
             : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
         </p>
@@ -260,7 +302,12 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
                   <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
                 </button>
-                <div className="gig-track-info">{t.layers ? `${t.layers} layer${t.layers > 1 ? 's' : ''}` : ' '}</div>
+                <div className="gig-track-meter" aria-label={`Track ${i + 1} level`}>
+                  <div style={{ width: `${Math.min(1, Math.sqrt(meters.peaks[i])) * 100}%` }} />
+                </div>
+                <div className={`gig-track-info ${meters.silent[i] ? 'warn' : ''}`}>
+                  {meters.silent[i] ? 'Silent: nothing was recorded' : t.layers ? `${t.layers} layer${t.layers > 1 ? 's' : ''}` : '\u00a0'}
+                </div>
                 <div className="gig-track-row">
                   <button className="btn small" disabled={t.layers < 2} onClick={() => undoTrack(i)} title="Take off the last overdub">
                     Undo
@@ -284,6 +331,10 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
         <div className="gig-head">
           <h3>Pads</h3>
           <div className="gig-transport">
+            <label className="gig-check" title="Pad hits are recorded into the loop you're recording or overdubbing, like the guitar">
+              <input type="checkbox" checked={lp.loopPads} onChange={(ev) => setLoopPrefs({ loopPads: ev.target.checked })} />
+              Record pads into loops
+            </label>
             <button className="btn small" disabled={!pads.looping.some(Boolean)} onClick={stopPads}>
               Stop loops
             </button>
