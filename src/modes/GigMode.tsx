@@ -26,19 +26,32 @@ const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8']
 
 const GROUPS: SoundGroup[] = ['Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
 
-function trackLabel(t: TrackView, first: boolean, freeMode: boolean): string {
-  if (t.armed) return 'Waiting for the top'
+/** The big button's words: what pressing it does now, and a second line on how it stops. */
+function trackLabel(t: TrackView, first: boolean, lp: ReturnType<typeof useGigLoop>, now: number, key: string): { main: string; sub?: string } {
+  if (t.armed) return { main: 'Waiting for the top', sub: 'starts at the loop\'s next turn' }
+  const k = key.toUpperCase()
   switch (t.state) {
     case 'idle':
-      return '● Record'
-    case 'recording':
-      return first && freeMode ? '■ Close the loop' : 'Recording…'
+      return { main: '● Record', sub: `click or ${k}` }
+    case 'recording': {
+      if (first && lp.mode === 'free') return { main: '■ Stop recording', sub: `click again or press ${k}: that closes the loop` }
+      // Bars mode, or a track after the first: it stops by itself at the loop's end.
+      if (lp.origin !== null && lp.loopSec > 0) {
+        const into = (((now - lp.origin) % lp.loopSec) + lp.loopSec) % lp.loopSec
+        if (lp.mode === 'bars') {
+          const bar = Math.min(lp.bars, Math.floor(into / (lp.loopSec / lp.bars)) + 1)
+          return { main: `Recording bar ${bar} of ${lp.bars}`, sub: 'stops by itself at the end' }
+        }
+        return { main: 'Recording…', sub: `stops by itself in ${Math.max(0, lp.loopSec - into).toFixed(1)} s` }
+      }
+      return { main: 'Recording…', sub: lp.mode === 'bars' ? `stops by itself after ${lp.bars} bar${lp.bars > 1 ? 's' : ''}` : 'stops by itself at the loop\'s end' }
+    }
     case 'playing':
-      return '＋ Overdub'
+      return { main: '＋ Overdub', sub: `click or ${k} to add a layer` }
     case 'overdubbing':
-      return 'Overdub off'
+      return { main: '■ Stop overdub', sub: `click again or press ${k}` }
     case 'stopped':
-      return '▶ Play'
+      return { main: '▶ Play', sub: `click or ${k}` }
   }
 }
 
@@ -358,10 +371,10 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               <LoopClock lp={lp} now={now} />
               <div className="gig-transport">
                 <div className="seg" role="group" aria-label="Loop length">
-                  <button className={lp.mode === 'free' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'free' })} title="Press to start, press again to close the loop">
+                  <button className={lp.mode === 'free' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'free' })} title="Free: you decide the loop's length. Press a track to start recording and press it again to stop; that length becomes the loop.">
                     Free
                   </button>
-                  <button className={lp.mode === 'bars' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'bars' })} title="A count-in, then exactly this many bars">
+                  <button className={lp.mode === 'bars' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'bars' })} title="Bars: the loop is a set number of bars at a set tempo. A bar is 4 beats (4 clicks of the metronome). After a count-in of 4 clicks it records exactly that long and stops by itself.">
                     Bars
                   </button>
                 </div>
@@ -406,10 +419,12 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             <p className="hint gig-help">
               {!hasLoop
                 ? lp.mode === 'free'
-                  ? 'Press a track (or Q W E R), play guitar or pads, then press it again to close the loop. That length is the loop for every track.'
-                  : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
+                  ? 'Free: press a track (or Q W E R) to start recording, play, then press it again to stop. That length becomes the loop for every track. Prefer a fixed length? Pick Bars.'
+                  : `Bars: a bar is 4 beats (4 clicks). Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM (${((lp.bars * 4 * 60) / lp.bpm).toFixed(1)} s) and stops by itself.`
                 : !lp.loopSec
-                  ? 'Recording the first loop: press the track again to close it.'
+                  ? lp.mode === 'free'
+                    ? 'Recording the first loop: press the track again (or its key) to stop. That sets the loop length.'
+                    : 'Recording the first loop: it stops by itself at the end of the last bar.'
                   : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
             </p>
             {lp.trimNote && (
@@ -443,7 +458,22 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                         }}
                       >
                         <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
-                        <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
+                        {lp.countIn !== null && t.state === 'recording' && i === firstIdx ? (
+                          <span className="gig-main-label">
+                            {lp.countIn}
+                            <span className="gig-main-sub">count-in: get ready</span>
+                          </span>
+                        ) : (
+                          (() => {
+                            const l = trackLabel(t, i === firstIdx, lp, now, TRACK_KEYS[i])
+                            return (
+                              <span className="gig-main-label">
+                                {l.main}
+                                {l.sub && <span className="gig-main-sub">{l.sub}</span>}
+                              </span>
+                            )
+                          })()
+                        )}
                       </button>
                       <Fader label="Vol" value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={color} height={150} level={meters.peaks[i]} />
                     </div>
