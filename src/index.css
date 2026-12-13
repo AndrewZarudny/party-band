@@ -545,7 +545,7 @@ input[type='range'] {
 }
 .knob {
   display: grid;
-  grid-template-columns: 70px 1fr 36px;
+  grid-template-columns: 70px 1fr minmax(36px, auto);
   align-items: center;
   gap: 8px;
   font-size: var(--fs-ui);
@@ -4129,4 +4129,32 @@ code {
   white-space: pre-wrap;
   font-size: 12px;
   opacity: 0.8;
+}
+
+/* The audio panel's quick board: every knob of the Tone builder, grouped by box. */
+.quick-board {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+.quick-box > .label {
+  display: block;
+  margin-bottom: 2px;
+}
+.quick-box.off {
+  opacity: 0.55;
+}
+.quick-box .knobs {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  align-items: center;
+}
+.quick-box .knobs > .btn {
+  justify-self: start;
+}
+.quick-box .knob {
+  grid-template-columns: 64px minmax(0, 1fr) 52px;
+}
+.quick-box .knob input {
+  min-width: 0;
+  width: 100%;
 }
