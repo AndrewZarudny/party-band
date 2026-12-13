@@ -44,8 +44,8 @@ export const SAMPLED: Partial<Record<BeatVoice, string>> = {
 /** How the whole beat is finished: room size and colour. */
 export type BeatTone = 'clean' | 'warm' | 'lofi' | 'scifi'
 
-export type BeatStyle = 'Ambient' | 'Chill' | 'Pop & rock' | 'Shuffle & 6/8' | 'Christmas' | 'Sci-fi'
-export const BEAT_STYLES: BeatStyle[] = ['Ambient', 'Chill', 'Pop & rock', 'Shuffle & 6/8', 'Christmas', 'Sci-fi']
+export type BeatStyle = 'Ambient' | 'Chill' | 'Pop & rock' | 'Shuffle & 6/8' | 'Jazz & blues' | 'Alt rock' | 'Party' | 'Christmas' | 'Sci-fi'
+export const BEAT_STYLES: BeatStyle[] = ['Ambient', 'Chill', 'Pop & rock', 'Shuffle & 6/8', 'Jazz & blues', 'Alt rock', 'Party', 'Christmas', 'Sci-fi']
 
 export type Parts = Partial<Record<BeatVoice, string>>
 
@@ -256,6 +256,135 @@ export const BEATS: BeatDef[] = [
       crash: 'X-----------|------------',
     },
     fill: { kick: 'X-----x-----', snare: '---x----ooxx', tomL: '------x-----', hat: 'xooxoo------' },
+  },
+  // ---- Jazz & blues ----
+  {
+    id: 'jazz-swing',
+    name: 'Jazz swing',
+    style: 'Jazz & blues',
+    desc: 'ride spang-a-lang, hi-hat foot on 2 and 4, feathered kick, ghosted snare comping',
+    bpm: 132,
+    grid: 12,
+    bars: 2,
+    tone: 'warm',
+    room: 0.3,
+    parts: {
+      ride: rep('x--X-ox--X-o'),
+      hat: rep('---x-----x--'),
+      kick: 'o-----o-----|o-----o-----',
+      snare: '-------g---g|----g-----g-',
+    },
+    fill: { ride: 'x--X-ox-----', snare: '---g-o-x-oxX', kick: '-----------x' },
+  },
+  {
+    id: 'bossa',
+    name: 'Bossa nova',
+    style: 'Jazz & blues',
+    desc: 'soft bossa: cross-stick clave, steady eighths, a lilting kick',
+    bpm: 128,
+    grid: 16,
+    bars: 2,
+    tone: 'warm',
+    room: 0.25,
+    parts: {
+      kick: rep('x--ox--ox--ox--o'),
+      rim: 'x--x--x---x--x--|--x--x---x--x---',
+      hat: rep('o-o-o-o-o-o-o-o-'),
+    },
+  },
+  {
+    id: 'slow-blues',
+    name: 'Slow blues',
+    style: 'Jazz & blues',
+    desc: 'slow 12/8 blues: triplet ride, big backbeat on 2 and 4',
+    bpm: 60,
+    grid: 12,
+    bars: 2,
+    tone: 'warm',
+    room: 0.35,
+    parts: {
+      kick: 'X-----x---o-|X-----x-----',
+      snare: rep('---X-----X--'),
+      ride: rep('xoxxoxxoxxox'),
+      hat: rep('---x-----x--'),
+    },
+    fill: { kick: 'X-----------', snare: '---X-----oxx', tomH: '------xx----', tomL: '-----------X', ride: 'xox---------' },
+  },
+  // ---- Alt rock ----
+  {
+    id: 'nu-metal',
+    name: 'Nu-metal',
+    style: 'Alt rock',
+    desc: 'heavy and syncopated: stabbing kicks around a huge backbeat, open hats',
+    bpm: 100,
+    grid: 16,
+    bars: 2,
+    tone: 'clean',
+    room: 0.3,
+    parts: {
+      kick: 'X--X--X---X--X--|X--X--X-X-----x-',
+      snare: rep('----X-------X---'),
+      ohat: rep('X-x-X-x-X-x-X-x-'),
+      crash: 'X---------------|----------------',
+    },
+    fill: { kick: 'X--X--X---------', snare: '----X---XXxxXXXX', tomL: '----------x-x---', ohat: 'X-x-X-x---------' },
+  },
+  {
+    id: 'alt-drive',
+    name: 'Alt rock drive',
+    style: 'Alt rock',
+    desc: 'driving alt rock: eighth-note kick push, crashy ride, snare on 2 and 4',
+    bpm: 140,
+    grid: 16,
+    bars: 2,
+    tone: 'clean',
+    room: 0.28,
+    parts: {
+      kick: 'X-x-----X-x-x---|X-x-----X-x---x-',
+      snare: rep('----X-------X---'),
+      ride: rep('X-x-X-x-X-x-X-x-'),
+      crash: 'X---------------|----------------',
+    },
+    fill: { kick: 'X-x-----X-------', snare: '----X---xxxxXXXX', tomH: '--------x-x-----', tomL: '------------x-x-', ride: 'X-x-X-x---------' },
+  },
+  // ---- Party ----
+  {
+    id: 'disco',
+    name: 'Disco',
+    style: 'Party',
+    desc: 'disco: four on the floor, open hat on the off-beat, clap and tambourine',
+    bpm: 120,
+    grid: 16,
+    bars: 2,
+    tone: 'clean',
+    room: 0.2,
+    parts: {
+      kick: rep('X---X---X---X---'),
+      snare: rep('----x-------x---'),
+      clap: rep('----X-------X---'),
+      ohat: rep('--x---x---x---x-'),
+      tamb: rep('o-x-o-x-o-x-o-x-'),
+      crash: 'X---------------|----------------',
+    },
+    fill: { kick: 'X---X---X---X---', snare: '----x---xxxxXXXX', ohat: '--x---x---------' },
+  },
+  {
+    id: 'party-funk',
+    name: 'Party funk',
+    style: 'Party',
+    desc: 'funky party break: sixteenth hats, ghost notes, claps on 2 and 4',
+    bpm: 108,
+    grid: 16,
+    bars: 2,
+    swing: 0.12,
+    tone: 'clean',
+    room: 0.2,
+    parts: {
+      kick: 'X-----x---X--x--|X-----x---X-x---',
+      snare: '----X--g-g--X--g|----X--g-g--X-g-',
+      clap: rep('----X-------X---'),
+      hat: rep('xoxoxoxoxoxoxoxo'),
+    },
   },
   // ---- Christmas ----
   {

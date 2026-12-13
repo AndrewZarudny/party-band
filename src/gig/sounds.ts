@@ -7,7 +7,7 @@ import type { DrumPiece } from '../audio/sampler/types'
 import { PACK, packBuffer } from './vocalPack'
 import { BEATS } from './beatPatterns'
 
-export type SoundGroup = 'Ambient' | 'Christmas' | 'Sci-fi' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
+export type SoundGroup = 'Ambient' | 'Christmas' | 'Sci-fi' | 'Jazz' | 'Blues' | 'Alt rock' | 'Pop' | 'Party' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
 
 export interface SoundDef {
   id: string
@@ -66,6 +66,35 @@ export const SOUNDS: SoundDef[] = [
   { id: 'sci:robot', name: 'Robot voice', group: 'Sci-fi', desc: 'metallic robot singing ah into oh on D' },
   { id: 'sci:sweep', name: 'Warp sweep', group: 'Sci-fi', desc: 'resonant synth sweep rising into warp, build up' },
   { id: 'sci:impact', name: 'Ship landing', group: 'Sci-fi', desc: 'sub boom and a metal clang, a big hit for a drop' },
+  { id: 'jazz:rhodes', name: 'Rhodes chord', group: 'Jazz', desc: 'electric piano Fmaj9, soft and warm, F major' },
+  { id: 'jazz:comp', name: 'Rhodes comping', group: 'Jazz', loops: true, desc: 'electric piano comping Gm9 C13 Fmaj9, ii-V-I in F, four bars at 100 BPM' },
+  { id: 'jazz:walk', name: 'Walking bass', group: 'Jazz', loops: true, desc: 'upright walking bass over Gm7 C7 Fmaj7, four bars at 100 BPM' },
+  { id: 'jazz:vibes', name: 'Vibraphone', group: 'Jazz', desc: 'vibraphone up Fmaj7 with motor tremolo' },
+  { id: 'jazz:horns', name: 'Horn stab', group: 'Jazz', desc: 'big band brass stab on C13' },
+  { id: 'jazz:scat', name: 'Scat', group: 'Jazz', desc: 'sung doo-bee-dah scat phrase, F major' },
+  { id: 'blues:organ', name: 'Hammond E7', group: 'Blues', loops: true, desc: 'tonewheel organ holding E7, slow rotary speaker' },
+  { id: 'blues:bass', name: 'Shuffle bass', group: 'Blues', loops: true, desc: 'E shuffle bass line, two bars at 96 BPM' },
+  { id: 'blues:harp', name: 'Harmonica wail', group: 'Blues', desc: 'blues harmonica bending up and crying on B, E blues' },
+  { id: 'blues:piano', name: 'Piano E7', group: 'Blues', desc: 'blues piano hit, grace slide into E7' },
+  { id: 'blues:stab', name: 'Band stop hit', group: 'Blues', desc: 'horns, bass and cymbal stop on E9' },
+  { id: 'alt:scratch', name: 'DJ scratch', group: 'Alt rock', desc: 'turntable scratch, back and forth' },
+  { id: 'alt:backspin', name: 'Backspin', group: 'Alt rock', desc: 'record pulled back fast, slowing to a stop' },
+  { id: 'alt:piano', name: 'Dark piano', group: 'Alt rock', loops: true, desc: 'moody piano figure Dm Bb F C, four bars at 100 BPM, D minor' },
+  { id: 'alt:shout', name: 'Gang shout', group: 'Alt rock', desc: 'crowd of voices shouting hey' },
+  { id: 'alt:feedback', name: 'Amp feedback', group: 'Alt rock', desc: 'guitar amp feedback swelling and breaking up' },
+  { id: 'alt:glitch', name: 'Glitch stutter', group: 'Alt rock', desc: 'chord chopped faster and faster, D minor' },
+  { id: 'pop:stab', name: 'Supersaw stab', group: 'Pop', desc: 'bright wide synth chord stab, C major' },
+  { id: 'pop:pluck', name: 'Pluck loop', group: 'Pop', loops: true, desc: 'eighth-note synth plucks C G Am F, four bars at 110 BPM' },
+  { id: 'pop:chop', name: 'Pop vocal chop', group: 'Pop', desc: 'sung oh-oh ah chop, C major, one bar at 110 BPM' },
+  { id: 'pop:snap', name: 'Finger snap', group: 'Pop', desc: 'crisp finger snap for 2 and 4' },
+  { id: 'pop:sparkle', name: 'Sparkle', group: 'Pop', desc: 'glittery synth run up C major with echo' },
+  { id: 'pop:pad', name: 'Bright pad', group: 'Pop', loops: true, desc: 'wide bright supersaw pad on Cadd9, happy' },
+  { id: 'party:stab', name: 'House stab', group: 'Party', desc: 'house piano and organ stab on Am7' },
+  { id: 'party:bass', name: 'House bass', group: 'Party', loops: true, desc: 'off-beat house bass A, F, G, two bars at 124 BPM' },
+  { id: 'party:siren', name: 'Dub siren', group: 'Party', desc: 'wailing dub siren with echo' },
+  { id: 'party:whistle', name: 'Party whistle', group: 'Party', desc: 'samba whistle: two tweets and a long trill' },
+  { id: 'party:cheer', name: 'Crowd cheer', group: 'Party', desc: 'crowd cheering and clapping, woo' },
+  { id: 'party:hey', name: 'Hey!', group: 'Party', desc: 'party crowd shouting hey' },
   { id: 'vox:choir', name: 'Choir aah', group: 'Vocals', loops: true, desc: 'choir aah on A minor, wide hall' },
   { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true, desc: 'soft vocal ooh on A, airy' },
   { id: 'vox:stab', name: 'Vox stab', group: 'Vocals', desc: 'short sung stab, punchy' },
@@ -142,6 +171,9 @@ const SYNONYMS: string[][] = [
   ['breath', 'breathe', 'breathing', 'inhale', 'exhale', 'sigh'],
   ['whisper', 'whispers', 'whispering', 'whispered'],
   ['xmas', 'christmas', 'santa', 'festive', 'holiday'],
+  ['jazz', 'jazzy', 'swing', 'bebop', 'lounge'],
+  ['party', 'dance', 'house', 'club', 'disco'],
+  ['rock', 'alt', 'alternative', 'nu-metal', 'metal', 'grunge'],
   ['scifi', 'sci-fi', 'space', 'synth', 'synthwave', 'retro', 'robot', 'alien', 'cosmic'],
   ['vox', 'vocal', 'vocals', 'voice', 'voices', 'sung', 'singing', 'sings'],
   ['choir', 'choirs', 'choral', 'chorus', 'chant'],
@@ -263,7 +295,7 @@ export function searchSounds(query: string, group: SoundFilter, favs: string[] =
 }
 
 /** Handy words to search by, for the browser's quick picks. */
-export const QUICK_SEARCHES = ['choir', 'ooh', 'aah', 'hum', 'breath', 'whisper', 'chop', 'riser', 'ho ho ho', 'calm', 'dreamy', 'dark', 'heavenly', 'festive', 'space', 'female', 'male', 'loop']
+export const QUICK_SEARCHES = ['choir', 'ooh', 'aah', 'hum', 'breath', 'whisper', 'chop', 'riser', 'ho ho ho', 'calm', 'dreamy', 'dark', 'heavenly', 'festive', 'space', 'jazz', 'blues', 'party', 'female', 'male', 'loop']
 
 export const soundName = (id: string) => SOUNDS.find((s) => s.id === id)?.name ?? id
 
@@ -435,7 +467,35 @@ function voices(ctx: OfflineAudioContext, notes: number[], perNote: number, vowe
 async function render(sec: number, rate: number, build: (ctx: OfflineAudioContext) => void): Promise<AudioBuffer> {
   const ctx = new OfflineAudioContext(2, Math.ceil(sec * rate), rate)
   build(ctx)
-  return normalise(await ctx.startRendering())
+  const b = await ctx.startRendering()
+  // A 1 ms fade in and 20 ms fade out, so a sound never starts or stops with a click.
+  const fin = Math.round(rate * 0.001)
+  const fout = Math.min(b.length >> 2, Math.round(rate * 0.02))
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c)
+    for (let i = 0; i < fin; i++) d[i] *= i / fin
+    for (let i = 0; i < fout; i++) d[d.length - 1 - i] *= i / fout
+  }
+  return normalise(b)
+}
+
+/** Brings a dense one-shot down to `maxDb` RMS, so a whistle or a feedback squeal isn't far louder than a piano hit. */
+function tame(b: AudioBuffer, maxDb = -16): AudioBuffer {
+  let ss = 0
+  let n = 0
+  for (let c = 0; c < b.numberOfChannels; c++)
+    for (const v of b.getChannelData(c)) {
+      ss += v * v
+      n++
+    }
+  const db = 10 * Math.log10(ss / Math.max(1, n) + 1e-12)
+  if (db <= maxDb) return b
+  const k = Math.pow(10, (maxDb - db) / 20)
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c)
+    for (let i = 0; i < d.length; i++) d[i] *= k
+  }
+  return b
 }
 
 /**
@@ -981,9 +1041,716 @@ const SCIFI: Record<string, (rate: number) => Promise<AudioBuffer>> = {
   }),
 }
 
+// ---- Jazz, Blues, Alt rock, Pop and Party: keys, organ, horns, bass lines and party effects ----------------
+
+/** Seconds in `bars` 4/4 bars at `bpm`. */
+const barsSec = (bars: number, bpm: number) => (bars * 240) / bpm
+
+/**
+ * An electric piano note (tine type): an FM pair whose bark fades in a moment, a quiet high tine ping, and a
+ * long soft decay, panned a little by pitch like a stereo tremolo-less suitcase.
+ */
+function ePiano(c: BaseAudioContext, out: AudioNode, m: number, at: number, dur: number, amp = 0.22) {
+  const f = midiHz(m)
+  const car = c.createOscillator()
+  car.frequency.value = f
+  const mod = c.createOscillator()
+  mod.frequency.value = f
+  const idx = c.createGain()
+  idx.gain.setValueAtTime(f * 1.6, at)
+  idx.gain.exponentialRampToValueAtTime(f * 0.15, at + 0.35)
+  mod.connect(idx).connect(car.frequency)
+  const tine = c.createOscillator()
+  tine.frequency.value = f * 14
+  const tg = c.createGain()
+  tg.gain.setValueAtTime(amp * 0.12, at)
+  tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.08)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(amp, at + 0.004)
+  g.gain.setTargetAtTime(amp * 0.5, at + 0.01, 0.4)
+  g.gain.setTargetAtTime(0, at + dur, 0.12)
+  const p = c.createStereoPanner()
+  p.pan.value = Math.max(-0.6, Math.min(0.6, (m - 62) / 30))
+  car.connect(g).connect(p).connect(out)
+  tine.connect(tg).connect(p)
+  for (const o of [car, mod, tine]) {
+    o.start(at)
+    o.stop(at + dur + 0.8)
+  }
+}
+
+/** A tonewheel organ chord: drawbars 88 8000 000 style (sub, fundamental, fifth, octave...) with a rotary speaker. */
+function organ(c: BaseAudioContext, out: AudioNode, notes: number[], at: number, dur: number, amp = 0.05, fast = false) {
+  const bus = c.createGain()
+  bus.gain.setValueAtTime(0, at)
+  bus.gain.linearRampToValueAtTime(1, at + 0.01)
+  bus.gain.setValueAtTime(1, at + dur)
+  bus.gain.linearRampToValueAtTime(0, at + dur + 0.04)
+  // The rotary speaker: a wobble in level and a sweep across the stereo field.
+  const rot = c.createOscillator()
+  rot.frequency.value = fast ? 6.6 : 0.8
+  const trem = c.createGain()
+  trem.gain.value = 0.18
+  const lvl = c.createGain()
+  lvl.gain.value = 0.82
+  rot.connect(trem).connect(lvl.gain)
+  const pan = c.createStereoPanner()
+  const pd = c.createGain()
+  pd.gain.value = 0.5
+  rot.connect(pd).connect(pan.pan)
+  rot.start(at)
+  rot.stop(at + dur + 0.1)
+  const sat = c.createWaveShaper()
+  sat.curve = Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(((i / 1023) * 2 - 1) * 1.6))
+  bus.connect(sat).connect(lvl).connect(pan).connect(out)
+  const bars: [number, number][] = [
+    [0.5, 1],
+    [1, 1],
+    [1.5, 0.8],
+    [2, 0.5],
+    [4, 0.25],
+  ]
+  for (const m of notes)
+    for (const [r, a] of bars) {
+      const o = c.createOscillator()
+      o.frequency.value = midiHz(m) * r
+      const g = c.createGain()
+      g.gain.value = amp * a
+      o.connect(g).connect(bus)
+      o.start(at)
+      o.stop(at + dur + 0.1)
+    }
+}
+
+/** An acoustic-ish piano note: a few slightly stretched partials, each dying faster the higher it is, and a hammer knock. */
+function piano(c: BaseAudioContext, out: AudioNode, m: number, at: number, amp = 0.2, len = 3) {
+  const f = midiHz(m)
+  const p = c.createStereoPanner()
+  p.pan.value = Math.max(-0.5, Math.min(0.5, (m - 60) / 36))
+  p.connect(out)
+  for (let k = 1; k <= 8; k++) {
+    const o = c.createOscillator()
+    o.frequency.value = f * k * Math.sqrt(1 + 0.0004 * k * k)
+    const g = c.createGain()
+    const a = (amp / (k * 0.9)) * (k === 1 ? 1 : 0.8)
+    g.gain.setValueAtTime(0, at)
+    g.gain.linearRampToValueAtTime(a, at + 0.003)
+    g.gain.setTargetAtTime(0, at + 0.004, (len / (1 + k * 0.7)) * (f > 600 ? 0.5 : 1) * 0.4)
+    o.connect(g).connect(p)
+    o.start(at)
+    o.stop(at + len + 0.5)
+  }
+  const n = noise(c, 0.03)
+  const bp = c.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = Math.min(4000, f * 4)
+  const ng = c.createGain()
+  ng.gain.value = amp * 0.25
+  n.connect(bp).connect(ng).connect(p)
+  n.start(at)
+}
+
+/** A plucked upright or electric bass note. */
+function bassNote(c: BaseAudioContext, out: AudioNode, m: number, at: number, dur: number, amp = 0.5, bright = 900) {
+  const o = c.createOscillator()
+  o.type = 'triangle'
+  o.frequency.value = midiHz(m)
+  const s = c.createOscillator()
+  s.type = 'sawtooth'
+  s.frequency.value = midiHz(m)
+  const sg = c.createGain()
+  sg.gain.value = 0.25
+  const lp = c.createBiquadFilter()
+  lp.frequency.setValueAtTime(bright, at)
+  lp.frequency.exponentialRampToValueAtTime(bright * 0.35, at + 0.25)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(amp, at + 0.006)
+  g.gain.setTargetAtTime(amp * 0.55, at + 0.01, 0.15)
+  g.gain.setTargetAtTime(0, at + dur, 0.03)
+  o.connect(lp)
+  s.connect(sg).connect(lp)
+  lp.connect(g).connect(out)
+  for (const x of [o, s]) {
+    x.start(at)
+    x.stop(at + dur + 0.3)
+  }
+}
+
+/** A brass section stab: saws per note, scooping up into pitch, with a filter that opens on the attack. */
+function brass(c: BaseAudioContext, out: AudioNode, notes: number[], at: number, dur: number, amp = 0.09) {
+  const lp = c.createBiquadFilter()
+  lp.Q.value = 1.2
+  lp.frequency.setValueAtTime(500, at)
+  lp.frequency.linearRampToValueAtTime(3800, at + 0.05)
+  lp.frequency.setTargetAtTime(1600, at + 0.08, 0.15)
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(1, at + 0.03)
+  g.gain.setTargetAtTime(0.6, at + 0.06, 0.1)
+  g.gain.setTargetAtTime(0, at + dur, 0.05)
+  lp.connect(g).connect(out)
+  notes.forEach((m, k) =>
+    [-6, 6].forEach((d) => {
+      const o = c.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.setValueAtTime(midiHz(m - 0.6), at)
+      o.frequency.exponentialRampToValueAtTime(midiHz(m), at + 0.06)
+      o.detune.value = d + k
+      const og = c.createGain()
+      og.gain.value = amp
+      o.connect(og).connect(lp)
+      o.start(at)
+      o.stop(at + dur + 0.4)
+    }),
+  )
+}
+
+/** A wide supersaw chord: seven detuned saws per note. */
+function superSaw(c: BaseAudioContext, out: AudioNode, notes: number[], at: number, dur: number, amp: number, cut = 5000) {
+  const lp = c.createBiquadFilter()
+  lp.frequency.value = cut
+  lp.connect(out)
+  for (const m of notes)
+    for (let v = 0; v < 7; v++) {
+      const o = c.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.value = midiHz(m)
+      o.detune.value = (v - 3) * 9
+      const p = c.createStereoPanner()
+      p.pan.value = (v - 3) / 3.5
+      const g = c.createGain()
+      g.gain.setValueAtTime(0, at)
+      g.gain.linearRampToValueAtTime(amp, at + 0.01)
+      g.gain.setValueAtTime(amp, at + dur)
+      g.gain.linearRampToValueAtTime(0, at + dur + 0.25)
+      o.connect(g).connect(p).connect(lp)
+      o.start(at)
+      o.stop(at + dur + 0.3)
+    }
+}
+
+/** A crowd shouting together ("hey!"): many short voices on a rough pitch, with a breathy burst. */
+function shout(c: OfflineAudioContext, out: AudioNode, at: number, base = 52) {
+  voices(c, [base, base + 3, base + 7, base + 12], 3, 'a', at, 0.32, out, { attack: 0.02, release: 0.12, glide: 'e' })
+  const n = noise(c, 0.3)
+  const bp = c.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 1400
+  bp.Q.value = 0.8
+  const g = c.createGain()
+  g.gain.setValueAtTime(0.25, at)
+  g.gain.exponentialRampToValueAtTime(0.001, at + 0.28)
+  n.connect(bp).connect(g).connect(out)
+  n.start(at)
+}
+
+/** A short scratch: a buffer of sound rubbed back and forth by changing its playback rate. */
+function scratchSrc(c: BaseAudioContext, at: number, moves: [number, number][]) {
+  // A rich tone and a breath, the sort of thing DJs scratch.
+  const len = Math.round(c.sampleRate * 1.2)
+  const b = c.createBuffer(1, len, c.sampleRate)
+  const d = b.getChannelData(0)
+  let ph = 0
+  for (let i = 0; i < len; i++) {
+    const t = i / c.sampleRate
+    ph += (180 + 120 * Math.sin(t * 9)) / c.sampleRate
+    d[i] = 0.6 * Math.sin(ph * 2 * Math.PI) * Math.sin(ph * 6 * Math.PI) + 0.25 * (Math.random() * 2 - 1) * (0.5 + 0.5 * Math.sin(t * 23))
+  }
+  const s = c.createBufferSource()
+  s.buffer = b
+  s.loop = true
+  s.playbackRate.setValueAtTime(0.0001, at)
+  let t = at
+  for (const [dt, rate] of moves) {
+    s.playbackRate.linearRampToValueAtTime(Math.max(0.0001, Math.abs(rate)), t + dt)
+    t += dt
+  }
+  s.start(at)
+  s.stop(t + 0.05)
+  return s
+}
+
+const GENRES: Record<string, (rate: number) => Promise<AudioBuffer>> = {
+  // ---- Jazz: F major, ii-V-I, 100 BPM ----
+  // Fmaj9: F3 A3 C4 E4 G4, a soft roll.
+  'jazz:rhodes': (rate) => render(4.5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 2, 0.4)
+    ;[53, 57, 60, 64, 67].forEach((m, k) => ePiano(c, bus, m, k * 0.02, 3))
+  }),
+  // Gm9 | C13 | Fmaj9 | Fmaj9, comped on 1 and the "and" of 2 (the Charleston), four bars at 100 BPM.
+  'jazz:comp': (rate) => renderWrap(barsSec(4, 100), 2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.28, 2, 0.4)
+    const beat = 60 / 100
+    const chords = [
+      [55, 58, 62, 65, 69],
+      [52, 58, 62, 64, 69],
+      [53, 57, 60, 64, 67],
+      [53, 57, 60, 64, 67],
+    ]
+    chords.forEach((ch, bar) => {
+      const t0 = bar * 4 * beat
+      for (const [off, len] of [
+        [0, 0.9],
+        [1.5, 1.2],
+      ])
+        ch.forEach((m, k) => ePiano(c, bus, m, t0 + off * beat + k * 0.008, len * beat, 0.16))
+    })
+  }),
+  // A walking bass line under the same four bars: one note a beat, leading into each chord.
+  'jazz:walk': (rate) => renderWrap(barsSec(4, 100), 1, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.15, 1.2, 0.3)
+    const beat = 60 / 100
+    const line = [43, 45, 46, 47, 48, 50, 52, 42, 41, 45, 48, 45, 41, 40, 38, 44]
+    line.forEach((m, i) => bassNote(c, bus, m, i * beat, beat * 0.85, 0.5, 700))
+  }),
+  // Vibraphone up an Fmaj7 chord, with the motor tremolo.
+  'jazz:vibes': (rate) => render(5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.35, 2.4, 0.5)
+    const motor = c.createOscillator()
+    motor.frequency.value = 5.5
+    const depth = c.createGain()
+    depth.gain.value = 0.3
+    const trem = c.createGain()
+    trem.gain.value = 0.7
+    motor.connect(depth).connect(trem.gain)
+    motor.start(0)
+    trem.connect(bus)
+    ;[65, 69, 72, 76, 77].forEach((m, k) => {
+      const at = k * 0.16
+      for (const [r, a, d] of [
+        [1, 0.3, 2.6],
+        [4, 0.06, 0.4],
+        [10, 0.02, 0.1],
+      ]) {
+        const o = c.createOscillator()
+        o.frequency.value = midiHz(m) * r
+        const g = c.createGain()
+        g.gain.setValueAtTime(0, at)
+        g.gain.linearRampToValueAtTime(a, at + 0.002)
+        g.gain.exponentialRampToValueAtTime(0.0001, at + d)
+        o.connect(g).connect(trem)
+        o.start(at)
+        o.stop(at + d + 0.05)
+      }
+    })
+  }),
+  // A big-band horn stab on C13 (C3 Bb3 E4 A4 D5), short and punchy.
+  'jazz:horns': (rate) => render(2.2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.6, 0.5)
+    brass(c, bus, [48, 58, 64, 69, 74], 0, 0.28)
+  }),
+  // Scat: "doo-bee-dah" on A4 C5 A4 F4.
+  'jazz:scat': (rate) => render(2.4, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 1.4, 0.5)
+    const notes: [number, string, string, number, number][] = [
+      [69, 'u', 'u', 0, 0.2],
+      [72, 'e', 'u', 0.24, 0.18],
+      [69, 'a', 'e', 0.45, 0.22],
+      [65, 'a', 'a', 0.72, 0.5],
+    ]
+    for (const [m, v, from, at, d] of notes) voices(c, [m], 1, v, at, d, bus, { attack: 0.02, release: 0.08, glide: from, tight: true })
+  }),
+
+  // ---- Blues: E, shuffle at 96 BPM ----
+  // A Hammond on E7 (E3 G#3 B3 D4), slow rotor, warm and holding.
+  'blues:organ': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 2, 0.35)
+    organ(c, bus, [52, 56, 59, 62], 0, t, 0.045)
+  }),
+  // Two bars of shuffle bass: E, G#, B, C#, B, G# with the long-short triplet feel.
+  'blues:bass': (rate) => renderWrap(barsSec(2, 96), 0.5, rate, (c) => {
+    const bus = c.createGain()
+    bus.connect(c.destination)
+    const beat = 60 / 96
+    const line = [40, 40, 44, 44, 47, 47, 49, 49, 47, 47, 44, 44, 40, 40, 44, 44]
+    line.forEach((m, i) => {
+      const b = Math.floor(i / 2)
+      const at = b * beat + (i % 2 ? (beat * 2) / 3 : 0)
+      bassNote(c, bus, m, at, i % 2 ? beat / 3 : (beat * 2) / 3 - 0.02, i % 2 ? 0.4 : 0.55, 800)
+    })
+  }),
+  // A harmonica wail: a reed bending up from G to G# then crying on B, with a hand vibrato.
+  'blues:harp': (rate) => render(3, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 1.4, 0.5)
+    const o = c.createOscillator()
+    o.type = 'square'
+    o.frequency.setValueAtTime(midiHz(67), 0)
+    o.frequency.linearRampToValueAtTime(midiHz(68), 0.35)
+    o.frequency.setValueAtTime(midiHz(68), 0.7)
+    o.frequency.linearRampToValueAtTime(midiHz(71), 0.8)
+    const vib = c.createOscillator()
+    vib.frequency.value = 5
+    const vd = c.createGain()
+    vd.gain.setValueAtTime(0, 0)
+    vd.gain.linearRampToValueAtTime(5, 1.4)
+    vib.connect(vd).connect(o.frequency)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1300
+    bp.Q.value = 0.9
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 3500
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, 0)
+    g.gain.linearRampToValueAtTime(0.5, 0.08)
+    g.gain.setValueAtTime(0.5, 1.9)
+    g.gain.linearRampToValueAtTime(0, 2.3)
+    const n = noise(c, 2.3)
+    const ng = c.createGain()
+    ng.gain.value = 0.04
+    n.connect(ng).connect(bp)
+    o.connect(bp).connect(lp).connect(g).connect(bus)
+    for (const x of [o, vib]) {
+      x.start(0)
+      x.stop(2.4)
+    }
+    n.start(0)
+  }),
+  // A blues piano hit: a G to G# grace slide into E7 (E3 B3 D4 G#4).
+  'blues:piano': (rate) => render(3.5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 1.6, 0.4)
+    piano(c, bus, 67, 0, 0.12, 0.2)
+    ;[40, 52, 59, 62, 68].forEach((m) => piano(c, bus, m, 0.06, 0.16, 2.8))
+  }),
+  // The band's stop hit on E9 (horns and a cymbal-like noise splash).
+  'blues:stab': (rate) => render(2.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.35, 1.8, 0.5)
+    brass(c, bus, [52, 56, 62, 66], 0, 0.22, 0.1)
+    bassNote(c, bus, 40, 0, 0.3, 0.6)
+    const n = noise(c, 1.6)
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 5000
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.18, 0)
+    g.gain.exponentialRampToValueAtTime(0.001, 1.5)
+    n.connect(hp).connect(g).connect(bus)
+    n.start(0)
+  }),
+
+  // ---- Alt rock: D minor, 100 BPM ----
+  // A DJ scratch: two quick back-and-forth rubs and a longer pull.
+  'alt:scratch': (rate) => render(1.2, rate, (c) => {
+    const bus = c.createGain()
+    bus.connect(c.destination)
+    const s = scratchSrc(c, 0, [
+      [0.06, 2.2],
+      [0.06, 0.1],
+      [0.06, 2.4],
+      [0.06, 0.1],
+      [0.1, 1.6],
+      [0.18, 0.2],
+    ])
+    const g = c.createGain()
+    g.gain.value = 0.8
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 120
+    s.connect(hp).connect(g).connect(bus)
+  }),
+  // A backspin: the record pulled backwards fast, slowing to a stop.
+  'alt:backspin': (rate) => render(1.6, rate, (c) => {
+    const s = scratchSrc(c, 0, [
+      [0.05, 4],
+      [1.1, 0.05],
+    ])
+    const lp = c.createBiquadFilter()
+    lp.frequency.setValueAtTime(8000, 0)
+    lp.frequency.exponentialRampToValueAtTime(300, 1.15)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.8, 0)
+    g.gain.linearRampToValueAtTime(0, 1.2)
+    s.connect(lp).connect(g).connect(c.destination)
+  }),
+  // A moody piano figure, one note a beat: Dm, Bb, F, C, four bars at 100 BPM.
+  'alt:piano': (rate) => renderWrap(barsSec(4, 100), 3, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.45, 3, 0.35)
+    const beat = 60 / 100
+    const bars = [
+      [62, 65, 69, 65],
+      [58, 62, 65, 62],
+      [57, 60, 65, 60],
+      [55, 60, 64, 60],
+    ]
+    const roots = [38, 34, 41, 36]
+    bars.forEach((ns, b) => {
+      piano(c, bus, roots[b], b * 4 * beat, 0.14, 3)
+      ns.forEach((m, k) => piano(c, bus, m + 12, (b * 4 + k) * beat, k ? 0.09 : 0.12, 2))
+    })
+  }),
+  // A gang shout: "hey!".
+  'alt:shout': (rate) => render(1.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1, 0.6)
+    shout(c, bus, 0, 50)
+  }),
+  // Guitar-amp feedback: a high note swelling and breaking up, as when you turn to the amp.
+  'alt:feedback': (rate) => render(4.5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.8, 0.4)
+    const o = c.createOscillator()
+    o.frequency.value = midiHz(86)
+    const vib = c.createOscillator()
+    vib.frequency.value = 5.5
+    const vd = c.createGain()
+    vd.gain.setValueAtTime(0, 0)
+    vd.gain.linearRampToValueAtTime(12, 3)
+    vib.connect(vd).connect(o.frequency)
+    const pre = c.createGain()
+    pre.gain.setValueAtTime(0.05, 0)
+    pre.gain.exponentialRampToValueAtTime(4, 3)
+    const sh = c.createWaveShaper()
+    sh.curve = Float32Array.from({ length: 2048 }, (_, i) => Math.tanh(((i / 2047) * 2 - 1) * 3))
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 5000
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.4, 0)
+    g.gain.setValueAtTime(0.4, 3.6)
+    g.gain.linearRampToValueAtTime(0, 4)
+    o.connect(pre).connect(sh).connect(lp).connect(g).connect(bus)
+    for (const x of [o, vib]) {
+      x.start(0)
+      x.stop(4.1)
+    }
+  }),
+  // A glitch: a tiny slice of a chord repeated faster and faster, then cut.
+  'alt:glitch': (rate) => render(1.6, rate, (c) => {
+    const bus = c.createGain()
+    bus.connect(c.destination)
+    let t = 0
+    let gap = 0.12
+    for (let k = 0; k < 18 && t < 1.3; k++) {
+      superSaw(c, bus, [50, 57, 62], t, gap * 0.45, 0.035, 2500 + k * 300)
+      t += gap
+      gap = Math.max(0.025, gap * 0.85)
+    }
+  }),
+
+  // ---- Pop: C major, 110 BPM ----
+  // A bright supersaw stab on C major (C4 E4 G4 C5).
+  'pop:stab': (rate) => render(1.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.4, 0.6)
+    superSaw(c, bus, [60, 64, 67, 72], 0, 0.18, 0.03, 7000)
+    bassNote(c, bus, 36, 0, 0.25, 0.4, 600)
+  }),
+  // Eighth-note plucks: C, G, Am, F, one chord a bar, four bars at 110 BPM.
+  'pop:pluck': (rate) => renderWrap(barsSec(4, 110), 2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.6, 0.6)
+    const echo = pingPong(c, bus, (60 / 110) * 0.75, 0.3, 0.35)
+    const step = 60 / 110 / 2
+    const chords = [
+      [60, 64, 67, 72],
+      [59, 62, 67, 71],
+      [57, 60, 64, 69],
+      [57, 60, 65, 69],
+    ]
+    const order = [0, 2, 1, 3, 2, 1, 3, 2]
+    chords.forEach((ch, b) => order.forEach((k, i) => synthNote(c, echo, ch[k] + 12, (b * 8 + i) * step, step * 0.5, { amp: i % 2 ? 0.16 : 0.22, cut: 900, env: 5000, q: 3, type: 'square' })))
+  }),
+  // A sung chop: "oh-oh, ah-ah" in C major, one bar at 110 BPM.
+  'pop:chop': (rate) => render(2.8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.4, 0.6)
+    const step = 60 / 110 / 2
+    const hits: [number, number, string][] = [
+      [0, 76, 'o'],
+      [1, 76, 'o'],
+      [3, 79, 'a'],
+      [4, 76, 'a'],
+      [6, 72, 'o'],
+    ]
+    for (const [i, m, v] of hits) voices(c, [m], 2, v, i * step, step * 0.85, bus, { attack: 0.01, release: 0.05, tight: true })
+  }),
+  // A finger snap.
+  'pop:snap': (rate) => render(0.8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 0.7, 0.7)
+    const n = noise(c, 0.12)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 2400
+    bp.Q.value = 1.6
+    const g = c.createGain()
+    g.gain.setValueAtTime(1, 0)
+    g.gain.exponentialRampToValueAtTime(0.001, 0.09)
+    n.connect(bp).connect(g).connect(bus)
+    n.start(0)
+    const o = c.createOscillator()
+    o.frequency.setValueAtTime(1800, 0)
+    o.frequency.exponentialRampToValueAtTime(900, 0.02)
+    const og = c.createGain()
+    og.gain.setValueAtTime(0.4, 0)
+    og.gain.exponentialRampToValueAtTime(0.001, 0.03)
+    o.connect(og).connect(bus)
+    o.start(0)
+    o.stop(0.05)
+  }),
+  // Glitter: a quick run up C major in bell-like synth tones, chorused.
+  'pop:sparkle': (rate) => render(3, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 2.2, 0.8)
+    const echo = pingPong(c, bus, 0.2, 0.35, 0.4)
+    ;[84, 88, 91, 96, 100, 103].forEach((m, k) => {
+      const at = k * 0.06
+      for (const d of [-7, 7]) {
+        const o = c.createOscillator()
+        o.type = 'triangle'
+        o.frequency.value = midiHz(m)
+        o.detune.value = d
+        const g = c.createGain()
+        g.gain.setValueAtTime(0, at)
+        g.gain.linearRampToValueAtTime(0.1, at + 0.003)
+        g.gain.exponentialRampToValueAtTime(0.0005, at + 0.7)
+        o.connect(g).connect(echo)
+        o.start(at)
+        o.stop(at + 0.75)
+      }
+    })
+  }),
+  // A bright pad on Cadd9 (C3 G3 D4 E4 G4).
+  'pop:pad': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 3, 0.6)
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 2600
+    const lfo = c.createOscillator()
+    lfo.frequency.value = 1 / 4
+    const d = c.createGain()
+    d.gain.value = 900
+    lfo.connect(d).connect(lp.frequency)
+    lfo.start(0)
+    lp.connect(bus)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, 0)
+    g.gain.linearRampToValueAtTime(1, 0.8)
+    g.connect(lp)
+    superSaw(c, g, [48, 55, 62, 64, 67], 0, t, 0.012, 9000)
+  }),
+
+  // ---- Party: A minor house, 124 BPM ----
+  // A house piano/organ stab on Am7 (A3 C4 E4 G4).
+  'party:stab': (rate) => render(1.8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.2, 0.6)
+    ;[57, 60, 64, 67, 69].forEach((m) => piano(c, bus, m, 0, 0.16, 0.8))
+    organ(c, bus, [57, 60, 64, 67], 0, 0.18, 0.03, true)
+  }),
+  // Off-beat house bass: A for a bar, then F and G, two bars at 124 BPM.
+  'party:bass': (rate) => renderWrap(barsSec(2, 124), 0.5, rate, (c) => {
+    const bus = c.createGain()
+    bus.connect(c.destination)
+    const beat = 60 / 124
+    const notes = [45, 45, 45, 45, 41, 41, 43, 43]
+    notes.forEach((m, i) => synthNote(c, bus, m - 12, i * beat + beat / 2, beat * 0.4, { amp: 0.45, cut: 200, env: 1600, q: 5 }))
+  }),
+  // A dub siren: rising and falling wails.
+  'party:siren': (rate) => render(3.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.5, 0.6)
+    const echo = pingPong(c, bus, 0.36, 0.45, 0.5)
+    const o = c.createOscillator()
+    o.type = 'square'
+    const lfo = c.createOscillator()
+    lfo.type = 'sawtooth'
+    lfo.frequency.value = 3
+    const d = c.createGain()
+    d.gain.value = 300
+    lfo.connect(d).connect(o.frequency)
+    o.frequency.value = 700
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 2400
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.2, 0)
+    g.gain.setValueAtTime(0.2, 1.5)
+    g.gain.linearRampToValueAtTime(0, 1.6)
+    o.connect(lp).connect(g).connect(echo)
+    for (const x of [o, lfo]) {
+      x.start(0)
+      x.stop(1.7)
+    }
+  }),
+  // A party whistle: two short tweets and a long one.
+  'party:whistle': (rate) => render(1.8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.2, 1, 0.7)
+    for (const [at, d] of [
+      [0, 0.12],
+      [0.2, 0.12],
+      [0.4, 0.6],
+    ]) {
+      const o = c.createOscillator()
+      o.frequency.value = 2900
+      const trill = c.createOscillator()
+      trill.frequency.value = 38
+      const td = c.createGain()
+      td.gain.value = 160
+      trill.connect(td).connect(o.frequency)
+      const g = c.createGain()
+      g.gain.setValueAtTime(0, at)
+      g.gain.linearRampToValueAtTime(0.35, at + 0.01)
+      g.gain.setValueAtTime(0.35, at + d)
+      g.gain.linearRampToValueAtTime(0, at + d + 0.02)
+      o.connect(g).connect(bus)
+      for (const x of [o, trill]) {
+        x.start(at)
+        x.stop(at + d + 0.05)
+      }
+    }
+  }),
+  // A crowd cheering: many voices and a wash of applause swelling and fading.
+  'party:cheer': (rate) => render(4.5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.4, 2, 0.5)
+    // Applause: thousands of tiny bandpassed clicks, done as noise shaped by a fast random gate.
+    const n = noise(c, 4)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1800
+    bp.Q.value = 0.6
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, 0)
+    g.gain.linearRampToValueAtTime(0.5, 0.4)
+    g.gain.setValueAtTime(0.5, 2.4)
+    g.gain.linearRampToValueAtTime(0, 4)
+    n.connect(bp).connect(g).connect(bus)
+    n.start(0)
+    // "Woo!" voices sliding up, scattered.
+    for (let k = 0; k < 7; k++) {
+      const at = 0.1 + Math.random() * 1.2
+      const m = 62 + Math.floor(Math.random() * 14)
+      const vg = c.createGain()
+      vg.gain.value = 0.7
+      vg.connect(bus)
+      voices(c, [m], 1, k % 2 ? 'u' : 'o', at, 0.6 + Math.random() * 0.5, vg, { attack: 0.05, release: 0.3, glide: 'u' })
+    }
+  }),
+  // The crowd shouting "hey!", higher and brighter than the rock one.
+  'party:hey': (rate) => render(1.4, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 0.9, 0.7)
+    shout(c, bus, 0, 57)
+  }),
+}
+
 const MAKERS: Record<string, (rate: number, ctx: BaseAudioContext) => Promise<AudioBuffer | null>> = {
   ...XMAS,
   ...SCIFI,
+  ...Object.fromEntries(Object.entries(GENRES).map(([id, make]) => [id, (rate: number) => make(rate).then((b) => tame(b))])),
   // A minor: A3 C4 E4, three voices each, a long hall.
   'vox:choir': (rate) => renderLoop(8, 2, rate, (c, t) => {
     const bus = c.createGain()
