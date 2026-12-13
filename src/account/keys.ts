@@ -10,6 +10,7 @@ export const SYNC_KEYS = [
   'jam-pinned-phrases',
   'rec-volume',
   'tone-presets',
+  'tone-favorites',
   'metronome-level',
   'tuner-tuning',
   'lessons-progress',

@@ -3578,11 +3578,9 @@ code {
   gap: 8px;
 }
 .tm-card {
-  text-align: left;
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px 10px 14px;
+  padding: 0;
   border: 1px solid var(--line);
   border-left: 4px solid var(--amp, var(--accent));
   border-radius: 8px;
@@ -4066,5 +4064,41 @@ code {
   max-width: 360px;
 }
 .tm-pedal-cap {
+  margin-bottom: 14px;
+}
+
+.tm-card-pick {
+  flex: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 30px 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.tm-star {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+.tm-star:hover {
+  color: var(--accent);
+}
+.tm-star.on {
+  color: var(--accent);
+}
+.tm-card .tm-star {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+}
+.tm-favs {
   margin-bottom: 14px;
 }
