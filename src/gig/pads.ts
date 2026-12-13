@@ -421,3 +421,64 @@ export async function stopPadRecording() {
   if (!both[0].length) return set({ error: 'Nothing was heard: play louder, or check the guitar is connected.' })
   await storeSound(i, both, rate, `Guitar ${i + 1}`)
 }
+
+// ---- Auditioning a sound (the sample browser) ----------------------------------------------------------------
+// Straight to the speakers: never into the loops or the set recording.
+
+let preview: { src: AudioBufferSourceNode; g: GainNode } | null = null
+let previewId: string | null = null
+const previewLs = new Set<(id: string | null) => void>()
+
+export const onPreview = (l: (id: string | null) => void) => {
+  previewLs.add(l)
+  return () => {
+    previewLs.delete(l)
+  }
+}
+const setPreviewId = (id: string | null) => {
+  previewId = id
+  previewLs.forEach((l) => l(id))
+}
+
+export function stopPreview() {
+  if (preview && engine.ctx) {
+    const t = engine.ctx.currentTime
+    preview.g.gain.setTargetAtTime(0, t, 0.02)
+    try {
+      preview.src.stop(t + 0.12)
+    } catch {
+      /* already stopped */
+    }
+  }
+  preview = null
+  setPreviewId(null)
+}
+
+/** Plays a built-in sound once (loops stop after 6 s); playing the same one again stops it. */
+export async function previewSound(id: string, pitch = 0) {
+  wake()
+  if (previewId === id) return stopPreview()
+  stopPreview()
+  setPreviewId(id)
+  const b = await gigBus()
+  const buf = await soundBuffer(b.ctx, id)
+  if (!buf || previewId !== id) return
+  const src = b.ctx.createBufferSource()
+  src.buffer = buf
+  if (pitch) src.playbackRate.value = Math.pow(2, pitch / 12)
+  const g = b.ctx.createGain()
+  g.gain.value = 0.85
+  src.connect(g).connect(b.ctx.destination)
+  const t = b.ctx.currentTime
+  const len = Math.min(6, buf.duration)
+  if (buf.duration > 6) g.gain.setTargetAtTime(0, t + len - 0.4, 0.12)
+  src.start(t)
+  src.stop(t + len)
+  preview = { src, g }
+  src.onended = () => {
+    if (preview?.src === src) {
+      preview = null
+      setPreviewId(null)
+    }
+  }
+}

@@ -1,0 +1,164 @@
+// The pad's sample browser: search every built-in sound, hear it, put it on the pad. Keys: type to search,
+// ↑ ↓ move (and play), Space plays or stops, Enter puts it on the pad, Esc closes.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { SOUNDS, searchSounds } from './sounds'
+import type { SoundGroup } from './sounds'
+import { PAD_KEYS, loadPadFile, onPreview, previewSound, setPadSound, stopPreview } from './pads'
+import type { PadMeta } from './pads'
+
+const GROUPS: ('All' | SoundGroup)[] = ['All', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
+
+export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMeta; onClose: () => void }) {
+  const [query, setQuery] = useState('')
+  const [group, setGroup] = useState<'All' | SoundGroup>('All')
+  const [sel, setSel] = useState(() => Math.max(0, SOUNDS.findIndex((s) => s.id === meta.sound)))
+  const [playing, setPlaying] = useState<string | null>(null)
+  const list = useMemo(() => searchSounds(query, group), [query, group])
+  const at = Math.min(sel, Math.max(0, list.length - 1))
+  const rows = useRef<HTMLDivElement>(null)
+  const fileIn = useRef<HTMLInputElement>(null)
+
+  useEffect(() => onPreview(setPlaying), [])
+  useEffect(() => () => stopPreview(), [])
+  // Keep the chosen row in view.
+  useEffect(() => {
+    rows.current?.querySelector<HTMLElement>(`[data-row="${at}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [at, list])
+
+  const choose = (id: string) => {
+    setPadSound(pad, id)
+    stopPreview()
+    onClose()
+  }
+  const move = (d: number) => {
+    if (!list.length) return
+    const n = Math.max(0, Math.min(list.length - 1, at + d))
+    setSel(n)
+    void previewSound(list[n].id, meta.pitch ?? 0)
+  }
+
+  return (
+    <div className="gig-modal-back" onPointerDown={(ev) => ev.target === ev.currentTarget && onClose()}>
+      <div
+        className="gig-modal gig-browser"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Choose a sound for pad ${pad + 1}`}
+        // The browser has its own keys: none of them reach the pads or the looper.
+        onKeyDownCapture={(ev) => {
+          ev.stopPropagation()
+          if (ev.key === 'Escape') {
+            ev.preventDefault()
+            onClose()
+          } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault()
+            move(ev.key === 'ArrowDown' ? 1 : -1)
+          } else if (ev.key === 'Enter' && list[at]) {
+            ev.preventDefault()
+            choose(list[at].id)
+          } else if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'INPUT' && list[at]) {
+            ev.preventDefault()
+            void previewSound(list[at].id, meta.pitch ?? 0)
+          }
+        }}
+      >
+        <div className="gig-browser-head">
+          <h3>
+            Pad <kbd>{PAD_KEYS[pad].toUpperCase()}</kbd> · now: {meta.name}
+          </h3>
+          <button className="btn small ghost" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <input
+          className="gig-browser-search"
+          autoFocus
+          placeholder="Search sounds: bell, choir, riser, C major, loop…"
+          value={query}
+          onChange={(ev) => {
+            setQuery(ev.target.value)
+            setSel(0)
+          }}
+        />
+        <div className="gig-browser-groups" role="group" aria-label="Sound groups">
+          {GROUPS.map((g) => (
+            <button
+              key={g}
+              className={`btn small ${group === g ? 'on' : ''}`}
+              onClick={() => {
+                setGroup(g)
+                setSel(0)
+              }}
+            >
+              {g}
+              <span className="gig-browser-n">{searchSounds(query, g).length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="gig-browser-list" ref={rows} role="listbox" aria-label="Sounds">
+          {list.length === 0 && <p className="hint">Nothing matches “{query}”. Try another word, or All.</p>}
+          {list.map((s, i) => (
+            <div
+              key={s.id}
+              data-row={i}
+              role="option"
+              aria-selected={i === at}
+              className={`gig-browser-row ${i === at ? 'sel' : ''} ${meta.sound === s.id ? 'current' : ''}`}
+              onClick={() => {
+                setSel(i)
+                void previewSound(s.id, meta.pitch ?? 0)
+              }}
+              onDoubleClick={() => choose(s.id)}
+            >
+              <button
+                className={`gig-browser-play ${playing === s.id ? 'on' : ''}`}
+                aria-label={playing === s.id ? `Stop ${s.name}` : `Play ${s.name}`}
+                onClick={(ev) => {
+                  ev.stopPropagation()
+                  setSel(i)
+                  void previewSound(s.id, meta.pitch ?? 0)
+                }}
+              >
+                {playing === s.id ? '■' : '▶'}
+              </button>
+              <span className="gig-browser-name">
+                {s.name}
+                {meta.sound === s.id && <span className="gig-browser-tag">on this pad</span>}
+              </span>
+              <span className="gig-browser-desc">{s.desc}</span>
+              <span className="gig-browser-kind">
+                {s.group} · {s.loops ? '⟳ loop' : 'one shot'}
+              </span>
+              <button
+                className={`btn small ${i === at ? 'primary' : ''}`}
+                onClick={(ev) => {
+                  ev.stopPropagation()
+                  choose(s.id)
+                }}
+              >
+                Use
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="gig-browser-foot">
+          <span className="hint">↑ ↓ move and play · Space play/stop · Enter use · Esc close</span>
+          <button className="btn small" onClick={() => fileIn.current?.click()}>
+            Load your own file…
+          </button>
+          <input
+            ref={fileIn}
+            type="file"
+            accept="audio/*"
+            hidden
+            onChange={(ev) => {
+              const f = ev.target.files?.[0]
+              ev.target.value = ''
+              if (f) void loadPadFile(pad, f).then(onClose)
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
