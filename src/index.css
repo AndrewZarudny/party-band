@@ -3612,19 +3612,18 @@ code {
 .tm-board {
   position: relative;
   display: flex;
-  align-items: stretch;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 9px;
   overflow-x: auto;
-  padding: 10px 4px 14px;
+  padding: 14px 10px 10px;
 }
 .tm-board::before {
   content: '';
   position: absolute;
   left: 24px;
   right: 24px;
-  top: 50%;
+  top: 51px;
   height: 4px;
-  margin-top: -2px;
   background: #111;
   border-radius: 2px;
   z-index: 0;
@@ -3638,7 +3637,9 @@ code {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 44px;
+  width: 40px;
+  height: 150px;
+  box-sizing: border-box;
   border-radius: 22px;
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -3651,107 +3652,309 @@ code {
 .tm-jack-icon {
   font-size: 20px;
 }
-.tm-box {
+/* A unit on the board: the pedal, amp or cab, with a caption under it. */
+.tm-unit {
   --pedal: #777;
   position: relative;
   z-index: 1;
   flex: none;
-  width: 92px;
-  min-height: 138px;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 10px 8px 12px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--pedal) 88%, #fff 12%), var(--pedal));
-  color: #16140f;
   cursor: pointer;
-  border: 2px solid transparent;
-  box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
-  transition: transform 0.08s, opacity 0.15s, filter 0.15s;
   user-select: none;
 }
-.tm-box:hover {
+.unit-cap {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.tm-unit.sel .unit-cap {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tm-unit > :first-child {
+  transition: transform 0.08s, filter 0.15s;
+}
+.tm-unit:hover > :first-child {
   transform: translateY(-2px);
 }
-.tm-box.off {
-  filter: saturate(0.25) brightness(0.7);
+.tm-unit.sel > :first-child {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
-.tm-box.sel {
-  border-color: var(--text);
-  box-shadow: 0 0 0 2px var(--accent), 0 3px 0 rgb(0 0 0 / 0.35);
+.tm-unit.off > :first-child {
+  filter: saturate(0.35) brightness(0.72);
 }
-.tm-box-name {
-  font-weight: 700;
-  font-size: var(--fs-sm);
-  text-align: center;
+
+/* Stompbox: a painted die-cast case, four screws, knobs up top, LED, name, chrome footswitch. */
+.stomp {
+  position: relative;
+  width: 88px;
+  height: 150px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px 6px;
+  border-radius: 9px 9px 7px 7px;
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--pedal) 90%, #fff 10%), color-mix(in srgb, var(--pedal) 82%, #000 18%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -3px 0 rgb(0 0 0 / 0.25),
+    inset 2px 0 0 rgb(255 255 255 / 0.12),
+    inset -2px 0 0 rgb(0 0 0 / 0.15),
+    0 4px 0 color-mix(in srgb, var(--pedal) 50%, #000 50%),
+    0 7px 10px rgb(0 0 0 / 0.35);
+  color: var(--pedal-ink, #16140f);
 }
-.tm-box-sum {
-  font-size: var(--fs-xs);
-  text-align: center;
-  line-height: 1.25;
-  opacity: 0.85;
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.tm-led {
-  width: 10px;
-  height: 10px;
+.screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #3a1410;
-  border: 1px solid rgb(0 0 0 / 0.4);
+  background: radial-gradient(circle at 35% 35%, #f4f4f4, #8a8a8a 70%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.screw::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 2.5px;
+  height: 1px;
+  background: #555;
+  transform: rotate(35deg);
+}
+.screw.s1 { top: 4px; left: 4px; }
+.screw.s2 { top: 4px; right: 4px; }
+.screw.s3 { bottom: 4px; left: 4px; }
+.screw.s4 { bottom: 4px; right: 4px; }
+.stomp-jack {
+  position: absolute;
+  top: 38px;
+  width: 7px;
+  height: 14px;
+  background: linear-gradient(90deg, #444, #bbb 50%, #444);
+  border-radius: 2px;
+}
+.stomp-jack.l { left: -7px; }
+.stomp-jack.r { right: -7px; }
+.stomp-knobs {
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  min-height: 38px;
+}
+.stomp-knobs.n3 .mk svg { width: 22px; height: 22px; }
+.mk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.mk svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+.mk small {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.mk-pedal .mk-skirt { fill: #1c1c1c; stroke: rgb(255 255 255 / 0.25); stroke-width: 0.6; }
+.mk-pedal .mk-body { fill: #2c2c2c; }
+.mk-pedal .mk-line { stroke: #f2f2f2; stroke-width: 1.8; stroke-linecap: round; }
+.stomp .tm-led {
+  margin: 5px 0 3px;
+}
+.stomp-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.05;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+.stomp-sub {
+  font-size: 7.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  opacity: 0.7;
+  margin-bottom: auto;
+}
+.stomp-brand {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 8px;
+  opacity: 0.55;
+  margin-top: 2px;
+}
+/* Lettering styles, the way real makers differ. */
+.unit-gate .stomp-title { font-family: var(--font-ui); font-style: normal; text-transform: uppercase; font-size: 12px; letter-spacing: 0.1em; }
+.unit-comp .stomp-title { font-family: var(--font-ui); font-style: normal; font-weight: 800; font-size: 14px; }
+.unit-octave .stomp-title { font-family: var(--font-ui); font-style: normal; font-weight: 900; font-size: 20px; letter-spacing: -0.02em; }
+.unit-delay .stomp-title { font-family: var(--font-mono); font-style: normal; text-transform: uppercase; font-size: 14px; letter-spacing: 0.12em; }
+.unit-reverb .stomp-title { font-size: 19px; }
+.unit-chorus .stomp-title { font-family: var(--font-ui); font-style: normal; font-weight: 300; text-transform: lowercase; font-size: 16px; letter-spacing: 0.06em; }
+.box-gate { --pedal: #c9ccd0; }
+.box-comp { --pedal: #2f6fc4; --pedal-ink: #f2f4f8; }
+.box-octave { --pedal: #7a4fa8; --pedal-ink: #f6eefc; }
+.box-drive { --pedal: #3f9a52; --pedal-ink: #eef7ea; }
+.box-chorus { --pedal: #3fb3c4; }
+.box-delay { --pedal: #c8c2b2; }
+.box-reverb { --pedal: #a8323e; --pedal-ink: #fbe9ea; }
+.box-cab { --pedal: #a07c5a; }
+
+.tm-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7a2a22, #3a1410);
+  border: 1px solid rgb(0 0 0 / 0.45);
+  flex: none;
 }
 .tm-led.on {
-  background: #ff4b3a;
-  box-shadow: 0 0 8px #ff4b3a;
+  background: radial-gradient(circle at 35% 35%, #ffd0c8, #ff3b2a 55%);
+  box-shadow: 0 0 9px 2px rgb(255 60 40 / 0.75);
 }
 .tm-foot {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  margin-top: 4px;
   border-radius: 50%;
-  border: 3px solid #555;
-  background: radial-gradient(circle at 40% 35%, #eee, #9a9a9a 60%, #666);
+  border: 0;
+  /* A hex nut around a chrome plunger */
+  background:
+    radial-gradient(circle at 42% 38%, #ffffff 0, #d8d8d8 22%, #8c8c8c 48%, #5b5b5b 52%, transparent 54%),
+    conic-gradient(#e3e3e3, #8e8e8e, #e3e3e3, #8e8e8e, #e3e3e3, #8e8e8e, #e3e3e3);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
   cursor: pointer;
   flex: none;
 }
 .tm-foot:active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.9);
 }
-.tm-foot:disabled {
-  opacity: 0.4;
-  cursor: default;
+
+/* Amp head: black tolex, a handle, a metal control panel with chicken-head knobs, grille cloth with a logo. */
+.amp-head {
+  position: relative;
+  width: 176px;
+  height: 150px;
+  box-sizing: border-box;
+  margin-top: 0;
+  padding: 7px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #2a2724, #121110);
+  box-shadow: inset 0 0 0 2px #0b0b0b, inset 0 1px 0 rgb(255 255 255 / 0.15), 0 7px 12px rgb(0 0 0 / 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-.box-gate { --pedal: #9aa0a6; }
-.box-comp { --pedal: #6fa0dc; }
-.box-octave { --pedal: #a688c9; }
-.box-drive { --pedal: #63b86f; }
-.box-cab { --pedal: #a07c5a; }
-.box-chorus { --pedal: #5fbcb0; }
-.box-delay { --pedal: #e0a64c; }
-.box-reverb { --pedal: #d77a8f; }
-.tm-box.box-amp {
-  --pedal: var(--amp);
-  width: 128px;
-  background: linear-gradient(180deg, #2b2722, #1b1916);
-  color: #eee4d2;
-  border-top: 6px solid var(--amp);
+.amp-handle {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 56px;
+  height: 9px;
+  margin-left: -28px;
+  border-radius: 6px 6px 0 0;
+  background: #1a1816;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
 }
-.tm-box.box-amp .tm-box-name {
+.amp-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1px;
+  padding: 4px 5px 3px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--amp) 55%, #f3e6c4 45%), color-mix(in srgb, var(--amp) 60%, #6b5a36 40%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  color: #1b1712;
+}
+.amp-panel .mk svg { width: 19px; height: 19px; }
+.amp-panel .mk small { font-size: 6.5px; }
+.mk-amp .mk-body { fill: #141210; }
+.mk-amp .mk-head { fill: #f1ead8; stroke: #141210; stroke-width: 0.6; }
+.amp-jewel {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 35% 35%, #ffd9cf, #d7261a 60%, #6b0f0a);
+  box-shadow: 0 0 6px 1px rgb(255 50 30 / 0.7);
+}
+.amp-grille {
+  flex: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px),
+    color-mix(in srgb, var(--amp) 30%, #3a3530 70%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--amp) 70%, #fff 30%), inset 0 0 12px rgb(0 0 0 / 0.5);
+}
+.amp-logo {
   font-family: var(--font-display);
-  font-size: var(--fs-h3);
-  letter-spacing: 0.04em;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 15px;
+  color: #f4ead2;
+  text-shadow: 0 1px 0 #000, 0 0 4px rgb(0 0 0 / 0.6);
+  padding: 2px 8px;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--amp) 80%, #fff 20%);
+  text-align: center;
+  line-height: 1.1;
 }
-.tm-box.box-amp .tm-box-sum {
-  color: var(--amp);
-  opacity: 1;
-  font-weight: 600;
-  font-size: var(--fs-sm);
+
+/* Speaker cab: tolex frame, woven grille cloth, a small badge. */
+.cab-box {
+  width: 120px;
+  height: 150px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.03) 0 2px, transparent 2px 4px),
+    linear-gradient(180deg, #2a2724, #121110);
+  box-shadow: inset 0 0 0 2px #0b0b0b, 0 7px 12px rgb(0 0 0 / 0.4);
 }
-.tm-box.box-amp .tm-led.on {
-  background: var(--amp);
-  box-shadow: 0 0 8px var(--amp);
+.cab-grille {
+  position: relative;
+  height: 100%;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(45deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.12) 0 2px, transparent 2px 5px),
+    #b79b6a;
+  box-shadow: inset 0 0 10px rgb(0 0 0 / 0.45);
+}
+.cab-logo {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #e9e1cc;
+  color: #1b1712;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 10px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
 
 /* The selected box's controls. */

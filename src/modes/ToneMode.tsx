@@ -310,8 +310,47 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
 
 // ---- The pedalboard ------------------------------------------------------------------------
 
+/** How each box is drawn: a stompbox's face lettering, or the amp head and the speaker cab. */
+const FACE: Partial<Record<Slot, { title: string; sub: string }>> = {
+  gate: { title: 'Silencer', sub: 'noise gate' },
+  comp: { title: 'Squeeze', sub: 'compressor' },
+  octave: { title: 'Sub', sub: 'octave down' },
+  drive: { title: 'Overdrive', sub: 'od-9' },
+  chorus: { title: 'Chorus', sub: 'stereo' },
+  delay: { title: 'Echo', sub: 'analog delay' },
+  reverb: { title: 'Hall', sub: 'reverb' },
+}
+
+const SHORT: Record<string, string> = { Threshold: 'Thresh', Presence: 'Pres', Middle: 'Mid' }
+
+/** A small knob printed on a pedal or amp: its pointer shows the setting. */
+function MiniKnob({ def, value, kind }: { def: KnobDef; value: number; kind: 'pedal' | 'amp' }) {
+  const angle = -135 + ((value - def.min) / (def.max - def.min)) * 270
+  return (
+    <span className={`mk mk-${kind}`}>
+      <svg viewBox="0 0 24 24" aria-hidden>
+        {kind === 'amp' ? (
+          // A chicken-head knob.
+          <g transform={`rotate(${angle} 12 12)`}>
+            <circle cx="12" cy="12" r="7" className="mk-body" />
+            <path d="M12 1.5 L15 12 L12 15 L9 12 Z" className="mk-head" />
+          </g>
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="10" className="mk-skirt" />
+            <circle cx="12" cy="12" r="7.5" className="mk-body" />
+            <line x1="12" y1="12" x2="12" y2="3" className="mk-line" transform={`rotate(${angle} 12 12)`} />
+          </>
+        )}
+      </svg>
+      <small>{SHORT[def.label] ?? def.label}</small>
+    </span>
+  )
+}
+
 function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel: Slot; onSelect: (s: Slot) => void; onToggle: (b: BoxDef) => void }) {
   const { tone, setup } = props
+  const value = (kn: KnobDef) => (tone[kn.key] as number | undefined) ?? kn.def
   return (
     <div className="tm-board" role="list">
       <InJack />
@@ -319,29 +358,58 @@ function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel:
         // A captured amp head always gets a cab (built-in or IR); a full-rig capture has its own.
         const fixedCab = b.id === 'cab' && (setup.capture?.gear === 'amp' || setup.capture?.gear === 'amp-cab' || !!setup.ir)
         const on = fixedCab || boxOn(tone, b)
-        const disabled = fixedCab
+        const cls = `tm-unit unit-${b.id} box-${b.id} ${b.id === 'amp' ? 'amp-' + modelOf(tone) : ''} ${on ? 'on' : 'off'} ${props.sel === b.id ? 'sel' : ''}`
+        const label = `${b.name}: ${boxSummary(tone, b, setup)}`
         return (
-          <div
-            key={b.id}
-            role="listitem"
-            className={`tm-box box-${b.id} ${b.id === 'amp' ? 'amp-' + modelOf(tone) : ''} ${on ? 'on' : 'off'} ${props.sel === b.id ? 'sel' : ''}`}
-            onClick={() => props.onSelect(b.id)}
-          >
-            <span className={`tm-led ${on ? 'on' : ''}`} />
-            <span className="tm-box-name">{b.name}</span>
-            <span className="tm-box-sum">{boxSummary(tone, b, setup)}</span>
-            {b.id !== 'amp' && (
-              <button
-                className="tm-foot"
-                title={disabled ? 'Set by the capture or IR' : on ? `Turn ${b.name.toLowerCase()} off` : `Turn ${b.name.toLowerCase()} on`}
-                aria-pressed={on}
-                disabled={disabled}
-                onClick={(ev) => {
-                  ev.stopPropagation()
-                  props.onToggle(b)
-                }}
-              />
+          <div key={b.id} role="listitem" className={cls} onClick={() => props.onSelect(b.id)} title={label}>
+            {b.id === 'amp' ? (
+              <div className="amp-head">
+                <span className="amp-handle" />
+                <div className="amp-panel">
+                  <span className="amp-jewel" />
+                  {b.knobs.map((kn) => (
+                    <MiniKnob key={kn.key} def={kn} value={value(kn)} kind="amp" />
+                  ))}
+                </div>
+                <div className="amp-grille">
+                  <span className="amp-logo">{setup.capture ? 'Captured' : AMP_SHORT[modelOf(tone)].name}</span>
+                </div>
+              </div>
+            ) : b.id === 'cab' ? (
+              <div className="cab-box">
+                <div className="cab-grille">
+                  <span className="cab-logo">{setup.capture?.gear === 'amp-cab' ? 'in capture' : setup.ir ? 'IR' : '4x12'}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="stomp">
+                <span className="screw s1" />
+                <span className="screw s2" />
+                <span className="screw s3" />
+                <span className="screw s4" />
+                <span className="stomp-jack l" />
+                <span className="stomp-jack r" />
+                <div className={`stomp-knobs n${b.knobs.length}`}>
+                  {b.knobs.map((kn) => (
+                    <MiniKnob key={kn.key} def={kn} value={value(kn)} kind="pedal" />
+                  ))}
+                </div>
+                <span className={`tm-led ${on ? 'on' : ''}`} />
+                <span className="stomp-title">{FACE[b.id]?.title}</span>
+                <span className="stomp-sub">{FACE[b.id]?.sub}</span>
+                <button
+                  className="tm-foot"
+                  title={on ? `Turn ${b.name.toLowerCase()} off` : `Turn ${b.name.toLowerCase()} on`}
+                  aria-pressed={on}
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    props.onToggle(b)
+                  }}
+                />
+                <span className="stomp-brand">fretwise</span>
+              </div>
             )}
+            <span className="unit-cap">{b.id === 'amp' || b.id === 'cab' ? b.name : on ? 'On' : 'Off'}</span>
           </div>
         )
       })}
