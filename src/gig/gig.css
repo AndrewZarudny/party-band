@@ -243,3 +243,10 @@
 .gig-pad-vol-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--accent); }
 .gig-pad-vol-unity { position: absolute; top: -3px; width: 1px; height: 11px; background: rgb(var(--text-rgb) / 0.45); }
 .gig-pad-vol-val { font: 600 0.68rem/1 ui-monospace, monospace; color: var(--muted); min-width: 4.6em; text-align: right; }
+/* The looper's drum beat row */
+.gig-beat { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; }
+.gig-beat-label { color: var(--muted); font-size: 0.85rem; }
+.gig-beat select { padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-beat-vol { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+.gig-beat-vol input { width: 90px; }
+.gig-beat .hint { margin: 0; }

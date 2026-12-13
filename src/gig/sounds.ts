@@ -5,6 +5,7 @@
 import { loadManifest } from '../audio/sampler/bank'
 import type { DrumPiece } from '../audio/sampler/types'
 import { PACK, packBuffer } from './vocalPack'
+import { BEATS } from './beatPatterns'
 
 export type SoundGroup = 'Ambient' | 'Christmas' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
 
@@ -104,6 +105,13 @@ SOUNDS.push(
       bpm: p.bpm,
       credit: { title: p.src.title, author: p.src.author, url: p.src.url },
     }),
+  ),
+)
+
+// Drum beats (beatPatterns.ts) as looping pads: rendered at the looper's tempo when hit.
+SOUNDS.push(
+  ...BEATS.map(
+    (b): SoundDef => ({ id: `beat:${b.id}`, name: `${b.name} beat`, group: 'Drums', loops: true, desc: `drum loop, ${b.style.toLowerCase()}: ${b.desc}, at the looper's tempo`, tags: ['loop', 'beat', 'groove'] }),
   ),
 )
 
@@ -1038,6 +1046,7 @@ const cache = new Map<string, Promise<AudioBuffer | null>>()
 export function soundBuffer(ctx: BaseAudioContext, id: string): Promise<AudioBuffer | null> {
   if (id.startsWith('drum:')) return drum(ctx, id.slice(5) as DrumPiece)
   if (id.startsWith('cc0:')) return packBuffer(ctx, id)
+  if (id.startsWith('beat:')) return import('./beats').then((m) => m.padBeat(ctx, id))
   const key = `${ctx.sampleRate}:${id}`
   let p = cache.get(key)
   if (!p) {

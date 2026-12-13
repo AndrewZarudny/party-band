@@ -6,6 +6,7 @@ import { engine } from '../audio/engine'
 import { SOUNDS, soundBuffer, soundName } from './sounds'
 import { gigBus, makeTap, wake } from './bus'
 import { gigLoop } from './tracks'
+import { loopGrid } from './beats'
 import { MAX_PADS, PAD_COUNTS, THEMES, themeById } from './themes'
 import type { ThemeId } from './themes'
 import { decodeWav, encodeWav24, nextBoundary, trimPad } from './timing'
@@ -261,7 +262,10 @@ export async function hitPad(i: number) {
     src.loop = true
     // In time with a bars loop: from its next beat.
     const lp = gigLoop()
-    if (lp.mode === 'bars' && lp.playing && lp.origin !== null) at = nextBoundary(at, lp.origin, 60 / lp.bpm, 0.01)
+    const grid = p.sound?.startsWith('beat:') ? loopGrid() : null
+    // A drum beat: from the loop's next bar, at the tempo it was made for.
+    if (grid && lp.playing) at = nextBoundary(at, grid.origin, grid.loopSec / grid.bars, 0.01)
+    else if (lp.mode === 'bars' && lp.playing && lp.origin !== null) at = nextBoundary(at, lp.origin, 60 / lp.bpm, 0.01)
     stopVoice(i, at)
     voices[i] = { src, g }
     set({ looping: flag(view.looping, i, true) })

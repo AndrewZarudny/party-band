@@ -24,6 +24,8 @@ import { SampleBrowser } from '../gig/SampleBrowser'
 import { AutoMix } from '../gig/AutoMixPanel'
 import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
+import { BeatBar } from '../gig/BeatBar'
+import { stopBeat, toggleBeat, warmBeat } from '../gig/beats'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
@@ -243,6 +245,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
 
   useEffect(() => {
     warmUp()
+    warmBeat()
     void warmPads().then(() => {
       setBusLevel('loops', mix.loops)
       setBusLevel('pads', mix.pads)
@@ -275,9 +278,11 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       else if (p >= 0) void hitPad(p)
       else if (key === ' ') togglePlay()
       else if (key === 'f') engine.setFreeze(!engine.frozen)
+      else if (key === 'd') void toggleBeat()
       else if (key === 'escape') {
         stopAll()
         stopPads()
+        stopBeat()
       } else if (key === 'arrowright') selectTrack(gigLoop().selected + 1)
       else if (key === 'arrowleft') selectTrack(gigLoop().selected - 1)
       else return
@@ -434,6 +439,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 </button>
               </div>
             </div>
+            <BeatBar hasLoop={hasLoop} />
             {lp.error && <p className="hint gig-err">{lp.error}</p>}
             {meters.silent.some(Boolean) && (
               <p className="hint gig-err">
@@ -590,7 +596,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               </div>
               <Visualizer theme={pads.theme} lp={lp} />
             </div>
-            <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · D drums · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
         <div className="gig-col">

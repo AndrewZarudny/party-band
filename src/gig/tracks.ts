@@ -145,6 +145,13 @@ function set(p: Partial<GigLoopView>) {
 const setTrack = (i: number, p: Partial<TrackView>) => set({ tracks: view.tracks.map((t, j) => (j === i ? { ...t, ...p } : t)) })
 
 export const gigLoop = () => view
+/** Calls `f` on every change to the looper's view; returns the unsubscribe. */
+export function onGigLoop(f: () => void) {
+  ls.add(f)
+  return () => {
+    ls.delete(f)
+  }
+}
 export const useGigLoop = () =>
   useSyncExternalStore(
     (f) => {
