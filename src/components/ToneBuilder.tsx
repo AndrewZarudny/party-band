@@ -90,6 +90,9 @@ export function ToneBuilder({ t3kResult, onT3kDone }: { t3kResult: SelectResult 
     <section className="tone-builder">
       <div className="row spread">
         <h3>Tone</h3>
+        <button className="link" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'tone' }))}>
+          Open the Tone builder (pedals, gate, amp)
+        </button>
         <label className="toggle-inline">
           {/* Ticked only when the amp really plays: a temporary mute shows here, and ticking lifts it. */}
           <input type="checkbox" checked={e.ampOn} onChange={(ev) => engine.setHearAmp(ev.target.checked)} /> Hear amp

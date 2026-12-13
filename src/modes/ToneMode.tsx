@@ -1,0 +1,561 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { engine } from '../audio/engine'
+import { useEngineState, useLevel } from '../audio/hooks'
+import type { GearRef, TonePreset } from '../audio/presets'
+import { BUILT_IN, applyTone, currentSetup, deletePreset, importGearFile, loadPresets, onSetup, savePreset, setGear } from '../audio/presets'
+import type { AmpModel, Block, Tone } from '../audio/tone'
+import { AMP_MODELS, isOn, modelOf, withBlock } from '../audio/tone'
+import type { CaptureEntry } from '../music/library'
+import { listCaptures } from '../music/library'
+
+// ---- The board: what each box is and what its knobs set -------------------------------
+
+interface KnobDef {
+  key: 'gate' | 'comp' | 'octave' | 'drive' | 'driveTone' | 'driveLevel' | 'gain' | 'bass' | 'mid' | 'treble' | 'presence' | 'level' | 'chorus' | 'delay' | 'delayMs' | 'reverb'
+  label: string
+  min: number
+  max: number
+  step: number
+  def: number
+  unit?: string
+}
+
+const k = (key: KnobDef['key'], label: string, min: number, max: number, step: number, def: number, unit?: string): KnobDef => ({ key, label, min, max, step, def, unit })
+
+type Slot = Block | 'amp'
+
+interface BoxDef {
+  id: Slot
+  name: string
+  what: string
+  knobs: KnobDef[]
+  /** The knob that turns the box on: at 0 it does nothing (the cab is a switch instead). */
+  main?: KnobDef['key']
+  /** Where switching the box on starts, if its main knob is at 0. */
+  start?: Partial<Tone>
+}
+
+const BOXES: BoxDef[] = [
+  {
+    id: 'gate',
+    name: 'Noise gate',
+    what: 'Silences hiss and hum between notes. Turn it up until the noise stops when you mute the strings, no further.',
+    knobs: [k('gate', 'Threshold', 0, 10, 0.5, 3)],
+    main: 'gate',
+    start: { gate: 3 },
+  },
+  {
+    id: 'comp',
+    name: 'Compressor',
+    what: 'Evens out loud and soft picking and adds sustain. Great for funk and country clean tones.',
+    knobs: [k('comp', 'Sustain', 0, 10, 0.5, 5)],
+    main: 'comp',
+    start: { comp: 5 },
+  },
+  {
+    id: 'octave',
+    name: 'Octave',
+    what: 'Adds a note an octave below. All the way up, only the low octave plays: your guitar becomes a bass.',
+    knobs: [k('octave', 'Mix', 0, 10, 0.5, 5)],
+    main: 'octave',
+    start: { octave: 5 },
+  },
+  {
+    id: 'drive',
+    name: 'Overdrive',
+    what: 'A mid-boosted drive pedal in front of the amp. Low drive and high level pushes the amp into crunch; more drive for a lead.',
+    knobs: [k('drive', 'Drive', 0, 10, 0.5, 5), k('driveTone', 'Tone', 0, 10, 0.5, 5), k('driveLevel', 'Level', 0, 10, 0.5, 5)],
+    main: 'drive',
+    start: { drive: 5, driveTone: 5, driveLevel: 5 },
+  },
+  {
+    id: 'amp',
+    name: 'Amp',
+    what: 'The heart of the tone: pick an amp, then set its gain and EQ.',
+    knobs: [
+      k('gain', 'Gain', 0, 10, 0.1, 3),
+      k('bass', 'Bass', -12, 12, 0.5, 0),
+      k('mid', 'Middle', -12, 12, 0.5, 0),
+      k('treble', 'Treble', -12, 12, 0.5, 0),
+      k('presence', 'Presence', -12, 12, 0.5, 0),
+      k('level', 'Master', 0, 10, 0.1, 5),
+    ],
+  },
+  {
+    id: 'cab',
+    name: 'Cabinet',
+    what: 'The speaker box. Leave it on for an electric sound; off for an acoustic or DI sound.',
+    knobs: [],
+  },
+  {
+    id: 'chorus',
+    name: 'Chorus',
+    what: 'A shimmering, doubled sound. A little for clean chords, more for 80s and dreamy tones.',
+    knobs: [k('chorus', 'Mix', 0, 10, 0.5, 4)],
+    main: 'chorus',
+    start: { chorus: 4 },
+  },
+  {
+    id: 'delay',
+    name: 'Delay',
+    what: 'Echoes of what you play. Short time for slapback, longer for leads and ambient swells.',
+    knobs: [k('delay', 'Mix', 0, 10, 0.5, 3), k('delayMs', 'Time', 80, 900, 10, 380, 'ms')],
+    main: 'delay',
+    start: { delay: 3 },
+  },
+  {
+    id: 'reverb',
+    name: 'Reverb',
+    what: 'The room around the amp. A touch makes any tone sound alive; lots for ambient.',
+    knobs: [k('reverb', 'Mix', 0, 10, 0.5, 3)],
+    main: 'reverb',
+    start: { reverb: 3 },
+  },
+]
+
+const AMP_SHORT: Record<AmpModel, { name: string; hint: string }> = {
+  clean: { name: 'US Clean', hint: 'Sparkly, lots of headroom' },
+  chime: { name: 'British Chime', hint: 'Jangly, bright breakup' },
+  crunch: { name: 'British Crunch', hint: 'Classic rock grit' },
+  highgain: { name: 'Modern High Gain', hint: 'Tight, heavy, metal' },
+  fuzz: { name: 'Fuzz', hint: 'Woolly, 60s, stoner' },
+  acoustic: { name: 'Acoustic / DI', hint: 'No amp colour' },
+  bass: { name: 'Bass Amp', hint: 'Deep, round lows' },
+}
+
+/** Is the box doing something right now? */
+function boxOn(t: Tone, b: BoxDef): boolean {
+  if (b.id === 'amp') return true
+  if (!isOn(t, b.id)) return false
+  if (b.id === 'cab') return t.cab
+  return ((t[b.main!] as number | undefined) ?? 0) > 0
+}
+
+const fmt = (v: number, unit?: string) => `${Number.isInteger(v) ? v : v.toFixed(1)}${unit ? ` ${unit}` : ''}`
+
+/** One line under a box: what it's set to. */
+function boxSummary(t: Tone, b: BoxDef, setup: ReturnType<typeof currentSetup>): string {
+  if (b.id === 'amp') return setup.capture ? setup.capture.name : AMP_SHORT[modelOf(t)].name
+  if (b.id === 'cab') return setup.capture?.gear === 'amp-cab' ? 'In the capture' : setup.ir ? setup.ir.name : boxOn(t, b) || setup.capture ? 'Built-in 4x12' : 'Off'
+  if (!boxOn(t, b)) return 'Off'
+  return b.knobs.map((kn) => `${kn.label} ${fmt((t[kn.key] as number | undefined) ?? kn.def, kn.unit)}`).join(' · ')
+}
+
+/** The boxes a tone uses, for the starting-point cards. */
+const chainOf = (t: Tone) =>
+  BOXES.filter((b) => b.id !== 'cab' && b.id !== 'gate' && boxOn(t, b)).map((b) => (b.id === 'amp' ? AMP_SHORT[modelOf(t)].name : b.name))
+
+// ---- The tab ------------------------------------------------------------------------------
+
+/** Tone builder: a pedalboard to build a tone from a gate, pedals, an amp and a cab, starting from a preset. */
+export function ToneMode({ onConnect }: { onConnect: () => void }) {
+  const e = useEngineState()
+  const [, refresh] = useReducer((x: number) => x + 1, 0)
+  useEffect(() => onSetup(refresh), [])
+  const setup = currentSetup()
+  const presets = loadPresets()
+  const t = e.tone
+  const [sel, setSel] = useState<Slot>('amp')
+  const [error, setError] = useState('')
+  const [name, setName] = useState('')
+  const editing = presets.find((p) => p.id === setup.presetId)
+  // A new tone picked: the name field follows it.
+  const editKey = editing ? `${editing.id}\n${editing.name}` : (setup.presetId ?? '')
+  const [nameFor, setNameFor] = useState<string | null>(null)
+  if (nameFor !== editKey) {
+    setNameFor(editKey)
+    setName(editing?.name ?? '')
+  }
+  const [saved, setSaved] = useState('')
+
+  const set = (patch: Partial<Tone>) => engine.setTone({ ...engine.tone, ...patch })
+  const toggle = (b: BoxDef) => {
+    if (b.id === 'amp') return
+    const on = !boxOn(t, b)
+    let next = withBlock(engine.tone, b.id, on)
+    if (on && b.id === 'cab') next = { ...next, cab: true }
+    else if (on && b.main && !((next[b.main] as number | undefined) ?? 0)) next = { ...next, ...b.start }
+    engine.setTone(next)
+  }
+  const pick = (p: TonePreset) => {
+    setError('')
+    void applyTone(p).catch((err) => setError(String(err)))
+  }
+  const box = BOXES.find((b) => b.id === sel)!
+
+  return (
+    <div className="tone-mode">
+      <div className="tm-head">
+        <div>
+          <h2>Tone builder</h2>
+          <p className="hint">Pick a starting point, then click any box on the board to shape it. Click a footswitch to turn a pedal on or off.</p>
+        </div>
+        <div className="tm-head-right">
+          {!e.running ? (
+            <button className="btn primary" onClick={onConnect}>
+              Connect guitar to hear it
+            </button>
+          ) : (
+            <label className="toggle-inline">
+              <input type="checkbox" checked={e.ampOn} onChange={(ev) => engine.setHearAmp(ev.target.checked)} /> Hear amp
+              {e.hearAmp && !e.ampOn && <span className="hint"> (muted)</span>}
+            </label>
+          )}
+        </div>
+      </div>
+
+      <section className="tm-section">
+        <h3>Start from</h3>
+        <div className="tm-cards">
+          {BUILT_IN.map((p) => (
+            <button key={p.id} className={`tm-card amp-${modelOf(p.settings)} ${p.id === setup.presetId ? 'on' : ''}`} onClick={() => pick(p)}>
+              <b>{p.name}</b>
+              <small>{chainOf(p.settings).join(' → ')}</small>
+            </button>
+          ))}
+        </div>
+        {presets.length > 0 && (
+          <>
+            <h3>My tones</h3>
+            <div className="presets">
+              {presets.map((p) => (
+                <span key={p.id} className={`preset-chip ${p.id === setup.presetId ? 'on' : ''}`}>
+                  <button onClick={() => pick(p)}>
+                    {p.name}
+                    {p.capture ? ' ●' : ''}
+                  </button>
+                  <button className="x" title="Delete this tone" onClick={() => deletePreset(p.id)}>
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className="tm-section">
+        <h3>
+          Signal chain <span className="muted tm-now">{t.name}</span>
+        </h3>
+        <Board tone={t} setup={setup} sel={sel} onSelect={setSel} onToggle={toggle} />
+      </section>
+
+      <section className={`tm-section tm-detail box-${box.id}`}>
+        <div className="row spread">
+          <h3>{box.name}</h3>
+          {box.id !== 'amp' && (
+            <button className={`toggle ${boxOn(t, box) ? 'on' : ''}`} onClick={() => toggle(box)}>
+              <span className="dot" /> {boxOn(t, box) ? 'On' : 'Off'}
+            </button>
+          )}
+        </div>
+        <p className="hint">{box.what}</p>
+        {box.id === 'amp' && <AmpPicker tone={t} setup={setup} onModel={(model) => set({ model })} onError={setError} />}
+        {box.id === 'cab' && <CabInfo setup={setup} onError={setError} />}
+        {box.knobs.length > 0 && (
+          <div className={`tm-knobs ${box.id !== 'amp' && !boxOn(t, box) ? 'dim' : ''}`}>
+            {box.knobs.map((kn) => (
+              <Knob
+                key={kn.key}
+                def={kn}
+                value={(t[kn.key] as number | undefined) ?? kn.def}
+                disabled={kn.key === 'gain' && !!setup.capture && setup.capture.gear !== 'pedal'}
+                onChange={(v) => {
+                  // Turning a pedal's knob switches it on: you want to hear what you're changing.
+                  let next: Tone = { ...engine.tone, [kn.key]: v }
+                  if (box.id !== 'amp' && box.id !== 'cab' && !isOn(next, box.id)) next = withBlock(next, box.id, true)
+                  engine.setTone(next)
+                }}
+              />
+            ))}
+          </div>
+        )}
+        {box.id === 'amp' && setup.capture && setup.capture.gear !== 'pedal' && <p className="hint">With a captured amp, gain comes from the capture; the EQ and master still apply.</p>}
+        {error && <div className="error">{error}</div>}
+      </section>
+
+      <section className="tm-section tm-save">
+        <h3>Keep this tone</h3>
+        <div className="save-row">
+          <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="Name it, e.g. My blues lead" />
+          {editing && (
+            <button
+              className="btn small primary"
+              onClick={() => {
+                savePreset(name || editing.name, editing.id)
+                setSaved(`Updated “${name || editing.name}”.`)
+              }}
+            >
+              Update “{editing.name}”
+            </button>
+          )}
+          <button
+            className={`btn small ${editing ? '' : 'primary'}`}
+            disabled={!name.trim()}
+            onClick={() => {
+              savePreset(name)
+              setSaved(`Saved “${name.trim()}” to My tones. It's in the 🎸 panel and Learn a song too.`)
+            }}
+          >
+            Save as new
+          </button>
+        </div>
+        {saved && <p className="hint">{saved}</p>}
+      </section>
+    </div>
+  )
+}
+
+// ---- The pedalboard ------------------------------------------------------------------------
+
+function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel: Slot; onSelect: (s: Slot) => void; onToggle: (b: BoxDef) => void }) {
+  const { tone, setup } = props
+  return (
+    <div className="tm-board" role="list">
+      <InJack />
+      {BOXES.map((b) => {
+        // A captured amp head always gets a cab (built-in or IR); a full-rig capture has its own.
+        const fixedCab = b.id === 'cab' && (setup.capture?.gear === 'amp' || setup.capture?.gear === 'amp-cab' || !!setup.ir)
+        const on = fixedCab || boxOn(tone, b)
+        const disabled = fixedCab
+        return (
+          <div
+            key={b.id}
+            role="listitem"
+            className={`tm-box box-${b.id} ${b.id === 'amp' ? 'amp-' + modelOf(tone) : ''} ${on ? 'on' : 'off'} ${props.sel === b.id ? 'sel' : ''}`}
+            onClick={() => props.onSelect(b.id)}
+          >
+            <span className={`tm-led ${on ? 'on' : ''}`} />
+            <span className="tm-box-name">{b.name}</span>
+            <span className="tm-box-sum">{boxSummary(tone, b, setup)}</span>
+            {b.id !== 'amp' && (
+              <button
+                className="tm-foot"
+                title={disabled ? 'Set by the capture or IR' : on ? `Turn ${b.name.toLowerCase()} off` : `Turn ${b.name.toLowerCase()} on`}
+                aria-pressed={on}
+                disabled={disabled}
+                onClick={(ev) => {
+                  ev.stopPropagation()
+                  props.onToggle(b)
+                }}
+              />
+            )}
+          </div>
+        )
+      })}
+      <div className="tm-jack" title="Your headphones or speakers">
+        <span className="tm-jack-icon">🎧</span>
+        <small>Out</small>
+      </div>
+    </div>
+  )
+}
+
+/** The input jack glows while the guitar sounds (its own component: the level changes every frame). */
+function InJack() {
+  const hot = useLevel() > 0.004
+  return (
+    <div className={`tm-jack ${hot ? 'hot' : ''}`} title="Your guitar">
+      <span className="tm-jack-icon">🎸</span>
+      <small>In</small>
+    </div>
+  )
+}
+
+// ---- Amp and cab ---------------------------------------------------------------------------
+
+function useCaptures() {
+  const [list, setList] = useState<CaptureEntry[]>([])
+  const [, bump] = useReducer((x: number) => x + 1, 0)
+  useEffect(() => onSetup(bump), [])
+  const setup = currentSetup()
+  const key = `${setup.capture?.id ?? ''}|${setup.ir?.id ?? ''}`
+  useEffect(() => {
+    let live = true
+    listCaptures()
+      .then((l) => live && setList(l.sort((a, b) => b.addedAt - a.addedAt)))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [key])
+  return list
+}
+
+const refOf = (c: CaptureEntry): GearRef => ({ id: c.id, name: c.name, gear: c.gear, creator: c.creator, license: c.license, url: c.url })
+
+function AmpPicker(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; onModel: (m: AmpModel) => void; onError: (s: string) => void }) {
+  const caps = useCaptures().filter((c) => c.kind === 'nam')
+  const capture = props.setup.capture
+  const model = modelOf(props.tone)
+  return (
+    <div className="tm-amps">
+      <div className="tm-amp-grid">
+        {(Object.keys(AMP_MODELS) as AmpModel[]).map((m) => (
+          <button
+            key={m}
+            className={`tm-amp amp-${m} ${!capture && m === model ? 'on' : ''}`}
+            onClick={() => {
+              if (capture) void setGear('capture', undefined).catch((x) => props.onError(String(x)))
+              props.onModel(m)
+            }}
+          >
+            <b>{AMP_SHORT[m].name}</b>
+            <small>{AMP_SHORT[m].hint}</small>
+          </button>
+        ))}
+      </div>
+      <div className="tm-captures">
+        <span className="label">Real amp captures</span>
+        {caps.length > 0 ? (
+          <select
+            value={capture?.id ?? ''}
+            onChange={(ev) => {
+              const c = caps.find((x) => x.id === ev.target.value)
+              void setGear('capture', c ? refOf(c) : undefined).catch((x) => props.onError(String(x)))
+            }}
+          >
+            <option value="">None: use the amp above</option>
+            {caps.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.gear === 'pedal' ? ' (pedal)' : c.gear === 'amp-cab' ? ' (amp + cab)' : ''}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="muted">None yet. Find one on TONE3000 from the 🎸 panel, or import a .nam file.</span>
+        )}
+        <label className="btn small">
+          Import .nam
+          <input type="file" accept=".nam" hidden onChange={(ev) => ev.target.files?.[0] && void importGearFile(ev.target.files[0]).catch((x) => props.onError(String(x)))} />
+        </label>
+      </div>
+    </div>
+  )
+}
+
+function CabInfo(props: { setup: ReturnType<typeof currentSetup>; onError: (s: string) => void }) {
+  const irs = useCaptures().filter((c) => c.kind === 'ir')
+  const { setup } = props
+  if (setup.capture?.gear === 'amp-cab') return <p className="hint">The captured amp already includes its cabinet.</p>
+  return (
+    <div className="tm-captures">
+      <span className="label">Cab IR</span>
+      <select
+        value={setup.ir?.id ?? ''}
+        onChange={(ev) => {
+          const c = irs.find((x) => x.id === ev.target.value)
+          void setGear('ir', c ? refOf(c) : undefined).catch((x) => props.onError(String(x)))
+        }}
+      >
+        <option value="">Built-in 4x12</option>
+        {irs.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+      <label className="btn small">
+        Import .wav
+        <input type="file" accept=".wav" hidden onChange={(ev) => ev.target.files?.[0] && void importGearFile(ev.target.files[0]).catch((x) => props.onError(String(x)))} />
+      </label>
+    </div>
+  )
+}
+
+// ---- A round knob ------------------------------------------------------------------------
+
+/** Drag up or down (or scroll, or use the arrow keys) to turn; double-click puts it back to its default. */
+function Knob({ def, value, onChange, disabled }: { def: KnobDef; value: number; onChange: (v: number) => void; disabled?: boolean }) {
+  const drag = useRef<{ y: number; v: number } | null>(null)
+  const span = def.max - def.min
+  const clamp = (v: number) => Math.max(def.min, Math.min(def.max, Math.round(v / def.step) * def.step))
+  const frac = (value - def.min) / span
+  const angle = -135 + frac * 270
+  const change = (v: number) => {
+    const c = clamp(v)
+    if (c !== value) onChange(Number(c.toFixed(3)))
+  }
+  const down = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled) return
+    ev.currentTarget.setPointerCapture(ev.pointerId)
+    drag.current = { y: ev.clientY, v: value }
+  }
+  const move = (ev: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return
+    // 160 px of travel turns the knob end to end; hold Shift for fine moves.
+    const per = span / (ev.shiftKey ? 640 : 160)
+    change(drag.current.v + (drag.current.y - ev.clientY) * per)
+  }
+  const up = () => {
+    drag.current = null
+  }
+  const key = (ev: ReactKeyboardEvent<HTMLDivElement>) => {
+    const big = span / 10
+    const steps: Record<string, number> = { ArrowUp: def.step, ArrowRight: def.step, ArrowDown: -def.step, ArrowLeft: -def.step, PageUp: big, PageDown: -big }
+    if (ev.key in steps) {
+      ev.preventDefault()
+      change(value + steps[ev.key])
+    } else if (ev.key === 'Home') change(def.min)
+    else if (ev.key === 'End') change(def.max)
+  }
+  // Wheel needs a non-passive listener to keep the page from scrolling.
+  const ref = useRef<HTMLDivElement>(null)
+  const latest = useRef({ value, change, disabled })
+  useEffect(() => {
+    latest.current = { value, change, disabled }
+  })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const wheel = (ev: WheelEvent) => {
+      if (latest.current.disabled) return
+      ev.preventDefault()
+      latest.current.change(latest.current.value + (ev.deltaY < 0 ? 1 : -1) * Math.max(def.step, span / 40))
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [def.step, span])
+  const r = 22
+  const arc = (a0: number, a1: number) => {
+    const p = (a: number) => {
+      const rad = ((a - 90) * Math.PI) / 180
+      return `${28 + r * Math.cos(rad)} ${28 + r * Math.sin(rad)}`
+    }
+    return `M ${p(a0)} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`
+  }
+  // Knobs that go both ways (EQ) light up from the middle.
+  const from = def.min < 0 ? 0 : -135
+  return (
+    <div
+      ref={ref}
+      className={`tm-knob ${disabled ? 'disabled' : ''}`}
+      role="slider"
+      tabIndex={disabled ? -1 : 0}
+      aria-label={def.label}
+      aria-valuemin={def.min}
+      aria-valuemax={def.max}
+      aria-valuenow={value}
+      aria-disabled={disabled}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onKeyDown={key}
+      onDoubleClick={() => !disabled && change(def.def)}
+      title="Drag up or down, scroll, or use the arrow keys. Double-click to reset."
+    >
+      <svg viewBox="0 0 56 56" width="64" height="64" aria-hidden>
+        <path d={arc(-135, 135)} className="tm-knob-track" />
+        {Math.abs(angle - from) > 0.5 && <path d={angle > from ? arc(from, angle) : arc(angle, from)} className="tm-knob-fill" />}
+        <circle cx="28" cy="28" r="15" className="tm-knob-cap" />
+        <line x1="28" y1="28" x2="28" y2="16" className="tm-knob-mark" transform={`rotate(${angle} 28 28)`} />
+      </svg>
+      <span className="tm-knob-val">{fmt(value, def.unit)}</span>
+      <span className="tm-knob-label">{def.label}</span>
+    </div>
+  )
+}

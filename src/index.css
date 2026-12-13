@@ -3513,3 +3513,352 @@ code {
   font-size: 0.78em;
   line-height: 1.35;
 }
+
+/* ---- Tone builder tab: a pedalboard ---------------------------------------------------- */
+.tone-mode {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+.tm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tm-head h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  margin: 0 0 4px;
+}
+.tm-head .hint {
+  margin: 0;
+}
+.tm-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tm-section h3 {
+  margin: 0 0 10px;
+  font-size: var(--fs-h3);
+}
+.tm-section h3 + .presets {
+  margin-bottom: 4px;
+}
+.tm-section .tm-cards + h3 {
+  margin-top: 16px;
+}
+.tm-now {
+  font-weight: 400;
+  font-size: var(--fs-ui);
+  margin-left: 8px;
+}
+
+/* Each amp voicing gets a colour: the cards, the amp box and the amp picker share it. */
+.amp-clean { --amp: #8fb3c9; }
+.amp-chime { --amp: #6fae8e; }
+.amp-crunch { --amp: #d0a85c; }
+.amp-highgain { --amp: #c9645a; }
+.amp-fuzz { --amp: #b886c4; }
+.amp-acoustic { --amp: #c7a27a; }
+.amp-bass { --amp: #7d8fd0; }
+
+.tm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.tm-card {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--amp, var(--accent));
+  border-radius: 8px;
+  background: var(--panel-2);
+  cursor: pointer;
+  color: var(--text);
+}
+.tm-card:hover {
+  border-color: var(--muted);
+  border-left-color: var(--amp, var(--accent));
+}
+.tm-card.on {
+  border-color: var(--accent);
+  border-left-color: var(--amp, var(--accent));
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tm-card b {
+  font-size: var(--fs-ui);
+}
+.tm-card small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+/* The board: boxes on a cable, guitar in on the left, out on the right. */
+.tm-board {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 4px 14px;
+}
+.tm-board::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  background: #111;
+  border-radius: 2px;
+  z-index: 0;
+}
+.tm-jack {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 44px;
+  border-radius: 22px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: box-shadow 0.1s;
+}
+.tm-jack.hot {
+  box-shadow: 0 0 0 2px var(--target), 0 0 12px rgb(var(--target-rgb) / 0.5);
+}
+.tm-jack-icon {
+  font-size: 20px;
+}
+.tm-box {
+  --pedal: #777;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 92px;
+  min-height: 138px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pedal) 88%, #fff 12%), var(--pedal));
+  color: #16140f;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+  transition: transform 0.08s, opacity 0.15s, filter 0.15s;
+  user-select: none;
+}
+.tm-box:hover {
+  transform: translateY(-2px);
+}
+.tm-box.off {
+  filter: saturate(0.25) brightness(0.7);
+}
+.tm-box.sel {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent), 0 3px 0 rgb(0 0 0 / 0.35);
+}
+.tm-box-name {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.tm-box-sum {
+  font-size: var(--fs-xs);
+  text-align: center;
+  line-height: 1.25;
+  opacity: 0.85;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.tm-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3a1410;
+  border: 1px solid rgb(0 0 0 / 0.4);
+}
+.tm-led.on {
+  background: #ff4b3a;
+  box-shadow: 0 0 8px #ff4b3a;
+}
+.tm-foot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #555;
+  background: radial-gradient(circle at 40% 35%, #eee, #9a9a9a 60%, #666);
+  cursor: pointer;
+  flex: none;
+}
+.tm-foot:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.tm-foot:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.box-gate { --pedal: #9aa0a6; }
+.box-comp { --pedal: #6fa0dc; }
+.box-octave { --pedal: #a688c9; }
+.box-drive { --pedal: #63b86f; }
+.box-cab { --pedal: #a07c5a; }
+.box-chorus { --pedal: #5fbcb0; }
+.box-delay { --pedal: #e0a64c; }
+.box-reverb { --pedal: #d77a8f; }
+.tm-box.box-amp {
+  --pedal: var(--amp);
+  width: 128px;
+  background: linear-gradient(180deg, #2b2722, #1b1916);
+  color: #eee4d2;
+  border-top: 6px solid var(--amp);
+}
+.tm-box.box-amp .tm-box-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.04em;
+}
+.tm-box.box-amp .tm-box-sum {
+  color: var(--amp);
+  opacity: 1;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.tm-box.box-amp .tm-led.on {
+  background: var(--amp);
+  box-shadow: 0 0 8px var(--amp);
+}
+
+/* The selected box's controls. */
+.tm-detail {
+  border-top: 4px solid var(--pedal, var(--accent));
+}
+.tm-detail.box-amp {
+  --pedal: var(--accent);
+}
+.tm-detail .hint {
+  margin: 0 0 12px;
+}
+.tm-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.tm-knobs.dim {
+  opacity: 0.55;
+}
+.tm-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 76px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  border-radius: 8px;
+  outline: none;
+}
+.tm-knob:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.tm-knob.disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tm-knob-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.tm-knob-fill {
+  fill: none;
+  stroke: var(--pedal, var(--accent));
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.tm-knob-cap {
+  fill: var(--panel-2);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.tm-knob-mark {
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.tm-knob-val {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.tm-knob-label {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.tm-amps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.tm-amp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.tm-amp {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--amp);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.tm-amp small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.tm-amp.on {
+  border-color: var(--amp);
+  box-shadow: 0 0 0 1px var(--amp);
+}
+.tm-captures {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tm-captures select {
+  max-width: 360px;
+}
