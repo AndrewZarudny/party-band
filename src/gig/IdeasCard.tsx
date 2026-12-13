@@ -11,12 +11,26 @@ import { setLoopPrefs } from './tracks'
 import type { GigLoopView } from './tracks'
 import type { PadMeta } from './pads'
 import { PAD_KEYS } from './pads'
+import { ChordName, ChordText } from '../components/ChordName'
+import { boldIsChord, sentenceAt } from '../music/chordNames'
+
+/** For each token of a step's text: is it a bold chord name (shown with its shape on hover)? */
+function chordFlags(text: string, toks: ReturnType<typeof tokens>): boolean[] {
+  let at = 0
+  return toks.map((k) => {
+    const here = at
+    at += k.s.length + (k.t === 'b' ? 4 : k.t === 'text' ? 0 : 2)
+    return k.t === 'b' && boldIsChord(k.s, sentenceAt(text, here))
+  })
+}
 
 function Rich({ text }: { text: string }) {
+  const toks = tokens(text)
+  const chord = chordFlags(text, toks)
   return (
     <>
-      {tokens(text).map((k, i) =>
-        k.t === 'b' ? <b key={i}>{k.s}</b> : k.t === 'i' ? <i key={i}>{k.s}</i> : k.t === 'kbd' ? <kbd key={i}>{k.s}</kbd> : <span key={i}>{k.s}</span>,
+      {toks.map((k, i) =>
+        k.t === 'b' ? <b key={i}>{chord[i] ? <ChordName symbol={k.s} /> : k.s}</b> : k.t === 'i' ? <i key={i}>{k.s}</i> : k.t === 'kbd' ? <kbd key={i}>{k.s}</kbd> : <span key={i}>{k.s}</span>,
       )}
     </>
   )
@@ -115,7 +129,9 @@ export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites,
           {idea.ai ? ' · by Claude' : ''}
         </span>
       </summary>
-      <p className="gig-idea-mood">{idea.mood}</p>
+      <p className="gig-idea-mood">
+        <ChordText text={idea.mood} />
+      </p>
       <div className="gig-idea-setup">
         <span>
           <i>{idea.tone}</i> · {idea.bars} bar{idea.bars === 1 ? '' : 's'} · {idea.bpm} BPM
@@ -136,7 +152,11 @@ export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites,
           </li>
         ))}
       </ol>
-      {idea.tip && <p className="hint">{idea.tip}</p>}
+      {idea.tip && (
+        <p className="hint">
+          <ChordText text={idea.tip} />
+        </p>
+      )}
       <div className="gig-idea-nav">
         <button className="btn small" disabled={at === 0 || busy} onClick={() => setAt(at - 1)}>
           ← Prev

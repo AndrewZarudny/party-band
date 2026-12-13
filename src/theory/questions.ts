@@ -55,6 +55,8 @@ export interface ChoiceQ extends Base {
   kind: 'choice'
   options: string[]
   answer: number
+  /** The options are chord names (or chord progressions), shown with how to hold them on hover. */
+  chordOptions?: boolean
 }
 
 export interface FretQ extends Base {
@@ -86,6 +88,8 @@ function choice(base: Base, right: string, wrong: string[], r: Rand): ChoiceQ {
   const options = shuffle([right, ...ws], r)
   return { ...base, kind: 'choice', options, answer: options.indexOf(right) }
 }
+
+const chordChoice = (q: ChoiceQ): ChoiceQ => ({ ...q, chordOptions: true })
 
 const nameOf = (p: number) => NOTE_NAMES[pc(p)]
 const easyKeys = ['C', 'G', 'D', 'A', 'E', 'F']
@@ -408,7 +412,7 @@ export function chordInKey(r: Rand): Question {
   const ch = keyChords(key)
   const root = majorScale(key)[deg]
   const flipped = ch[deg].endsWith('m') ? root : ch[deg].endsWith('dim') ? root + 'm' : root + 'm'
-  return choice(
+  return chordChoice(choice(
     {
       prompt: `In ${key} major, what is the ${NUMERALS[deg]} chord?`,
       why: `The chords of ${key} major: ${ch.join(', ')}. Pattern: I ii iii IV V vi vii° (big numerals major, small minor).`,
@@ -417,7 +421,7 @@ export function chordInKey(r: Rand): Question {
     ch[deg],
     [flipped, ch[(deg + 1) % 7], ch[(deg + 6) % 7]],
     r,
-  )
+  ))
 }
 
 export function chordNotInKey(r: Rand): Question {
@@ -426,12 +430,12 @@ export function chordNotInKey(r: Rand): Question {
   const deg = pick([1, 2, 3, 4, 5], r)
   const root = majorScale(key)[deg]
   const wrong = ch[deg].endsWith('m') ? root : root + 'm'
-  return choice(
+  return chordChoice(choice(
     { prompt: `Which chord does NOT belong to ${key} major?`, why: `${key} major has ${keyChords(key).join(', ')}. ${wrong} would need a note outside the key.`, skill: 'chords' },
     wrong,
     shuffle(ch.filter((c) => c !== wrong), r).slice(0, 3),
     r,
-  )
+  ))
 }
 
 const PROGS: { label: string; degs: number[] }[] = [
@@ -449,12 +453,12 @@ export function progressionInKey(r: Rand): Question {
   const right = p.degs.map((d) => ch[d]).join(' ')
   const other = pick(easyKeys.filter((k) => k !== key), r)
   const ch2 = keyChords(other)
-  return choice(
+  return chordChoice(choice(
     { prompt: `Play ${p.label} in ${key}. Which chords?`, why: `In ${key}: ${ch.map((c, i) => `${NUMERALS[i]}=${c}`).join(', ')}.`, skill: 'chords' },
     right,
     [p.degs.map((d) => ch2[d]).join(' '), p.degs.map((d) => ch[(d + 1) % 7]).join(' '), p.degs.map((d) => ch[(d + 3) % 7]).join(' ')],
     r,
-  )
+  ))
 }
 
 export function numeralOf(r: Rand): Question {

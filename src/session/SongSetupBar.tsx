@@ -12,6 +12,7 @@ import { remapSecs } from '../music/wordTiming'
 import { amdmSearchUrl, geniusSongUrl } from '../music/lyricsLinks'
 import { TabPicker } from './TabPicker'
 import type { UgSheet, UgVersion } from '../../server/ultimateGuitar'
+import { ChordName } from '../components/ChordName'
 
 /** "Play a song": AI sets up the jam with the song's key, tempo and form (host only). */
 export function SongSetupBar({
@@ -170,7 +171,7 @@ export function SongSetupBar({
                 </span>{' '}
                 {s.chords.map((c, i) => (
                   <span key={i} className="sec-chord">
-                    {c.chord}
+                    <ChordName symbol={c.chord} />
                     {c.beats !== 4 && <small>×{c.beats}</small>}
                   </span>
                 ))}

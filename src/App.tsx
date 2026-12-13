@@ -17,6 +17,7 @@ import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
 import { LiveCoachBar } from './lessons/ui/LiveCoachBar'
 import { ThemeToggle } from './components/ThemeToggle'
+import { ChordCard } from './components/ChordName'
 import { onOpenProgress } from './practice/progressLink'
 
 type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory'
@@ -110,6 +111,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <ChordCard />
       <header className="topbar">
         <div className="brand">Fretwise</div>
         <nav className="tabs">

@@ -11,6 +11,7 @@ import { useDailyGoal } from '../../practice/goal'
 import { dayKey } from '../progress'
 import { coachRunEnded, liveCoachOn } from '../liveCoach'
 import { dismissWeekly, saveWeekly, savedWeekly, weeklyDue, weeklyFacts } from '../weekly'
+import { ChordText } from '../../components/ChordName'
 
 const asked = new Set<string>() // keys already requested on this page load, so a re-render never asks twice
 /** Each run's coach request on this page load, shared by every showing of its result card. */
@@ -110,10 +111,12 @@ function CoachView({ note, busy, off, wait, className = '' }: { note: CoachNote 
       <p className="ls-coach-who">Claude · your coach</p>
       {note ? (
         <>
-          <p className="ls-coach-msg">{note.message}</p>
+          <p className="ls-coach-msg">
+            <ChordText text={note.message} />
+          </p>
           {note.next && (
             <p className="ls-coach-next">
-              <b>Next:</b> {note.next}
+              <b>Next:</b> <ChordText text={note.next} />
             </p>
           )}
         </>

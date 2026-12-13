@@ -3484,34 +3484,46 @@ code {
 }
 
 .ss-chord {
-  cursor: help;
   padding: 0 2px;
-  border-radius: 3px;
+  text-decoration: none;
 }
-.ss-chord:hover,
-.ss-chord:focus-visible {
+.chord-name {
+  cursor: help;
+  border-radius: 3px;
+  text-decoration: underline dotted rgb(var(--accent-rgb) / 0.55);
+  text-underline-offset: 3px;
+}
+.chord-name:hover,
+.chord-name:focus-visible {
   background: rgb(var(--accent-rgb) / 0.2);
   outline: none;
 }
-.chord-tip {
+.chord-card {
   position: fixed;
-  z-index: 40;
-  width: 190px;
+  z-index: 60;
   padding: 10px 10px 8px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
+  color: var(--text);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  text-align: left;
 }
-.chord-tip svg {
+.chord-card svg {
   display: block;
   margin: 0 auto;
 }
-.chord-tip .hint {
-  margin: 6px 0 0;
+.chord-card .hint {
+  margin: 6px 0 6px;
   font-size: 0.78em;
   line-height: 1.35;
+}
+.chord-card-play {
+  display: block;
+  width: 100%;
 }
 
 /* ---- Tone builder tab: a pedalboard ---------------------------------------------------- */

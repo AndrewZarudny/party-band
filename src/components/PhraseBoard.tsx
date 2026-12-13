@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { SavedPhrase } from '../music/pinned'
 export type { SavedPhrase } from '../music/pinned'
 import { Toggle } from '../modes/SongMode'
+import { ChordName } from './ChordName'
 
 
 
@@ -15,7 +16,10 @@ function PhraseCard(props: { phrase: SavedPhrase; ptr?: number; small?: boolean;
   return (
     <div className={`phrase ${small ? 'small' : ''} ${active ? 'active' : ''}`} onClick={props.onPlay} title={props.onPlay ? 'Play this phrase' : undefined}>
       <div className="phrase-head">
-        <span className="label">{small ? `over ${phrase.chord}` : `Phrase to try · over ${phrase.chord}`}</span>
+        <span className="label">
+          {small ? 'over ' : 'Phrase to try · over '}
+          <ChordName symbol={phrase.chord} noStrum />
+        </span>
         <button
           className={`pin ${pinned ? 'on' : ''}`}
           title={pinned ? 'Unpin' : 'Pin to my set'}

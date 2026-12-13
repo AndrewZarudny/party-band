@@ -8,6 +8,7 @@ import { amdmSearchUrl, geniusSearchUrl, geniusSongUrl, splitSongTitle } from '.
 import type { Chord } from '../music/theory'
 import { noteName, pc } from '../music/theory'
 import { ChordDiagram, Keyboard, RhythmGrid } from './PartViews'
+import { ChordName } from './ChordName'
 
 export interface CardContext {
   chord: Chord
@@ -101,10 +102,10 @@ function LeadPart({ m, ctx }: { m: Member; ctx: CardContext }) {
         Scale: <b>{names(ctx.scalePcs, ctx.flats)}</b>
       </p>
       <p className="mc-notes">
-        Aim for <b className="tone-now">{names(ctx.chord.tones, ctx.flats)}</b> over {ctx.chord.symbol}
+        Aim for <b className="tone-now">{names(ctx.chord.tones, ctx.flats)}</b> over <ChordName symbol={ctx.chord.symbol} />
         {ctx.next && (
           <>
-            , then <b className="tone-next">{names(ctx.next.tones, ctx.flats)}</b> on {ctx.next.symbol}
+            , then <b className="tone-next">{names(ctx.next.tones, ctx.flats)}</b> on <ChordName symbol={ctx.next.symbol} />
           </>
         )}
       </p>
@@ -137,7 +138,7 @@ function VocalPart({ ctx }: { ctx: CardContext }) {
       )}
       {ctx.songTitle && !ctx.lyricLines?.length && <LyricsLink songTitle={ctx.songTitle} />}
       <p className="mc-notes">
-        Key of <b>{ctx.keyName}</b> · chord <b className="tone-now">{ctx.chord.symbol}</b> (notes {names(ctx.chord.tones, ctx.flats)})
+        Key of <b>{ctx.keyName}</b> · chord <b className="tone-now"><ChordName symbol={ctx.chord.symbol} /></b> (notes {names(ctx.chord.tones, ctx.flats)})
       </p>
     </div>
   )
@@ -231,7 +232,7 @@ function AccompanyPart({ m, ctx }: { m: Member; ctx: CardContext }) {
           {next && ctx.nextKeys && (
             <span className="mc-next">
               {' '}
-              → next {next.symbol}: {ctx.nextKeys.right.map((n) => noteName(n, ctx.flats)).join(' ')}
+              → next <ChordName symbol={next.symbol} />: {ctx.nextKeys.right.map((n) => noteName(n, ctx.flats)).join(' ')}
             </span>
           )}
         </p>

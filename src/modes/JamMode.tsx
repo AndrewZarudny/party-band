@@ -52,6 +52,7 @@ import { againstUsual, bandTiming, emptyJamCounts, gridOffsetMs, jamSummary, loa
 import { AudioClock } from '../lessons/clock'
 import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 import { setCoachPlaying } from '../lessons/liveCoach'
+import { ChordList, ChordName } from '../components/ChordName'
 
 interface Played {
   midi: number
@@ -1168,9 +1169,11 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
           </>
         ) : null}
         Key of <b>{noteName(keyRoot, flats)} {scale.minor ? 'minor' : 'major'}</b> ·{' '}
-        {song ? '' : <><b>{chords.map((c) => c.symbol).join(' → ')}</b>, {beatsPerChord} beats each, repeat · </>}
+        {song ? '' : <><b>
+              <ChordList symbols={chords.map((c) => c.symbol)} />
+            </b>, {beatsPerChord} beats each, repeat · </>}
         <b>{Math.round(bpm * 10) / 10} BPM</b>,{' '}
-        {feel.label.toLowerCase()} feel · Count in “1, 2, 3, 4” and everyone starts on <b>{chords[0]?.symbol}</b>.
+        {feel.label.toLowerCase()} feel · Count in “1, 2, 3, 4” and everyone starts on <b>{chords[0] && <ChordName symbol={chords[0].symbol} />}</b>.
         {backingOn && (parts.drums || parts.bass || parts.keys) && (
           <>
             {' '}
@@ -1262,7 +1265,7 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
             className={`chord-cell ${i === safeIdx ? 'now' : ''} ${i === (safeIdx + 1) % chords.length && chords.length > 1 ? 'next' : ''} ${i < safeIdx ? 'past' : ''}`}
             onClick={() => setChordIdx(i)}
           >
-            {st.chord.symbol}
+            <ChordName symbol={st.chord.symbol} noStrum />
             {song && st.beats !== 4 && <small className="beats-n">{st.beats}</small>}
             {i === safeIdx && (
               <span className="beats">
