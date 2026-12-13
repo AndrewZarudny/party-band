@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Logo } from './components/Logo'
 import { engine } from './audio/engine'
 import { useEngineState } from './audio/hooks'
 import type { SelectResult } from './tone3000/client'
@@ -116,7 +117,7 @@ export default function App() {
     <div className="app">
       <ChordCard />
       <header className="topbar">
-        <div className="brand">Fretwise</div>
+        <Logo />
         <nav className="tabs">
           <button className={mode === 'song' ? 'on' : ''} onClick={() => pick('song')}>
             Learn a song

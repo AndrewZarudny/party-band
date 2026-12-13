@@ -259,6 +259,9 @@ p {
   min-width: 0;
 }
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
@@ -266,6 +269,27 @@ p {
   line-height: 1;
   color: var(--accent);
   letter-spacing: 0.01em;
+}
+.brand .logo-mark {
+  flex: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+}
+.brand-name {
+  /* The gold of the pick, top to bottom. */
+  background: linear-gradient(180deg, #ebca88, #c4944a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme='light'] .brand-name {
+  background: none;
+  color: var(--accent);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .brand-name {
+    background: none;
+    color: var(--accent);
+  }
 }
 .tabs {
   display: flex;
