@@ -3,6 +3,7 @@ import { songKey } from '../music/songLibrary'
 import { PRACTICE_KEY, mergePracticeRaw } from '../practice/data'
 import { HALF_LIFE_DAYS, MAX_CELLS } from '../lessons/heat'
 import { SKILLS_KEY, mergeStatsRaw } from '../skills/data'
+import { THEORY_KEY, mergeTheoryRaw } from '../theory/progress'
 
 type Item = Record<string, unknown>
 
@@ -41,7 +42,7 @@ export const LESSONS_KEY = 'lessons-progress'
  * Keys merged when both browsers changed them during normal sync. Lessons progress is one of them: sent whole,
  * a tab left open on one device would otherwise overwrite a session played on another.
  */
-export const isMergeKey = (k: string) => k in MERGERS || k === PRACTICE_KEY || k === SKILLS_KEY || k === LESSONS_KEY
+export const isMergeKey = (k: string) => k in MERGERS || k === PRACTICE_KEY || k === SKILLS_KEY || k === THEORY_KEY || k === LESSONS_KEY
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 
@@ -259,6 +260,8 @@ export function mergeValues(k: string, win: string | null, other: string | null,
   if (k === PRACTICE_KEY) return mergePracticeRaw(win, other)
   // Skill games: history combined, the better best and the higher level kept.
   if (k === SKILLS_KEY) return mergeStatsRaw(win, other)
+  // Theory path: per lesson the better result, answers combined.
+  if (k === THEORY_KEY) return mergeTheoryRaw(win, other)
   // Lessons progress: lesson by lesson, sessions and runs combined (the order of the sides doesn't matter).
   if (k === LESSONS_KEY) return win === null || other === null ? (win ?? other) : mergeLessonsProgress(win, other)
   const merger = MERGERS[k]

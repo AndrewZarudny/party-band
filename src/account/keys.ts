@@ -19,6 +19,7 @@ export const SYNC_KEYS = [
   'practice-log',
   'practice-goal',
   'skills-stats',
+  'theory-progress',
 ]
 
 // Read fresh from storage on every use, so a newer account copy is merged in place without a page reload.
