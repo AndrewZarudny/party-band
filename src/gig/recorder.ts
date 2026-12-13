@@ -131,7 +131,7 @@ export async function startSet() {
       lim.attack.value = 0.001
       lim.release.value = 0.1
       engine.output?.connect(sum)
-      b.mix.connect(sum)
+      b.polish.trim.connect(sum) // loops and pads after the auto-mix glue
       sum.connect(lim).connect(tap.node)
     }
     await beginTake(b.ctx.sampleRate)

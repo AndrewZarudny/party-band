@@ -223,6 +223,7 @@ export class GuitarEngine {
   private master!: GainNode
   private ambient: AmbientFx | null = null
   private out!: GainNode
+  private vol!: GainNode // the master volume: everything the app plays live goes through it to the speakers
   private wet!: GainNode // amp and effects summed, before the amp on/off gain
   private aL!: AnalyserNode
   private aR!: AnalyserNode
@@ -678,6 +679,32 @@ export class GuitarEngine {
   }
 
   /** Metronome loudness for every click in the app: 0–3 (1 = normal), remembered between sessions. */
+  /** The master volume (0–1.5, 1 = 0 dB) for the speakers: guitar, click, and the Gig tab's loops and pads. */
+  masterVolume = (() => {
+    try {
+      const v = Number(localStorage.getItem('master-volume') ?? '1')
+      return Number.isFinite(v) ? Math.max(0, Math.min(1.5, v)) : 1
+    } catch {
+      return 1
+    }
+  })()
+
+  setMasterVolume(v: number) {
+    this.masterVolume = Math.max(0, Math.min(1.5, v))
+    if (this.vol && this.ctx) this.vol.gain.setTargetAtTime(this.masterVolume, this.ctx.currentTime, 0.02)
+    try {
+      localStorage.setItem('master-volume', String(this.masterVolume))
+    } catch {
+      /* storage unavailable */
+    }
+    this.state.emit()
+  }
+
+  /** The master volume node: live sound goes here, not straight to ctx.destination. */
+  get mainOut(): AudioNode | null {
+    return this.ctx ? this.vol : null
+  }
+
   metronomeLevel = (() => {
     try {
       const v = Number(localStorage.getItem('metronome-level'))
@@ -714,7 +741,7 @@ export class GuitarEngine {
     g.gain.setValueAtTime(0, when)
     g.gain.linearRampToValueAtTime(peak, when + 0.002)
     g.gain.exponentialRampToValueAtTime(0.0001, when + 0.055)
-    osc.connect(lp).connect(g).connect(this.ctx.destination)
+    osc.connect(lp).connect(g).connect(this.vol)
     osc.start(when)
     osc.stop(when + 0.07)
   }
@@ -858,6 +885,9 @@ export class GuitarEngine {
     this.cabBypass = ctx.createGain()
     this.master = ctx.createGain()
     this.out = ctx.createGain()
+    this.vol = ctx.createGain()
+    this.vol.gain.value = this.masterVolume
+    this.vol.connect(ctx.destination)
     // Start as the player left it: silent when they hear the guitar through their own hardware.
     this.out.gain.value = this.ampOn ? 1 : 0
     this.wet = ctx.createGain()
@@ -953,7 +983,7 @@ export class GuitarEngine {
     // Tremolo, stereo delay, reverb, shimmer and freeze, into the wet bus.
     this.ambient = new AmbientFx(ctx, fxIn, this.wet)
     if (this.frozen) this.ambient.setFreeze(true)
-    this.wet.connect(this.out).connect(ctx.destination)
+    this.wet.connect(this.out).connect(this.vol)
     this.setTone(this.tone)
   }
 

@@ -474,5 +474,8 @@ export function trackPeaks(): number[] {
   })
 }
 
+/** What each track plays before its fader (null before the looper starts), for the auto-mix to listen to. */
+export const trackSources = (): (AudioNode | null)[] => Array.from({ length: TRACKS }, (_, i) => nodes[i]?.n ?? null)
+
 /** Start the worklets early (when the tab opens), so the first press records at once. */
 export const warmUp = () => void ensure()
