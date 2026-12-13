@@ -156,3 +156,37 @@ export function masterPeak(): number {
   for (let k = 0; k < meterBuf.length; k++) m = Math.max(m, Math.abs(meterBuf[k]))
   return m
 }
+
+// ---- The Mix visualizer's taps: an analyser on the guitar, the loops, the pads and the speakers. Made on first
+// use; AnalyserNodes run inside the browser's audio engine and add no work to the audio worklets.
+export interface VizTaps {
+  guitar: AnalyserNode
+  loops: AnalyserNode
+  pads: AnalyserNode
+  master: AnalyserNode
+}
+let viz: VizTaps | null = null
+let vizGuitarSrc: AudioNode | null = null
+
+export function vizTaps(): VizTaps | null {
+  if (!bus) return null
+  if (!viz) {
+    const mk = () => new AnalyserNode(bus!.ctx, { fftSize: 2048, smoothingTimeConstant: 0.7, minDecibels: -90, maxDecibels: -15 })
+    viz = { guitar: mk(), loops: mk(), pads: mk(), master: mk() }
+    bus.loops.connect(viz.loops)
+    bus.pads.connect(viz.pads)
+    ;(engine.mainOut ?? bus.mix).connect(viz.master)
+  }
+  // The guitar's amp output can be rebuilt (a new input device): follow it.
+  const g = engine.output
+  if (g !== vizGuitarSrc) {
+    try {
+      vizGuitarSrc?.disconnect(viz.guitar)
+    } catch {
+      /* already gone */
+    }
+    g?.connect(viz.guitar)
+    vizGuitarSrc = g
+  }
+  return viz
+}
