@@ -5,7 +5,7 @@
 import { loadManifest } from '../audio/sampler/bank'
 import type { DrumPiece } from '../audio/sampler/types'
 
-export type SoundGroup = 'Ambient' | 'Vocals' | 'FX' | 'Drums'
+export type SoundGroup = 'Ambient' | 'Christmas' | 'Vocals' | 'FX' | 'Drums'
 
 export interface SoundDef {
   id: string
@@ -35,6 +35,12 @@ export const SOUNDS: SoundDef[] = [
   { id: 'amb:texture', name: 'Rain texture', group: 'Ambient', loops: true },
   { id: 'amb:bell', name: 'Glass bell', group: 'Ambient' },
   { id: 'amb:swell', name: 'Swell', group: 'Ambient' },
+  { id: 'xmas:jingle', name: 'Jingle bells', group: 'Christmas' },
+  { id: 'xmas:sleigh', name: 'Sleigh ride', group: 'Christmas' },
+  { id: 'xmas:glock', name: 'Glockenspiel', group: 'Christmas' },
+  { id: 'xmas:chimes', name: 'Church bells', group: 'Christmas' },
+  { id: 'xmas:choir', name: 'Carol choir', group: 'Christmas', loops: true },
+  { id: 'xmas:snow', name: 'Snowfall', group: 'Christmas', loops: true },
   { id: 'vox:choir', name: 'Choir aah', group: 'Vocals', loops: true },
   { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true },
   { id: 'vox:stab', name: 'Vox stab', group: 'Vocals' },
@@ -253,7 +259,165 @@ function reverse(b: AudioBuffer, ctx: BaseAudioContext): AudioBuffer {
   return out
 }
 
+// ---- Christmas: small bells, glockenspiel, church bells, a carol choir (all in C major) ------------------
+
+/** One shake of a strap of small bells: a handful of tiny inharmonic bells struck within a few milliseconds. */
+function jingle(c: BaseAudioContext, out: AudioNode, at: number, amp: number) {
+  const bells = 7
+  for (let b = 0; b < bells; b++) {
+    const f = 2600 + Math.random() * 3800
+    const t0 = at + Math.random() * 0.035
+    const pan = c.createStereoPanner()
+    pan.pan.value = Math.random() * 1.2 - 0.6
+    pan.connect(out)
+    for (const [ratio, lvl, dec] of [
+      [1, 1, 0.22],
+      [2.76, 0.45, 0.12],
+      [5.4, 0.2, 0.06],
+    ]) {
+      const o = c.createOscillator()
+      o.frequency.value = Math.min(19000, f * ratio)
+      const g = c.createGain()
+      const d = dec * (0.7 + Math.random() * 0.6)
+      g.gain.setValueAtTime(0, t0)
+      g.gain.linearRampToValueAtTime((amp * lvl) / bells, t0 + 0.002)
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d)
+      o.connect(g).connect(pan)
+      o.start(t0)
+      o.stop(t0 + d + 0.02)
+    }
+  }
+  // The rattle of the strap: a short burst of bright noise.
+  const n = noise(c, 0.08) as AudioBufferSourceNode
+  const hp = c.createBiquadFilter()
+  hp.type = 'highpass'
+  hp.frequency.value = 6000
+  const g = c.createGain()
+  g.gain.setValueAtTime(amp * 0.12, at)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07)
+  n.connect(hp).connect(g).connect(out)
+  n.start(at)
+}
+
+/** A struck metal bar (glockenspiel): bright fundamental, the bar's 2.76 and 5.4 overtones dying fast. */
+function glockNote(c: BaseAudioContext, out: AudioNode, m: number, at: number, amp: number) {
+  for (const [ratio, lvl, dec] of [
+    [1, 1, 1.6],
+    [2.76, 0.3, 0.35],
+    [5.4, 0.12, 0.12],
+  ]) {
+    const o = c.createOscillator()
+    o.frequency.value = midiHz(m) * ratio
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, at)
+    g.gain.linearRampToValueAtTime(amp * lvl, at + 0.002)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dec)
+    o.connect(g).connect(out)
+    o.start(at)
+    o.stop(at + dec + 0.02)
+  }
+}
+
+/** A church bell: hum, prime, minor third, fifth and nominal, each ringing for its own time. */
+function churchBell(c: BaseAudioContext, out: AudioNode, m: number, at: number, amp: number) {
+  for (const [ratio, lvl, dec] of [
+    [0.5, 0.5, 6],
+    [1, 0.8, 4.5],
+    [1.2, 0.45, 3.5],
+    [1.5, 0.25, 2.5],
+    [2, 0.6, 2.8],
+    [2.5, 0.2, 1.5],
+    [3, 0.15, 1.1],
+    [4.2, 0.08, 0.6],
+  ]) {
+    const o = c.createOscillator()
+    o.frequency.value = midiHz(m) * ratio
+    o.detune.value = (Math.random() - 0.5) * 6
+    const g = c.createGain()
+    g.gain.setValueAtTime(0, at)
+    g.gain.linearRampToValueAtTime(amp * lvl, at + 0.003)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dec)
+    o.connect(g).connect(out)
+    o.start(at)
+    o.stop(at + dec + 0.05)
+  }
+}
+
+const XMAS: Record<string, (rate: number) => Promise<AudioBuffer>> = {
+  'xmas:jingle': (rate) => render(1.2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 1.2, 0.8)
+    jingle(c, bus, 0, 1)
+  }),
+  // Two and a half seconds of shaking on eighth notes at about 120 BPM, swelling in and out.
+  'xmas:sleigh': (rate) => render(3.2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.4, 0.8)
+    for (let k = 0; k < 11; k++) {
+      const x = k / 10
+      jingle(c, bus, k * 0.25 + (Math.random() - 0.5) * 0.01, (0.35 + 0.65 * Math.sin(Math.PI * x)) * (k % 2 ? 0.7 : 1))
+    }
+  }),
+  // A twinkle up the C major chord: C6 E6 G6 C7 E7.
+  'xmas:glock': (rate) => render(3.5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.45, 2.5, 0.7)
+    ;[84, 88, 91, 96, 100].forEach((m, k) => glockNote(c, bus, m, k * 0.11, 0.5 - k * 0.04))
+  }),
+  // Ding, dong: C5 then G4, a big stone room.
+  'xmas:chimes': (rate) => render(8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.6, 5, 0.4)
+    churchBell(c, bus, 72, 0, 0.5)
+    churchBell(c, bus, 67, 1.1, 0.45)
+  }),
+  // C major: C3 C4 E4 G4 sung on "aah", a warm hall.
+  'xmas:choir': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.55, 3, 0.45)
+    voices(c, [48, 60, 64, 67], 3, 'a', 0, t + 0.5, bus, { attack: 0.5, release: 0.01 })
+  }),
+  // High sines in C major (C6 E6 G6 D7) twinkling slowly over a soft winter wind.
+  'xmas:snow': (rate) => renderLoop(12, 3, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 1.1, 5, 0.6)
+    ;[84, 88, 91, 98].forEach((m, k) => {
+      const o = c.createOscillator()
+      o.frequency.value = midiHz(m)
+      o.detune.value = (Math.random() - 0.5) * 6
+      const g = c.createGain()
+      g.gain.value = 0.045
+      const trem = c.createOscillator()
+      trem.frequency.value = 0.12 + k * 0.09
+      const td = c.createGain()
+      td.gain.value = 0.04
+      trem.connect(td).connect(g.gain)
+      o.connect(g).connect(bus)
+      o.start(0)
+      trem.start(0)
+      o.stop(t + 0.1)
+      trem.stop(t + 0.1)
+    })
+    const n = noise(c, t + 0.1)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.Q.value = 1.2
+    bp.frequency.value = 700
+    const lfo = c.createOscillator()
+    lfo.frequency.value = 1 / 7
+    const depth = c.createGain()
+    depth.gain.value = 350
+    lfo.connect(depth).connect(bp.frequency)
+    const g = c.createGain()
+    g.gain.value = 0.05
+    n.connect(bp).connect(g).connect(c.destination)
+    n.start(0)
+    lfo.start(0)
+  }),
+}
+
 const MAKERS: Record<string, (rate: number, ctx: BaseAudioContext) => Promise<AudioBuffer | null>> = {
+  ...XMAS,
   // A minor: A3 C4 E4, three voices each, a long hall.
   'vox:choir': (rate) => renderLoop(8, 2, rate, (c, t) => {
     const bus = c.createGain()

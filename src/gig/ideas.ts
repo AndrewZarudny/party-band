@@ -1,4 +1,7 @@
 // Ideas for a set on the Gig tab: six ready-made ones, then new ones written by Claude from the set that's going on.
+import type { ThemeId } from './themes'
+import { themeById } from './themes'
+
 // Step text uses a tiny markup the card renders: **chord or action**, [5] for a key to press, _a control's name_.
 
 export interface IdeaStep {
@@ -17,6 +20,8 @@ export interface GigIdea {
   tip?: string
   /** Written by Claude for this set (not one of the built-in ideas). */
   ai?: boolean
+  /** The theme it was written for (ideas from before themes are Ambient). */
+  theme?: ThemeId
 }
 
 export const BUILT_IN_IDEAS: GigIdea[] = [
@@ -113,6 +118,86 @@ export const BUILT_IN_IDEAS: GigIdea[] = [
   },
 ]
 
+export const XMAS_IDEAS: GigIdea[] = [
+  {
+    title: 'Jingle Bells party loop',
+    mood: 'The chorus everyone knows, in C major, with sleigh bells on the beat.',
+    tone: 'Clean',
+    bars: 8,
+    bpm: 120,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _8_ bars, _120_ BPM, _Click_ on.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and strum four times per bar: **C** · **C** · **C** · **C** · **F** · **C** · **D7** · **G**. Easier: play **G7** in place of **D7**.' },
+      { head: 'Track 2, the beat.', text: 'Tick _Record pads into loops_. Press [W] and tap [1] (kick) on beats 1 and 3, [2] (snare) on 2 and 4. Tap [3] (jingle bells) on every beat if you can keep up.' },
+      { head: 'The sleigh.', text: 'Untick _Record pads into loops_ and _Click_. Hit [4] (sleigh ride) at the top of the loop.' },
+      { head: 'Now play the tune.', text: 'Over the loop, on the top two strings: **E E E**, **E E E**, **E G C D E** (E open, G 3rd fret high E; C 1st fret B, D 3rd fret B). Then let people sing.' },
+      { head: 'The ending.', text: 'Stop with [Space] on the last **G**, then hit [7] (church bells) and strum one big **C**.' },
+    ],
+    tip: 'Sing it once through yourself before you record: you will know where the chords change.',
+  },
+  {
+    title: 'One-chord Christmas groove',
+    mood: 'A short, bouncy party loop on C: easy to start, fun to play over.',
+    tone: 'Funk clean',
+    bars: 1,
+    bpm: 112,
+    steps: [
+      { head: 'Set up.', text: '_Funk clean_ tone, _Bars_, _1_ bar, _112_ BPM, _Click_ on, tick _Record pads into loops_.' },
+      { head: 'Track 1, the beat.', text: 'Press [Q]: [1] kick on 1 and 3, [2] snare on 2 and 4, [3] jingle on the "and" after each beat. One bar is all it takes.' },
+      { head: 'Track 2, the chops.', text: 'Untick _Record pads into loops_. Press [W] and play short, muted **C** chords on beats 2 and 4.' },
+      { head: 'Track 3, the bass.', text: 'Press [E] and play **C** on beat 1 and **G** on beat 3 on the low strings.' },
+      { head: 'Make it festive.', text: 'Untick _Click_. Bring in [5] (carol choir) for a few bars, hit [6] (glockenspiel) when the room gets loud.' },
+      { head: 'Now play.', text: 'Solo in C major pentatonic (**C D E G A**). _Mute_ Track 1 for a breakdown, then unmute it and hit [4] (sleigh ride) to bring it back.' },
+    ],
+  },
+  {
+    title: 'Cosy by the fire',
+    mood: 'Slow and warm, jazzy sevenths in C major, for the quiet part of the evening.',
+    tone: 'Jazz clean',
+    bars: 4,
+    bpm: 72,
+    steps: [
+      { head: 'Set up.', text: '_Jazz clean_ tone, _Bars_, _4_ bars, _72_ BPM, _Click_ on.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and play one soft strum per bar: **Cmaj7** · **Am7** · **Dm7** · **G7**.' },
+      { head: 'Track 2, the bass.', text: 'Press [W] and play the roots on the low strings, two per bar: **C** · **A** · **D** · **G**.' },
+      { head: 'The room.', text: 'Untick _Click_. Press [5] (carol choir) and [8] (snowfall), and bring the _Pads_ fader down until they sit under the guitar.' },
+      { head: 'Track 3, the sparkle.', text: 'Press [E] and hit [6] (glockenspiel) on the first beat of the loop, then play a few slow notes from **C E G A**.' },
+      { head: 'Now play.', text: 'Play slow melodies over it. To end: [Space], then [7] (church bells) and let the snowfall run out.' },
+    ],
+  },
+  {
+    title: 'Sleigh-ride shuffle',
+    mood: 'Quick, swinging and cheeky: the classic I-VI-ii-V turnaround in C.',
+    tone: 'Clean',
+    bars: 2,
+    bpm: 126,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _2_ bars, _126_ BPM, _Click_ on, tick _Record pads into loops_.' },
+      { head: 'Track 1, the beat.', text: 'Press [Q]: [1] kick on every beat, [2] snare on 2 and 4, [3] jingle on 2 and 4 too.' },
+      { head: 'Track 2, the chords.', text: 'Untick _Record pads into loops_. Press [W], two chords per bar, short strums: **C** · **A7** · **Dm7** · **G7**.' },
+      { head: 'Track 3, the walking bass.', text: 'Press [E] and walk one note per beat: **C E A C#** · **D F G B**. Too fast? Play just the roots.' },
+      { head: 'Now play.', text: 'Untick _Click_. Solo with C major pentatonic, hit [4] (sleigh ride) every few loops and [6] (glockenspiel) to end a phrase.' },
+    ],
+  },
+  {
+    title: 'Silent snowfall',
+    mood: 'Ambient Christmas: slow, sparkly and peaceful, in C major.',
+    tone: 'Shimmer pad',
+    bars: 4,
+    bpm: 60,
+    steps: [
+      { head: 'Set up.', text: '_Shimmer pad_ tone, _Bars_, _4_ bars, _60_ BPM, _Click_ on.' },
+      { head: 'A bed.', text: 'Press [8] (snowfall); it keeps going until you press it again.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q], one strum per bar, let it ring: **C** · **G/B** · **Am** · **F**.' },
+      { head: 'Track 2, the swells.', text: 'Press [W], turn the guitar volume down, pick high notes from the chord and roll the volume up so they fade in.' },
+      { head: 'Track 3, the bells.', text: 'Untick _Click_. Press [E] and tap [6] (glockenspiel) once at the start of bar 1 and once at bar 3.' },
+      { head: 'Now play.', text: 'Bring in [5] (carol choir) for the middle, play a slow melody, and finish with [7] (church bells) as the loops stop.' },
+    ],
+  },
+]
+
+export const ideasFor = (theme: ThemeId): GigIdea[] => (theme === 'xmas' ? XMAS_IDEAS : BUILT_IN_IDEAS)
+
 // ---- Ideas written by Claude, kept in this browser ---------------------------------------------------
 
 const KEY = 'gig-ideas'
@@ -137,13 +222,16 @@ export function saveIdeas(ideas: GigIdea[]) {
 
 /** The set as the idea writer sees it: settings, what's on the tracks and pads, and the tone. */
 export interface SetSummary {
+  theme: { name: string; feel: string }
   tone: string | null
   favoriteTones: string[]
   looper: { mode: string; bars: number; bpm: number; loopSeconds: number; tracks: { track: number; layers: number; muted: boolean }[] }
-  pads: { key: number; name: string; mode: string; pitch: number; playing: boolean }[]
+  pads: { key: string; name: string; mode: string; pitch: number; playing: boolean }[]
   ideasSoFar: string[]
   wish?: string
 }
+
+export const themeSummary = (id: ThemeId) => ({ name: themeById(id).name, feel: themeById(id).brief })
 
 export async function fetchIdea(summary: SetSummary): Promise<{ idea?: GigIdea; error?: string }> {
   try {

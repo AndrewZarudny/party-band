@@ -4,11 +4,13 @@ import { useState } from 'react'
 import type { TonePreset } from '../audio/presets'
 import { applyTone } from '../audio/presets'
 import { costTag, useAiStatus } from '../aiCost'
-import { BUILT_IN_IDEAS, fetchIdea, loadSavedIdeas, saveIdeas, tokens } from './ideas'
+import { fetchIdea, ideasFor, loadSavedIdeas, saveIdeas, themeSummary, tokens } from './ideas'
+import type { ThemeId } from './themes'
 import type { GigIdea, SetSummary } from './ideas'
 import { setLoopPrefs } from './tracks'
 import type { GigLoopView } from './tracks'
 import type { PadMeta } from './pads'
+import { PAD_KEYS } from './pads'
 
 function Rich({ text }: { text: string }) {
   return (
@@ -20,17 +22,22 @@ function Rich({ text }: { text: string }) {
   )
 }
 
-const readAt = () => {
+const atKey = (theme: ThemeId) => (theme === 'ambient' ? 'gig-idea-at' : `gig-idea-at:${theme}`)
+const readAt = (theme: ThemeId) => {
   try {
-    return Math.max(0, Number(localStorage.getItem('gig-idea-at')) || 0)
+    return Math.max(0, Number(localStorage.getItem(atKey(theme))) || 0)
   } catch {
     return 0
   }
 }
 
 interface Props {
+  /** The card is keyed by theme, so a theme change starts it afresh. */
+  theme: ThemeId
   lp: GigLoopView
   pads: PadMeta[]
+  /** Pads on the board. */
+  count: number
   looping: boolean[]
   presets: TonePreset[]
   favorites: TonePreset[]
@@ -39,10 +46,10 @@ interface Props {
   onOpen: (open: boolean) => void
 }
 
-export function IdeasCard({ lp, pads, looping, presets, favorites, presetId, open, onOpen }: Props) {
+export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites, presetId, open, onOpen }: Props) {
   const [saved, setSaved] = useState<GigIdea[]>(loadSavedIdeas)
-  const ideas = [...BUILT_IN_IDEAS, ...saved]
-  const [at, setAtState] = useState(() => Math.min(readAt(), ideas.length - 1))
+  const ideas = [...ideasFor(theme), ...saved.filter((i) => (i.theme ?? 'ambient') === theme)]
+  const [at, setAtState] = useState(() => Math.min(readAt(theme), ideas.length - 1))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [wish, setWish] = useState('')
@@ -55,13 +62,14 @@ export function IdeasCard({ lp, pads, looping, presets, favorites, presetId, ope
     setAtState(i)
     setError(null)
     try {
-      localStorage.setItem('gig-idea-at', String(i))
+      localStorage.setItem(atKey(theme), String(i))
     } catch {
       /* storage unavailable */
     }
   }
 
   const summary = (): SetSummary => ({
+    theme: themeSummary(theme),
     tone: presets.find((p) => p.id === presetId)?.name ?? null,
     favoriteTones: favorites.map((p) => p.name),
     looper: {
@@ -71,7 +79,7 @@ export function IdeasCard({ lp, pads, looping, presets, favorites, presetId, ope
       loopSeconds: Math.round(lp.loopSec * 100) / 100,
       tracks: lp.tracks.map((t, i) => ({ track: i + 1, layers: t.layers, muted: t.muted })),
     },
-    pads: pads.map((p, i) => ({ key: i + 1, name: p.name || 'empty', mode: p.mode, pitch: p.pitch ?? 0, playing: !!looping[i] })),
+    pads: pads.slice(0, count).map((p, i) => ({ key: PAD_KEYS[i].toUpperCase(), name: p.name || 'empty', mode: p.mode, pitch: p.pitch ?? 0, playing: !!looping[i] })),
     ideasSoFar: ideas.map((i) => i.title),
     wish: wish.trim() || undefined,
   })
@@ -83,11 +91,11 @@ export function IdeasCard({ lp, pads, looping, presets, favorites, presetId, ope
     const r = await fetchIdea(summary())
     setBusy(false)
     if (!r.idea) return setError(r.error ?? 'No idea came back.')
-    const all = [...saved, r.idea]
+    const all = [...saved, { ...r.idea, theme }].slice(-30)
     saveIdeas(all)
-    setSaved(all.slice(-30))
+    setSaved(all)
     setWish('')
-    setAt(BUILT_IN_IDEAS.length + Math.min(all.length, 30) - 1)
+    setAt(ideasFor(theme).length + all.filter((i) => (i.theme ?? 'ambient') === theme).length - 1)
   }
 
   const tone = presets.find((p) => p.name.toLowerCase() === idea.tone.toLowerCase())
@@ -150,7 +158,7 @@ export function IdeasCard({ lp, pads, looping, presets, favorites, presetId, ope
         </button>
       </div>
       {last && ai !== null && !ai.ai && <p className="hint">New ideas need Claude: install Claude Code on this computer and sign in (AI teacher at the top).</p>}
-      {last && ai?.ai && !busy && !error && <p className="hint">Claude writes the next idea from what's going on now: your tone, the recorded tracks, the pads and the tempo.</p>}
+      {last && ai?.ai && !busy && !error && <p className="hint">Claude writes the next idea for this theme from what's going on now: your tone, the recorded tracks, the pads and the tempo.</p>}
       {error && <p className="gig-err">{error}</p>}
     </details>
   )
