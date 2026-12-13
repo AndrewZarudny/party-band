@@ -145,3 +145,11 @@
 .gig-mix { flex-direction: column; align-items: flex-start; }
 .gig-mixer { display: flex; gap: 18px; align-items: flex-end; }
 .gig-pad-fader { display: flex; gap: 16px; align-items: flex-end; }
+
+/* Theme picker, and a festive touch for the Christmas theme. */
+.gig-theme { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.gig-theme .hint { margin: 0; }
+.gig-theme-btn.on { border-color: var(--accent); color: var(--accent); }
+.gig.theme-xmas .gig-theme-btn.on { border-color: #c8423b; color: #f0d6a8; background: linear-gradient(135deg, rgb(200 66 59 / 0.35), rgb(46 125 80 / 0.35)); }
+.gig.theme-xmas .gig-pad.looping { border-color: #3f9a62; }
+.gig.theme-xmas .gig-pad.hot { border-color: #d8544a; }

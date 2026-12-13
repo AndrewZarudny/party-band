@@ -173,15 +173,15 @@ async function coachNote(facts: unknown) {
 
 // ---- Ideas for a live looping set (Gig tab) --------------------------------------------------------------
 
-const GIG_IDEA_SYSTEM = `You write one idea for a solo live looping set inside Fretwise, a guitar practice app. The player is an adult beginner on electric guitar who likes chilled, ambient music and plays alone with a 4-track looper, 8 sample pads and an amp simulator.
+const GIG_IDEA_SYSTEM = `You write one idea for a solo live looping set inside Fretwise, a guitar practice app. The player is an adult beginner on electric guitar who mostly plays chilled, ambient music and plays alone with a 4-track looper, 8 sample pads and an amp simulator.
 
-You get the set as JSON: the tone now selected, the player's favourite tones, the looper (Free or Bars mode, bars, BPM, loop length, which of the 4 tracks hold layers and which are muted), the 8 pads (key 1-8, sound name, one-shot or loop, pitch in semitones), the titles of the ideas already shown, and maybe a wish in the player's own words.
+You get the set as JSON: the set's theme (its name and feel: write for that theme), the tone now selected, the player's favourite tones, the looper (Free or Bars mode, bars, BPM, loop length, which of the 4 tracks hold layers and which are muted), the pads on the board (key, sound name, one-shot or loop, pitch in semitones), the titles of the ideas already shown, and maybe a wish in the player's own words.
 
 The app, so your steps match it:
 - Tracks are pressed with Q W E R (Track 1-4): first press records, the next press closes the loop (or it closes by itself in Bars mode). Pressing a playing track overdubs on it. Each track has Undo, Mute and Clear and a volume fader.
 - Space plays or stops all loops. In Bars mode four clicks count in. "Click" is the metronome checkbox. "Record pads into loops" makes pad hits go into the loop being recorded.
-- Pads 1-8 are played with the number keys. Their default sounds: 1 kick, 2 snare, 3 hi-hat, 4 rim, 5 warm pad (loop, A minor), 6 vocal ooh (loop, A), 7 glass bell, 8 rain texture (loop). Trust the pads list you are given over these defaults. Pad sounds in A are in A minor unless pitched; a pitch of +3 puts them in C, -5 in E, +2 in B, -2 in G.
-- Built-in tones: Clean, Jazz clean, Acoustic-ish, Blues crunch, Classic rock, Lead, Modern metal, Ambient. The player may also have their own tones (favourites).
+- The board has 4 to 16 pads (the pads list shows only those on the board): keys 1-8 play pads 1-8, and Z X C V B N M , play pads 9-16. Use only pads in the list, by their key. Ambient sounds (warm pad, vocal ooh, choir, shimmer, drone) are in A minor; Christmas sounds (carol choir, glockenspiel, church bells, snowfall) are in C major. A pad's pitch shifts it: +3 puts an A sound in C, -5 in E, -2 in G; -5 puts a C sound in G.
+- Built-in tones include Clean, Jazz clean, Funk clean, Acoustic-ish, Blues crunch, Classic rock, Lead, Ambient, Shimmer pad, Swell trails. The player may also have their own tones (favourites).
 - Faders: Track 1-4, Loops, Pads, Click; they move with the mouse wheel.
 
 How to write the idea:
@@ -190,6 +190,7 @@ How to write the idea:
 - Make it different from the ideas already shown: another key, mode, chord colour, groove or way of building. Stay in reach of a beginner: open chords, simple sevenths and sus chords, pentatonic and simple scales, harmonics, volume swells.
 - "tone" is the name of one tone the player has (a built-in or one of their favourites).
 - 4 to 7 steps. Each step has a short "head" ("Track 2, the bass.") and a "text" of one to three sentences.
+- Pad keys go in brackets too: [5], [Z].
 - In "text", mark chords and notes to play as **Am7**, keys to press as [Q] or [5] or [Space], and app controls as _Click_ or _Bars_. No other markup.
 - "mood": one sentence on the feel and the key. "tip": one practical sentence, or an empty string.
 - Plain, friendly words, no hype, no emoji.`

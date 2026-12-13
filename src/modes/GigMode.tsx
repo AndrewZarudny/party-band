@@ -1,12 +1,12 @@
 // The Gig tab: everything for a one-person live looping set on one screen. Tones from the Tone builder as
 // one-tap buttons, a four-track looper locked to one length, an eight-pad sampler, tempo and click, and a
-// recorder for the whole set. Keys: Q W E R the tracks, 1–8 the pads, Space play/stop, Esc stop everything.
+// recorder for the whole set. Keys: Q W E R the tracks, 1–8 and Z–, the pads, Space play/stop, Esc stop everything.
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
 import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
 import { setBusLevel } from '../gig/bus'
-import { PADS, PAD_KEYS, clearPad, hitPad, isEmpty, loadPadFile, recordPad, setPad, setPadSound, stopPads, usePads, warmPads } from '../gig/pads'
+import { PAD_KEYS, THEMES, clearPad, setPadCount, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, setPadSound, stopPads, usePads, warmPads } from '../gig/pads'
 import { SOUNDS } from '../gig/sounds'
 import type { SoundGroup } from '../gig/sounds'
 import { engine } from '../audio/engine'
@@ -16,12 +16,13 @@ import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoo
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
+import { PAD_COUNTS } from '../gig/themes'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
 const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8']
 
-const GROUPS: SoundGroup[] = ['Ambient', 'Vocals', 'FX', 'Drums']
+const GROUPS: SoundGroup[] = ['Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
 
 function trackLabel(t: TrackView, first: boolean, freeMode: boolean): string {
   if (t.armed) return 'Waiting for the top'
@@ -251,7 +252,19 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
   const meter = Math.min(1, Math.sqrt(level) * 3)
 
   return (
-    <div className="gig">
+    <div className={`gig theme-${pads.theme}`}>
+      {/* ---- Theme: picks the pad sounds and the ideas ---- */}
+      <div className="gig-theme" role="radiogroup" aria-label="Gig theme">
+        <span className="gig-label">Theme</span>
+        {THEMES.map((t) => (
+          <button key={t.id} role="radio" aria-checked={pads.theme === t.id} className={`btn small gig-theme-btn ${pads.theme === t.id ? 'on' : ''}`} title={t.blurb} onClick={() => setTheme(t.id)}>
+            {t.id === 'xmas' ? '🎄 ' : ''}
+            {t.name}
+          </button>
+        ))}
+        <span className="hint">{THEMES.find((t) => t.id === pads.theme)?.blurb} Pad sounds and ideas follow the theme; your own recorded pads stay.</span>
+      </div>
+
       {/* ---- Top: input, set recorder ---- */}
       <header className="gig-top">
         <div className="gig-input">
@@ -439,12 +452,15 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
               <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
             </div>
-            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
         <div className="gig-col">
           {/* ---- Ideas for the set (the first one is the step-by-step first loop) ---- */}
           <IdeasCard
+            key={pads.theme}
+            theme={pads.theme}
+            count={pads.count}
             lp={lp}
             pads={pads.pads}
             looping={pads.looping}
@@ -467,6 +483,23 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             <div className="gig-head">
               <h3>Pads</h3>
               <div className="gig-transport">
+                <label className="gig-check" title="How many pads the board shows. Pads you hide keep their sounds.">
+                  <select
+                    value={pads.count}
+                    onChange={(ev) => {
+                      const n = Number(ev.target.value)
+                      setPadCount(n)
+                      if (editing !== null && editing >= n) setEditing(null)
+                      ev.target.blur()
+                    }}
+                  >
+                    {PAD_COUNTS.map((n) => (
+                      <option key={n} value={n}>
+                        {n} pads
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="gig-check" title="Pad hits are recorded into the loop you're recording or overdubbing, like the guitar">
                   <input type="checkbox" checked={lp.loopPads} onChange={(ev) => setLoopPrefs({ loopPads: ev.target.checked })} />
                   Record pads into loops
@@ -481,7 +514,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             </div>
             {pads.error && <p className="hint gig-err">{pads.error}</p>}
             <div className={`gig-pads ${editing !== null ? 'editing' : ''}`}>
-              {pads.pads.map((p, i) => {
+              {pads.pads.slice(0, pads.count).map((p, i) => {
                 const empty = isEmpty(p)
                 return (
                   <button
@@ -494,7 +527,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                     }}
                     onKeyDown={(ev) => ev.key === 'Enter' && (editing !== null ? setEditing(i) : void hitPad(i))}
                   >
-                    <kbd>{PAD_KEYS[i]}</kbd>
+                    <kbd>{PAD_KEYS[i].toUpperCase()}</kbd>
                     <span className="gig-pad-name">{p.name}</span>
                     <span className="gig-pad-mode">{empty ? '' : p.mode === 'loop' ? '⟳ loop' : 'one shot'}</span>
                   </button>
@@ -565,7 +598,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           </section>
         </div>
       </div>
-      <p className="hint gig-foot">{PADS} pads · {TRACKS} tracks · loops up to 90 s · set recording as 24-bit / 48 kHz WAV</p>
+      <p className="hint gig-foot">{pads.count} pads · {TRACKS} tracks · loops up to 90 s · set recording as 24-bit / 48 kHz WAV</p>
     </div>
   )
 }

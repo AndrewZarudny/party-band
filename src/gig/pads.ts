@@ -1,4 +1,4 @@
-// The pad board: eight pads (keys 1–8). A pad plays a drum hit from the band's samples, an audio file, or
+// The pad board: 4 to 16 pads (keys 1–8, then Z X C V B N M ,), set by the pad count; a theme picks their sounds. A pad plays a drum hit from the band's samples, an audio file, or
 // a sound recorded from the guitar (silence trimmed off the front so hits land when struck). A pad plays
 // once per hit, or loops until hit again (starting on the next beat when a bars loop runs).
 import { useSyncExternalStore } from 'react'
@@ -6,11 +6,13 @@ import { engine } from '../audio/engine'
 import { SOUNDS, soundBuffer, soundName } from './sounds'
 import { gigBus, makeTap, wake } from './bus'
 import { gigLoop } from './tracks'
+import { MAX_PADS, PAD_COUNTS, THEMES, themeById } from './themes'
+import type { ThemeId } from './themes'
 import { decodeWav, encodeWav24, nextBoundary, trimPad } from './timing'
 import { deletePad, getPad, savePad } from '../music/library'
 
-export const PADS = 8
-export const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8']
+export const PADS = MAX_PADS
+export const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',']
 const MAX_REC_SEC = 20
 
 export type PadMode = 'shot' | 'loop'
@@ -25,18 +27,7 @@ export interface PadMeta {
   cleared?: boolean // emptied on purpose: no default sound comes back
 }
 
-const pad = (sound: string, mode: PadMode = 'shot', vol = 1): PadMeta => ({ name: soundName(sound), mode, vol, sound })
-export const DEFAULT_PADS: PadMeta[] = [
-  pad('drum:kick'),
-  pad('drum:snare'),
-  pad('drum:hatClosed', 'shot', 0.8),
-  pad('drum:rimshot', 'shot', 0.9),
-  // Ambient: two beds to loop under the guitar, a bell to strike, a texture.
-  pad('amb:pad', 'loop', 0.8),
-  pad('vox:ooh', 'loop', 0.7),
-  pad('amb:bell', 'shot', 0.8),
-  pad('amb:texture', 'loop', 0.6),
-]
+const themePads = (id: ThemeId): PadMeta[] => themeById(id).pads.map((p) => ({ ...p }))
 const EMPTY: PadMeta = { name: 'Empty', mode: 'shot', vol: 1, cleared: true }
 export const isEmpty = (p: PadMeta) => !p.sound && !p.user
 
@@ -49,13 +40,44 @@ export interface PadView {
   recording: number | null
   recSec: number
   error: string | null
+  theme: ThemeId
+  /** Pads on the board (the rest keep their sounds, hidden). */
+  count: number
 }
 
-function loadMeta(): PadMeta[] {
+// ---- Theme and pad count ('gig-theme'): which theme, how many pads, and each theme's own pad layout ----------
+
+interface ThemeState {
+  id: ThemeId
+  count: number
+  layouts: Partial<Record<ThemeId, PadMeta[]>>
+}
+
+function loadTheme(): ThemeState {
   try {
-    const o = JSON.parse(localStorage.getItem('gig-pads') ?? 'null') as PadMeta[] | null
-    if (!Array.isArray(o)) return DEFAULT_PADS
-    return DEFAULT_PADS.map((d, i) => {
+    const o = JSON.parse(localStorage.getItem('gig-theme') ?? 'null') as Partial<ThemeState> | null
+    return {
+      id: themeById(o?.id).id,
+      count: (PAD_COUNTS as readonly number[]).includes(Number(o?.count)) ? Number(o!.count) : 8,
+      layouts: o?.layouts && typeof o.layouts === 'object' ? o.layouts : {},
+    }
+  } catch {
+    return { id: 'ambient', count: 8, layouts: {} }
+  }
+}
+let themeState = loadTheme()
+function saveTheme() {
+  try {
+    localStorage.setItem('gig-theme', JSON.stringify(themeState))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Stored pads read back safely, over the theme's defaults (a missing or never-set pad gets its default). */
+export function cleanPads(o: unknown, defaults: PadMeta[]): PadMeta[] {
+  if (!Array.isArray(o)) return defaults
+  return defaults.map((d, i) => {
       const p = o[i]
       if (!p || typeof p.name !== 'string') return d
       const old = p as PadMeta & { kit?: string }
@@ -72,12 +94,18 @@ function loadMeta(): PadMeta[] {
       // A pad left empty from before there were vocal and FX sounds gets its new default.
       return isEmpty(meta) && !meta.cleared ? d : meta
     })
+}
+
+function loadMeta(): PadMeta[] {
+  const defaults = themePads(themeState.id)
+  try {
+    return cleanPads(JSON.parse(localStorage.getItem('gig-pads') ?? 'null'), defaults)
   } catch {
-    return DEFAULT_PADS
+    return defaults
   }
 }
 
-let view: PadView = { pads: loadMeta(), hot: Array(PADS).fill(false), looping: Array(PADS).fill(false), recording: null, recSec: 0, error: null }
+let view: PadView = { pads: loadMeta(), hot: Array(PADS).fill(false), looping: Array(PADS).fill(false), recording: null, recSec: 0, error: null, theme: themeState.id, count: themeState.count }
 const ls = new Set<() => void>()
 function set(p: Partial<PadView>) {
   view = { ...view, ...p }
@@ -177,7 +205,7 @@ export async function warmPads() {
   const b = await gigBus()
   await loadUserSounds(b.ctx)
   // Make the built-in sounds now, one after another, so the first hit plays at once.
-  for (const p of view.pads) if (p.sound && !p.user) await soundBuffer(b.ctx, p.sound)
+  for (const p of view.pads.slice(0, view.count)) if (p.sound && !p.user) await soundBuffer(b.ctx, p.sound)
 }
 
 // ---- Playing ---------------------------------------------------------------------------------------------
@@ -205,6 +233,7 @@ function stopVoice(i: number, at: number) {
 
 /** Hit a pad (click, tap or its key). */
 export async function hitPad(i: number) {
+  if (i >= view.count) return
   wake()
   const b = await gigBus()
   const ctx = b.ctx
@@ -317,6 +346,33 @@ export function clearPad(i: number) {
 let tap: Awaited<ReturnType<typeof makeTap>> | null = null
 let recBlocks: Float32Array[][] = []
 let recFrames = 0
+
+/**
+ * Switches the theme: this theme's pads are kept for coming back, the new one's come in (as last left, or its
+ * defaults). A pad holding your own sound (recorded or loaded) stays as it is: that sound belongs to the pad.
+ */
+export function setTheme(id: ThemeId) {
+  if (id === view.theme) return
+  stopPads()
+  themeState = { ...themeState, id, layouts: { ...themeState.layouts, [view.theme]: view.pads } }
+  const next = cleanPads(themeState.layouts[id], themePads(id))
+  saveTheme()
+  set({ theme: id, pads: next.map((p, i) => (view.pads[i].user ? view.pads[i] : p)) })
+  void warmPads()
+}
+
+/** How many pads the board shows (4, 8, 12 or 16). Pads hidden by a smaller count keep their sounds. */
+export function setPadCount(n: number) {
+  if (!(PAD_COUNTS as readonly number[]).includes(n)) return
+  const t = engine.ctx?.currentTime ?? 0
+  for (let i = n; i < PADS; i++) if (view.looping[i]) stopVoice(i, t)
+  themeState = { ...themeState, count: n }
+  saveTheme()
+  set({ count: n, looping: view.looping.map((x, i) => (i < n ? x : false)) })
+  void warmPads()
+}
+
+export { THEMES }
 
 export async function recordPad(i: number) {
   if (view.recording !== null) return stopPadRecording()
