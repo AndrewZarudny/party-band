@@ -454,6 +454,27 @@ export function stopPreview() {
   setPreviewId(null)
 }
 
+// The preview's volume, 0–1 (half by default, so auditioning isn't louder than the set). Local to this device.
+let previewVol = (() => {
+  try {
+    const v = Number(localStorage.getItem('gig-preview-vol'))
+    return localStorage.getItem('gig-preview-vol') !== null && v >= 0 && v <= 1 ? v : 0.5
+  } catch {
+    return 0.5
+  }
+})()
+export const getPreviewVolume = () => previewVol
+/** Sets the preview's volume (also on a preview that is playing). */
+export function setPreviewVolume(v: number) {
+  previewVol = Math.max(0, Math.min(1, v))
+  try {
+    localStorage.setItem('gig-preview-vol', String(previewVol))
+  } catch {
+    /* storage unavailable */
+  }
+  if (preview && engine.ctx) preview.g.gain.setTargetAtTime(previewVol, engine.ctx.currentTime, 0.02)
+}
+
 /** Plays a built-in sound once (loops stop after 6 s); playing the same one again stops it. */
 export async function previewSound(id: string, pitch = 0) {
   wake()
@@ -467,7 +488,7 @@ export async function previewSound(id: string, pitch = 0) {
   src.buffer = buf
   if (pitch) src.playbackRate.value = Math.pow(2, pitch / 12)
   const g = b.ctx.createGain()
-  g.gain.value = 0.85
+  g.gain.value = previewVol
   src.connect(g).connect(b.ctx.destination)
   const t = b.ctx.currentTime
   const len = Math.min(6, buf.duration)

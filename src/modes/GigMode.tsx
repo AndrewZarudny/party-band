@@ -15,6 +15,8 @@ import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoo
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
+import { GigFretboard } from '../gig/GigFretboard'
+import { Visualizer } from '../gig/Visualizer'
 import { BpmField } from '../gig/BpmField'
 import { SampleBrowser } from '../gig/SampleBrowser'
 import { AutoMix } from '../gig/AutoMixPanel'
@@ -200,6 +202,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       return { loops: 1, pads: 1 }
     }
   })
+  const [ideaText, setIdeaText] = useState('')
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
       return localStorage.getItem('gig-guide') !== 'closed'
@@ -506,16 +509,19 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           <section className="gig-card gig-mix gig-o5">
             <h3>Mix</h3>
             <AutoMix mix={mix} onMix={setMixes} />
-            <div className="gig-mixer">
-              {lp.tracks.map((t, i) => (
-                <Fader key={i} label={`Track ${i + 1}`} value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={TRACK_COLORS[i]} height={120} level={meters.peaks[i]} />
-              ))}
-              <Fader label="Loops" value={mix.loops} onChange={(v) => changeMix('loops', v)} height={120} />
-              <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
-              <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
-              <div className="gig-master">
-                <Fader label="Master" value={e.masterVolume} onChange={(v) => engine.setMasterVolume(v)} height={120} level={meters.master} color="var(--accent)" />
+            <div className="gig-mix-row">
+              <div className="gig-mixer">
+                {lp.tracks.map((t, i) => (
+                  <Fader key={i} label={`Track ${i + 1}`} value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={TRACK_COLORS[i]} height={120} level={meters.peaks[i]} />
+                ))}
+                <Fader label="Loops" value={mix.loops} onChange={(v) => changeMix('loops', v)} height={120} />
+                <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
+                <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
+                <div className="gig-master">
+                  <Fader label="Master" value={e.masterVolume} onChange={(v) => engine.setMasterVolume(v)} height={120} level={meters.master} color="var(--accent)" />
+                </div>
               </div>
+              <Visualizer theme={pads.theme} lp={lp} />
             </div>
             <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
@@ -541,7 +547,11 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 /* storage unavailable */
               }
             }}
+            onIdea={setIdeaText}
           />
+
+          {/* ---- A fretboard to peek at, folded by default ---- */}
+          <GigFretboard ideaText={ideaText} />
 
           {/* ---- Pads ---- */}
           <section className="gig-card gig-o4">
