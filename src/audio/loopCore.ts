@@ -6,6 +6,11 @@
 // Free mode: press to start recording, press again to close the loop (both ends shift by the same input delay,
 // so the loop is seamless). Bars mode: a fixed length from a downbeat, recording shifted by the round trip so
 // notes played on the click land on the loop's beat. Overdubs are always written one round trip earlier.
+//
+// The seam: a note still ringing when the loop ends would stop dead at the wrap. Like a hardware looper, the core
+// keeps recording for `tail` frames after the loop's end and folds that ring-out onto the loop's start, fading
+// it out, so the end runs on into the top without a cut or a click. The start gets a 2 ms fade-in so a take that
+// begins mid-sound doesn't click either.
 
 export type LoopState = 'idle' | 'recording' | 'playing' | 'overdubbing' | 'stopped'
 
@@ -14,7 +19,11 @@ export class LoopCore {
   layers: Float32Array[] = []
   len = 0
   rt = 0 // round trip, frames
+  tail = 0 // frames recorded past the loop's end and folded onto its start (0: none)
   maxFrames: number
+  /** The first take as recorded, its tail included (len + tail frames), once the tail is in. */
+  raw: Float32Array | null = null
+  private tailLeft = 0 // frames of tail still to record
   private take: Float32Array | null = null
   private recStart = 0
   private fixedLen = 0 // bars mode: the loop's length is known before recording
@@ -29,9 +38,11 @@ export class LoopCore {
   record(at: number, frames = 0) {
     this.layers = []
     this.dub = null
+    this.raw = null
+    this.tailLeft = 0
     this.fixedLen = Math.max(0, Math.min(frames, this.maxFrames))
     this.len = this.fixedLen
-    this.take = new Float32Array(this.fixedLen || this.maxFrames)
+    this.take = new Float32Array((this.fixedLen || this.maxFrames) + this.tail)
     this.recStart = this.fixedLen ? at + this.rt : at
     // Bars mode plays from the end of the recorded bars, on the beat (the last round trip is still coming in,
     // and playback reaches it only a whole loop later).
@@ -45,9 +56,42 @@ export class LoopCore {
     const len = Math.max(1, Math.min(at - this.recStart, this.maxFrames))
     this.len = len
     this.layers = [this.take.slice(0, len)]
-    this.take = null
     this.playStart = at
     this.state = 'playing'
+    this.startTail()
+  }
+
+  /** The take is complete: keep recording its tail, or finish it now when there is none. */
+  private startTail() {
+    this.tailLeft = Math.min(this.tail, Math.floor(this.len / 4))
+    if (this.tailLeft <= 0) this.finishTail()
+  }
+
+  private finishTail() {
+    const take = this.take
+    this.take = null
+    this.tailLeft = 0
+    if (!take || !this.layers[0]) return
+    const n = Math.min(this.tail, Math.floor(this.len / 4))
+    this.raw = take.slice(0, this.len + n)
+    // The fade-in: 2 ms for the usual 0.3 s tail.
+    if (this.tail > 0) LoopCore.seam(this.layers[0], take.subarray(this.len, this.len + n), Math.round(this.tail / 150))
+  }
+
+  /** True while the first take's tail is still being recorded (raw is not ready yet). */
+  tailPending(): boolean {
+    return this.tailLeft > 0
+  }
+
+  /**
+   * Smooths a loop's seam in place: a short fade-in at its start (fadeIn frames), then the tail (what was played
+   * just after the loop's end) added onto the start with a raised-cosine fade-out, so the end runs on into it.
+   */
+  static seam(loop: Float32Array, tail: Float32Array, fadeIn: number) {
+    const f = Math.min(fadeIn, loop.length)
+    for (let i = 0; i < f; i++) loop[i] *= i / f
+    const n = Math.min(tail.length, loop.length)
+    for (let i = 0; i < n; i++) loop[i] += tail[i] * 0.5 * (1 + Math.cos((Math.PI * i) / n))
   }
 
   /** Overdub on (a new layer) from now, while playing. */
@@ -89,6 +133,8 @@ export class LoopCore {
   clear() {
     this.layers = []
     this.take = null
+    this.raw = null
+    this.tailLeft = 0
     this.dub = null
     this.len = 0
     this.fixedLen = 0
@@ -124,18 +170,24 @@ export class LoopCore {
           // Bars: the take plays from its end on the beat; once the last round trip is in, it is the loop.
           if (f >= this.playStart) y = this.take[(f - this.playStart) % this.fixedLen]
           if (idx >= this.fixedLen - 1) {
-            this.layers = [this.take]
-            this.take = null
+            this.layers = [this.take.slice(0, this.fixedLen)]
             this.state = 'playing'
+            this.startTail()
           }
-        } else if (idx >= this.take.length - 1) {
+        } else if (idx >= this.maxFrames - 1) {
           // Free: the longest loop there is room for closes itself.
           this.close(f + 1)
         }
-      } else if (this.state === 'playing' || this.state === 'overdubbing') {
+      } else if ((this.state === 'playing' || this.state === 'overdubbing') && f >= this.playStart) {
         const pos = (((f - this.playStart) % this.len) + this.len) % this.len
         for (let l = 0; l < this.layers.length; l++) y += this.layers[l][pos]
         if (this.dub) this.dub[(((f - this.playStart - this.rt) % this.len) + this.len) % this.len] += x
+      }
+      if (this.tailLeft > 0 && this.take && this.state !== 'recording') {
+        // The tail: what is played just after the loop's end, recorded on past it.
+        const idx = f - this.recStart
+        if (idx >= this.len && idx < this.take.length) this.take[idx] = x
+        if (idx >= this.len + Math.min(this.tail, Math.floor(this.len / 4)) - 1) this.finishTail()
       }
       output[i] = y
     }

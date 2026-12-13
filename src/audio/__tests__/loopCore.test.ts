@@ -83,6 +83,57 @@ describe('the looper', () => {
   })
 })
 
+describe('the seam', () => {
+  it('free mode: what rings on after the close is folded onto the start, so the end runs on without a cut', () => {
+    const c = new LoopCore(1000)
+    c.tail = 12
+    c.record(0)
+    run(c, 0, 60, () => 0)
+    // A note sounds from frame 50 on and still rings when the loop closes at 60.
+    c.close(60)
+    expect(c.tailPending()).toBe(true)
+    run(c, 60, 120, (f) => (f >= 60 && f < 72 ? 1 : 0))
+    expect(c.tailPending()).toBe(false)
+    expect(c.raw?.length).toBe(72)
+    const loop = c.layers[0]
+    // The start now holds the ring-out: full at the seam, fading to nothing.
+    expect(loop[0]).toBeCloseTo(1)
+    expect(loop[6]).toBeCloseTo(0.5)
+    for (let i = 1; i < 12; i++) expect(loop[i]).toBeLessThanOrEqual(loop[i - 1])
+    expect(loop[20]).toBe(0)
+  })
+
+  it('bars mode: later takes get the tail too, and nothing plays before the loop starts', () => {
+    const c = new LoopCore(1000)
+    c.tail = 8
+    c.record(100, 40)
+    const out = run(c, 100, 200, (f) => (f >= 135 && f < 148 ? 0.5 : 0))
+    expect(c.tailPending()).toBe(false)
+    expect(c.layers[0][0]).toBeCloseTo(0.5) // the note held over the end, carried onto the start
+    expect(c.layers[0][39]).toBeCloseTo(0.5)
+    expect(out.slice(0, 40).every((v) => v === 0)).toBe(true)
+  })
+
+  it('a short loop keeps a short tail (a quarter of the loop at most)', () => {
+    const c = new LoopCore(1000)
+    c.tail = 100
+    c.record(0)
+    run(c, 0, 20, () => 0)
+    c.close(20)
+    run(c, 20, 40, () => 1)
+    expect(c.raw?.length).toBe(25)
+  })
+
+  it('without a tail the loop is exactly the take', () => {
+    const c = new LoopCore(1000)
+    c.record(0)
+    run(c, 0, 10, ramp)
+    c.close(10)
+    expect(c.tailPending()).toBe(false)
+    expect(Array.from(c.layers[0])).toEqual(Array.from({ length: 10 }, (_, i) => i))
+  })
+})
+
 describe('keeping a loop', () => {
   it('the mix is every layer summed, limited so stacked overdubs never clip', () => {
     const c = new LoopCore(1000)

@@ -23,8 +23,8 @@ describe('autoTrim', () => {
     // 1.3 s of nothing, then a beat every 0.5 s (120 BPM) for 2 bars, closed exactly.
     const hits = Array.from({ length: 8 }, (_, k) => 1.3 + k * 0.5)
     const t = autoTrim(take(1.3 + 4, hits), RATE)
-    expect(t.start / RATE).toBeGreaterThan(1.28)
-    expect(t.start / RATE).toBeLessThan(1.3)
+    expect(t.start / RATE).toBeGreaterThan(1.27) // a 20 ms run-up before the attack
+    expect(t.start / RATE).toBeLessThan(1.29)
   })
 
   it('fits a late close to whole bars of the beat', () => {
@@ -57,5 +57,29 @@ describe('autoTrim', () => {
   it('leaves silence alone', () => {
     const x = take(3, [])
     expect(autoTrim(x, RATE)).toEqual({ start: 0, len: x.length, how: 'none' })
+  })
+})
+
+describe('the trimmed seam', () => {
+  it('keeps a slow swell whole: the start goes back to where it rises out of the noise', () => {
+    const x = take(4, [])
+    const s0 = Math.round(1 * RATE)
+    // A volume swell over 0.3 s from 1 s, then held.
+    for (let i = 0; i < 2 * RATE; i++) x[s0 + i] += Math.min(1, i / (0.3 * RATE)) * 0.4 * Math.sin((2 * Math.PI * 220 * i) / RATE)
+    const t = autoTrim(x, RATE)
+    expect(t.start / RATE).toBeLessThan(1.05)
+    expect(t.start / RATE).toBeGreaterThan(0.9)
+  })
+
+  it('folds what was played past the loop end onto its start, so a held note does not cut off', () => {
+    const x = new Float32Array(RATE * 2)
+    for (let i = 0; i < x.length; i++) x[i] = i >= 0.9 * RATE ? 0.5 : 0 // a note from 0.9 s, still on at 1.0 s
+    const out = applyTrim(x, { start: 0, len: RATE, how: 'start' }, RATE)
+    expect(out.length).toBe(RATE)
+    expect(out[out.length - 1]).toBeCloseTo(0.5) // no fade-out at the end any more
+    expect(out[0]).toBeCloseTo(0.5) // the seam: the end runs straight on into the carried tail
+    expect(out[Math.round(0.125 * RATE)]).toBeCloseTo(0.25, 1) // fading out (the tail is a quarter of this 1 s loop)
+
+    expect(out[Math.round(0.31 * RATE)]).toBe(0)
   })
 })
