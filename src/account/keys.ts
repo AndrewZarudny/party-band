@@ -23,6 +23,7 @@ export const SYNC_KEYS = [
   'gig-pads',
   'gig-mix',
   'gig-looper',
+  'theory-progress',
 ]
 
 // Read fresh from storage on every use, so a newer account copy is merged in place without a page reload.

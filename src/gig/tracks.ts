@@ -9,6 +9,7 @@ import type { LoopState } from '../audio/loopCore'
 import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 import { gigBus, wake } from './bus'
 import { nextBoundary } from './timing'
+import { applyTrim, autoTrim } from './trim'
 
 export const TRACKS = 4
 const MAX_SEC = 90
@@ -31,6 +32,13 @@ class GigTrack extends AudioWorkletProcessor {
       else if (m.type === 'stop') c.stop();
       else if (m.type === 'undo') c.undo();
       else if (m.type === 'clear') c.clear();
+      else if (m.type === 'take') { const d = c.layers[0] ? c.layers[0].slice() : new Float32Array(0); this.port.postMessage({ take: d }, [d.buffer]); return; }
+      else if (m.type === 'set' && m.data && m.data.length) {
+        // A trimmed (or restored) first take: it becomes the loop, playing from its top at 'at'.
+        c.layers = [m.data]; c.len = m.data.length; c.playStart = at;
+        if (c.state === 'overdubbing') c.state = 'playing';
+        c.dub = null;
+      }
       this.report();
     };
   }
@@ -81,13 +89,17 @@ export interface GigLoopView {
   /** Audio time of a loop top (any whole number of loops from here is one too); null with no loop. */
   origin: number | null
   playing: boolean
+  /** Trim the free first take (silence in front, end on the beat). */
+  autoTrim: boolean
+  /** What the auto-trim did to the first take, shown under the looper; null when nothing. */
+  trimNote: string | null
   /** Audio time the free first take started recording (for its running timer); null otherwise. */
   recStart: number | null
 }
 
 const blank = (): TrackView => ({ state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
 
-function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads'> {
+function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads' | 'autoTrim'> {
   try {
     const o = JSON.parse(localStorage.getItem('gig-looper') ?? '{}') as Partial<GigLoopView>
     return {
@@ -96,19 +108,20 @@ function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loo
       bpm: Number.isFinite(o.bpm) ? Math.min(240, Math.max(40, o.bpm!)) : 90,
       click: (o as { metro?: boolean }).metro === true,
       loopPads: o.loopPads !== false,
+      autoTrim: o.autoTrim !== false,
     }
   } catch {
-    return { mode: 'free', bars: 4, bpm: 90, click: false, loopPads: true }
+    return { mode: 'free', bars: 4, bpm: 90, click: false, loopPads: true, autoTrim: true }
   }
 }
 
-let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length: TRACKS }, blank), selected: 0, countIn: null, loopSec: 0, origin: null, playing: false, recStart: null, ...loadPrefs() }
+let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length: TRACKS }, blank), selected: 0, countIn: null, loopSec: 0, origin: null, playing: false, recStart: null, trimNote: null, ...loadPrefs() }
 const ls = new Set<() => void>()
 function set(p: Partial<GigLoopView>) {
   view = { ...view, ...p }
-  if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p || 'loopPads' in p) {
+  if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p || 'loopPads' in p || 'autoTrim' in p) {
     try {
-      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, metro: view.click, loopPads: view.loopPads }))
+      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, metro: view.click, loopPads: view.loopPads, autoTrim: view.autoTrim }))
     } catch {
       /* storage unavailable */
     }
@@ -152,7 +165,12 @@ async function ensure(): Promise<Node[] | null> {
         const n = new AudioWorkletNode(b.ctx, 'gig-track', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' })
         const g = b.ctx.createGain()
         g.gain.value = view.tracks[i].muted ? 0 : view.tracks[i].volume
-        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number }>) => onReport(i, e.data)
+        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number; take?: Float32Array }>) => {
+          if (e.data.take) {
+            takeWaiter[i]?.(e.data.take)
+            takeWaiter[i] = null
+          } else onReport(i, e.data)
+        }
         engine.output?.connect(n)
         padsIn.connect(n)
         n.connect(g).connect(b.loops)
@@ -191,6 +209,65 @@ function onReport(i: number, d: { state: LoopState; layers: number; len: number;
 }
 
 const armAt: number[] = []
+const takeWaiter: (((d: Float32Array) => void) | null)[] = []
+
+/** The track's first take, from the worklet. */
+function getTake(i: number): Promise<Float32Array> {
+  return new Promise((resolve) => {
+    takeWaiter[i] = resolve
+    send(i, { type: 'take' })
+    window.setTimeout(() => {
+      if (takeWaiter[i] === resolve) {
+        takeWaiter[i] = null
+        resolve(new Float32Array(0))
+      }
+    }, 2000)
+  })
+}
+
+// The untrimmed first take, kept so a trim can be undone while it's the only track.
+let untrimmed: { track: number; data: Float32Array } | null = null
+
+/** Puts `data` in as track i's loop, from its top now: the loop's length and top follow it. */
+function setLoopData(i: number, data: Float32Array) {
+  const ctx = engine.ctx
+  if (!ctx || !data.length) return
+  const at = ctx.currentTime + 0.03
+  const copy = data.slice()
+  nodes[i]?.n.port.postMessage({ type: 'set', data: copy, at }, [copy.buffer])
+  set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate, loopSec: data.length / ctx.sampleRate, playing: true })
+}
+
+/** Free first take just closed: trim the silence in front and fit the end to the beat. */
+async function trimFirst(i: number) {
+  const ctx = engine.ctx
+  if (!ctx) return
+  const raw = await getTake(i)
+  if (raw.length < ctx.sampleRate * 0.3 || view.tracks.some((t, k) => k !== i && t.state !== 'idle')) return
+  const t = autoTrim(raw, ctx.sampleRate)
+  if (t.how === 'none') return set({ trimNote: null })
+  untrimmed = { track: i, data: raw }
+  setLoopData(i, applyTrim(raw, t, ctx.sampleRate))
+  const cut = t.start / ctx.sampleRate
+  const parts = [cut > 0.05 ? `cut ${cut.toFixed(2)} s of silence before the first note` : '']
+  if ((t.how === 'bars' || t.how === 'beats') && t.bpm) {
+    parts.push(`fitted to ${t.how === 'bars' ? `${t.beats! / 4} bar${t.beats! > 4 ? 's' : ''}` : `${t.beats} beats`} at ${Math.round(t.bpm)} BPM`)
+    set({ bpm: Math.round(t.bpm) })
+    metroStart = view.origin ?? metroStart
+    grid = ''
+  } else if (t.how === 'silence') parts.push('cut the silence at the end')
+  set({ trimNote: `Auto-trim: ${parts.filter(Boolean).join(', ')}.` })
+}
+
+/** Puts the first take back as it was recorded. */
+export function undoTrim() {
+  if (!untrimmed) return
+  if (view.tracks.some((t, k) => k !== untrimmed!.track && t.state !== 'idle')) return
+  setLoopData(untrimmed.track, untrimmed.data)
+  untrimmed = null
+  set({ trimNote: null })
+}
+export const canUndoTrim = () => !!untrimmed
 const send = (i: number, m: Record<string, unknown>) => nodes[i]?.n.port.postMessage(m)
 const roundTripMs = () => loadLatency(deviceKey())?.offsetMs ?? defaultOffsetMs()
 const beat = () => 60 / view.bpm
@@ -292,6 +369,7 @@ export async function trackMain(i: number) {
       const at = ctx.currentTime
       send(i, { type: 'close', at })
       set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate, recStart: null })
+      if (view.autoTrim) void trimFirst(i)
     }
     return
   }
@@ -349,7 +427,8 @@ export function clearTrack(i: number) {
   window.setTimeout(() => {
     if (view.tracks.every((t) => t.state === 'idle')) {
       stopClicks()
-      set({ loopSec: 0, origin: null, playing: false, countIn: null, recStart: null })
+      untrimmed = null
+      set({ loopSec: 0, origin: null, playing: false, countIn: null, recStart: null, trimNote: null })
     }
   }, 100)
 }
@@ -367,7 +446,7 @@ export function setTrackMix(i: number, p: { muted?: boolean; volume?: number }) 
 
 export const selectTrack = (i: number) => set({ selected: ((i % TRACKS) + TRACKS) % TRACKS })
 
-export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads'>>) {
+export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads' | 'autoTrim'>>) {
   // Length and tempo are fixed once a loop exists.
   if (anyLoop()) {
     delete p.mode

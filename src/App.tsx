@@ -9,6 +9,7 @@ import { TunerMode } from './modes/TunerMode'
 import { LessonsMode } from './modes/LessonsMode'
 import { ToneMode } from './modes/ToneMode'
 import { GigMode } from './modes/GigMode'
+import { TheoryMode } from './modes/TheoryMode'
 import { AudioPanel, AudioStatus } from './components/AudioPanel'
 import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
@@ -16,7 +17,7 @@ import { LiveCoachBar } from './lessons/ui/LiveCoachBar'
 import { ThemeToggle } from './components/ThemeToggle'
 import { onOpenProgress } from './practice/progressLink'
 
-type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons'
+type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory'
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() => {
@@ -129,6 +130,9 @@ export default function App() {
           <button className={mode === 'lessons' ? 'on' : ''} onClick={() => pick('lessons')}>
             Lessons
           </button>
+          <button className={mode === 'theory' ? 'on' : ''} onClick={() => pick('theory')}>
+            Theory
+          </button>
         </nav>
         <div className="topbar-right">
           <AudioStatus onOpen={() => setPanel(true)} />
@@ -149,7 +153,7 @@ export default function App() {
         </div>
         {/* One jam engine (clock, band, live session) serves both the Jam and Songs tabs. */}
         <div hidden={mode !== 'jam' && mode !== 'songs'} className="mode-wrap">
-          <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons'} />
+          <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons' || mode === 'theory'} />
         </div>
         {mode === 'tune' && (
           <div className="mode-wrap">
@@ -164,6 +168,11 @@ export default function App() {
         {mode === 'gig' && (
           <div className="mode-wrap">
             <GigMode onConnect={() => setPanel(true)} />
+          </div>
+        )}
+        {mode === 'theory' && (
+          <div className="mode-wrap">
+            <TheoryMode />
           </div>
         )}
         {mode === 'lessons' && (

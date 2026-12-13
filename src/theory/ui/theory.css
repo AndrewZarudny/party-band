@@ -1,0 +1,358 @@
+/* Theory tab: the learning path, lessons and quizzes. Theme tokens only. */
+.lessons.theory .th-home,
+.lessons.theory .th-learn,
+.lessons.theory .th-quiz,
+.lessons.theory .th-done {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lessons.theory .th-hero,
+.lessons.theory .th-unit,
+.lessons.theory .th-mastery,
+.lessons.theory .th-week,
+.lessons.theory .th-card {
+  max-width: none;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.lessons.theory .th-hero {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.lessons.theory .th-hero-text {
+  flex: 1 1 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lessons.theory .th-goal {
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.lessons.theory .th-hero-text .ls-muted {
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+.lessons.theory .th-meter {
+  flex: 0 0 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lessons.theory .th-meter .ls-bar {
+  flex: none;
+}
+.lessons.theory .th-meter-num {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1;
+}
+.lessons.theory .th-meter-num .ls-muted {
+  font-size: 22px;
+}
+.lessons.theory .th-meter > .ls-muted {
+  font-size: var(--fs-sm);
+}
+
+.lessons.theory .th-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lessons.theory .th-reached {
+  font-weight: 700;
+  color: var(--target-text);
+}
+
+.lessons.theory .th-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.lessons.theory h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-h3);
+}
+.lessons.theory .th-mastery > .ls-muted,
+.lessons.theory .th-unit > .ls-muted {
+  font-size: var(--fs-ui);
+  margin-bottom: 10px;
+}
+.lessons.theory .th-mastery ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lessons.theory .th-mastery li {
+  display: grid;
+  grid-template-columns: 140px 1fr 82px;
+  gap: 10px;
+  align-items: center;
+  font-size: var(--fs-ui);
+}
+.lessons.theory .th-m-val {
+  text-align: right;
+}
+.lessons.theory .th-week > p {
+  margin-bottom: 8px;
+}
+
+.lessons.theory .th-units {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lessons.theory .th-unit > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.lessons.theory .th-unit h3 .ls-muted {
+  font-size: var(--fs-sm);
+  margin-right: 6px;
+}
+.lessons.theory .th-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lessons.theory .th-lesson {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lessons.theory .th-lesson:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.lessons.theory .th-lesson:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.lessons.theory .th-lesson.passed {
+  background: var(--ls-done);
+}
+.lessons.theory .th-lesson-mark {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--target-text);
+}
+.lessons.theory .th-lesson-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lessons.theory .th-lesson-text .ls-muted {
+  font-size: var(--fs-sm);
+}
+.lessons.theory .th-lesson-score {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+.lessons.theory .th-stars {
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.lessons.theory .th-stars.big {
+  font-size: 30px;
+}
+.lessons.theory .th-due {
+  font-size: var(--fs-xs);
+  color: var(--next-text);
+}
+
+/* Lesson and quiz */
+.lessons.theory .th-quiz-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.lessons.theory .th-quiz-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lessons.theory .th-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lessons.theory .th-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.lessons.theory .th-board {
+  width: 100%;
+  overflow-x: auto;
+}
+.lessons.theory .th-board .fretboard {
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+.lessons.theory .fb-pick {
+  fill: transparent;
+  cursor: pointer;
+}
+.lessons.theory .fb-pick:hover {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.lessons.theory .th-q {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.lessons.theory .th-prompt {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.lessons.theory .th-how {
+  font-size: var(--fs-ui);
+}
+.lessons.theory .th-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+.lessons.theory .th-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lessons.theory .th-option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.lessons.theory .th-option:disabled {
+  cursor: default;
+}
+.lessons.theory .th-option.right {
+  border-color: var(--target);
+  background: color-mix(in srgb, var(--target) 22%, var(--panel));
+}
+.lessons.theory .th-option.wrong {
+  border-color: var(--oxblood);
+  background: color-mix(in srgb, var(--oxblood) 22%, var(--panel));
+}
+.lessons.theory .th-option.dim {
+  opacity: 0.55;
+}
+.lessons.theory .th-key {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.lessons.theory .th-feedback {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  line-height: 1.45;
+}
+.lessons.theory .th-feedback p {
+  flex: 1 1 320px;
+}
+.lessons.theory .th-feedback.ok {
+  border-color: var(--target);
+  background: color-mix(in srgb, var(--target) 14%, var(--panel));
+}
+.lessons.theory .th-feedback.miss {
+  border-color: var(--oxblood);
+  background: color-mix(in srgb, var(--oxblood) 14%, var(--panel));
+}
+
+.lessons.theory .th-done-head {
+  font-size: var(--fs-h2);
+}
+.lessons.theory .th-misses summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lessons.theory .th-misses ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+  font-size: var(--fs-ui);
+}
+
+@media (max-width: 640px) {
+  .lessons.theory .th-mastery li {
+    grid-template-columns: 110px 1fr 70px;
+  }
+  .lessons.theory .th-meter {
+    flex-basis: 100%;
+  }
+}

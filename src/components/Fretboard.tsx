@@ -20,6 +20,7 @@ interface Props {
   flats?: boolean
   tuning?: number[] // low → high; defaults to standard
   arrow?: { from: number; to: number; label: string } // the hand moves along the neck
+  onPick?: (string: number, fret: number) => void // tap a spot (Theory quizzes); every string and fret becomes a button
 }
 
 const W = 1100
@@ -29,7 +30,7 @@ const TOP = 26
 const STRING_GAP = 30
 const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21]
 
-export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, flats, tuning = STANDARD_TUNING, arrow }: Props) {
+export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, flats, tuning = STANDARD_TUNING, arrow, onPick }: Props) {
   // Blend of real fret spacing and linear spacing so high frets stay readable.
   const fretX = (f: number) => {
     const real = (1 - Math.pow(2, -f / 12)) / (1 - Math.pow(2, -maxFret / 12))
@@ -81,6 +82,27 @@ export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, f
       {markers.map((m, i) => (
         <MarkerDot key={m.id ?? i} m={m} x={noteX(m.fret)} y={stringY(m.string)} flats={flats} open={tuning[m.string]} />
       ))}
+      {onPick &&
+        tuning.map((open, s) =>
+          Array.from({ length: maxFret + 1 }, (_, f) => {
+            const x0 = f === 0 ? NUT_X - 40 : fretX(f - 1)
+            const x1 = f === 0 ? NUT_X : fretX(f)
+            return (
+              <rect
+                key={`p${s}-${f}`}
+                className="fb-pick"
+                x={x0}
+                y={stringY(s) - STRING_GAP / 2}
+                width={x1 - x0}
+                height={STRING_GAP}
+                role="button"
+                tabIndex={-1}
+                aria-label={`${['Low E', 'A', 'D', 'G', 'B', 'High e'][s] ?? `String ${s + 1}`} string, ${f === 0 ? 'open' : `fret ${f}`} (${noteName(open + f, flats)})`}
+                onClick={() => onPick(s, f)}
+              />
+            )
+          }),
+        )}
       {arrow && arrow.from !== arrow.to && <MoveArrow key={`${arrow.from}-${arrow.to}`} x1={noteX(arrow.from)} x2={noteX(arrow.to)} label={arrow.label} />}
     </svg>
   )
