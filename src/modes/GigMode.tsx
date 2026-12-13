@@ -12,7 +12,7 @@ import type { SoundGroup } from '../gig/sounds'
 import { engine } from '../audio/engine'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
-import { TRACKS, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, useGigLoop, warmUp } from '../gig/tracks'
+import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
 import '../gig/gig.css'
 
@@ -300,6 +300,12 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 <button className="btn small" disabled={hasLoop} onClick={tap}>
                   Tap
                 </button>
+                {lp.mode === 'free' && (
+                  <label className="gig-check" title="After the first loop: cut the silence before your first note and fit the end to the beat">
+                    <input type="checkbox" checked={lp.autoTrim} onChange={(ev) => setLoopPrefs({ autoTrim: ev.target.checked })} />
+                    Auto-trim
+                  </label>
+                )}
                 <label className="gig-check">
                   <input type="checkbox" checked={lp.click} onChange={(ev) => setLoopPrefs({ click: ev.target.checked })} />
                   Click (metronome)
@@ -326,6 +332,16 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
                 : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
             </p>
+            {lp.trimNote && (
+              <p className="hint gig-trim">
+                ✂ {lp.trimNote}{' '}
+                {canUndoTrim() && lp.tracks.filter((t) => t.state !== 'idle').length === 1 && (
+                  <button className="btn small ghost" onClick={undoTrim}>
+                    Undo trim
+                  </button>
+                )}
+              </p>
+            )}
             <div className="gig-tracks">
               {lp.tracks.map((t, i) => {
                 const color = TRACK_COLORS[i]
