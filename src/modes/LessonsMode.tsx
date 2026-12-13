@@ -31,6 +31,7 @@ import {
   stepTitle,
   swapStep,
   withExtraStep,
+  withPastPracticeDays,
   withSessionDay,
   withSongStepsFixed,
   withTodayPlan,
@@ -137,6 +138,15 @@ function nextAfter(p: Progress, id: string): string | null {
 function practiceSecToday(): number {
   try {
     return practiceDaySec(getPracticeSnapshot(), dayKey(new Date()))
+  } catch {
+    return 0
+  }
+}
+
+/** Seconds of practice in a past practice day (named by its start date), every browser. */
+function practiceSecOn(day: string): number {
+  try {
+    return practiceDaySec(getPracticeSnapshot(), day)
   } catch {
     return 0
   }
@@ -369,6 +379,12 @@ export function LessonsMode({ onConnect, onOpenSong }: { onConnect: () => void; 
     const fixed = withSongStepsFixed(p, openParts, songParts.map((sp) => sp.id))
     if (fixed) {
       p = fixed
+      changed = true
+    }
+    // Days played only in other tabs (Gig, Tone builder, Theory...) count toward the week too.
+    const past = withPastPracticeDays(p, now, practiceSecOn)
+    if (past.changed) {
+      p = past.progress
       changed = true
     }
     const sd = withSessionDay(p, now, practiceSecToday())

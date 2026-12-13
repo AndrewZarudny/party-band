@@ -1,5 +1,5 @@
 // The Theory tab: a learning path of short interactive lessons, with clear progress, saved to the account.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import '../lessons/lessons.css'
 import '../skills/skills.css'
 import '../theory/ui/theory.css'
@@ -32,6 +32,10 @@ import type { TheoryProgress } from '../theory/progress'
 import type { QuizAnswer } from '../theory/ui/Quiz'
 import { Quiz } from '../theory/ui/Quiz'
 import { playNotes } from '../theory/ui/sound'
+import { practice } from '../account/activity'
+import { KINDS, daysBefore, dayKey } from '../practice/data'
+import { getPracticeSnapshot, subscribePractice } from '../practice/log'
+import { fmtDuration } from '../practice/stats'
 
 type Screen =
   | { at: 'home' }
@@ -44,6 +48,9 @@ const titleOf = (id: string) => (id === FINAL_ID ? 'Final check' : (lessonById(i
 export function TheoryMode() {
   const [p, setP] = useState<TheoryProgress>(loadTheory)
   const [screen, setScreen] = useState<Screen>({ at: 'home' })
+  // An open lesson, quiz or result is practice time (while the player is at it: practice/kind.ts).
+  const working = screen.at !== 'home'
+  useEffect(() => practice('theory', working), [working])
 
   // The account may bring a newer copy (another browser, or the first sign-in): read it again.
   useEffect(() => {
@@ -116,6 +123,10 @@ function Home({ p, onOpen, onReview }: { p: TheoryProgress; onOpen: (id: string)
   const wk = thisWeek(p, now)
   const ms = mastery(p)
   const trend = dailyAccuracy(p)
+  const snap = useSyncExternalStore(subscribePractice, getPracticeSnapshot)
+  const ti = KINDS.indexOf('theory')
+  let theoryWeekSec = 0
+  for (let i = 0; i < 7; i++) theoryWeekSec += snap.days.get(dayKey(daysBefore(snap.today, i)))?.[ti] ?? 0
   return (
     <section className="th-home">
       <header className="th-hero ls-panel">
@@ -185,6 +196,7 @@ function Home({ p, onOpen, onReview }: { p: TheoryProgress; onOpen: (id: string)
               </span>
             )}
           </p>
+          <p className="ls-muted ls-num">{fmtDuration(theoryWeekSec)} on Theory in the last 7 days, from the practice log.</p>
           <TrendChart points={trend} unit="%" label="Percent right per day" />
         </section>
       </div>

@@ -7,6 +7,7 @@ import { loadStats } from '../../skills/store'
 import { useAccount } from '../../account/session'
 import { getPracticeSnapshot, subscribePractice } from '../../practice/log'
 import { practiceDaySec } from '../../practice/data'
+import { minutesByActivity } from '../../practice/stats'
 import { useDailyGoal } from '../../practice/goal'
 import { dayKey } from '../progress'
 import { coachRunEnded, liveCoachOn } from '../liveCoach'
@@ -35,7 +36,7 @@ export function CoachCard({ progress, moment }: { progress: Progress; moment: Co
     asked.add(key)
     let live = true
     setBusy(true)
-    const facts = coachFacts(progress, loadStats(), now, moment, { name: account?.name ?? null, todaySec: practiceDaySec(snap, dayKey(now)), goalMin: goal })
+    const facts = coachFacts(progress, loadStats(), now, moment, { name: account?.name ?? null, todaySec: practiceDaySec(snap, dayKey(now)), goalMin: goal, byActivity: { today: minutesByActivity(snap, 1), last7Days: minutesByActivity(snap, 7) } })
     void fetchCoach(key, facts).then((n) => {
       if (!live) return
       setBusy(false)

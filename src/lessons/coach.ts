@@ -27,7 +27,7 @@ const KEY = 'coach-notes'
 const title = (id: string) => lessonTitle(id) ?? id
 
 /** What the coach is told: plain facts from the saved progress, nothing guessed. */
-export function coachFacts(p: Progress, stats: SkillStats, now: Date, moment: CoachMoment, o: { name: string | null; todaySec: number; goalMin: number }) {
+export function coachFacts(p: Progress, stats: SkillStats, now: Date, moment: CoachMoment, o: { name: string | null; todaySec: number; goalMin: number; byActivity?: { today: Record<string, number>; last7Days: Record<string, number> } }) {
   const pc = pace(p, stats, now)
   const ws = weekStatus(p, now)
   const plan: SessionPlan | null = p.plan && p.plan.day === dayKey(now) ? p.plan : null
@@ -56,6 +56,8 @@ export function coachFacts(p: Progress, stats: SkillStats, now: Date, moment: Co
     today: {
       minutesPlayed: Math.floor(o.todaySec / 60),
       minutesGoal: o.goalMin,
+      // Where the day's minutes went, in every tab (Gig, Tone builder, Theory count as practice too).
+      minutesByActivity: o.byActivity?.today ?? null,
       sessionDone: !!plan && planDone(plan),
       sessionMinutesPlayed: plan ? Math.floor(planPlayedSec(plan) / 60) : 0,
       blocks: (plan?.steps ?? []).map((s) => {
@@ -69,6 +71,8 @@ export function coachFacts(p: Progress, stats: SkillStats, now: Date, moment: Co
     lessonsPassed: Object.values(p.lessons).filter((r) => r.passedAt !== undefined).length,
     lessonsLearnedFromCold: Object.values(p.lessons).filter((r) => r.review?.learned).length,
     recentTiming: timed.length ? { averageMsLateIsPositive: avg(timed.map((r) => r.mean as number)), spreadMs: avg(timed.filter((r) => r.spread !== null).map((r) => r.spread as number)), runs: timed.length } : null,
+    // Minutes per activity over the last 7 days, all tabs: playing in Gig or the Tone builder is practice too.
+    minutesByActivityLast7Days: o.byActivity?.last7Days ?? null,
     lastHandPain: [...(p.sessions?.log ?? [])].reverse().find((d) => d.pain)?.pain ?? null,
   }
 }

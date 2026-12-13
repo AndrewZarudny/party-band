@@ -36,6 +36,7 @@ import {
   stepSource,
   swapOptions,
   swapStep,
+  withPastPracticeDays,
   withSessionDay,
   withSessionMin,
   withSongStepsFixed,
@@ -821,5 +822,26 @@ describe('a song part that moved week is not gone', () => {
     const steps = [...q.plan.steps, { ...q.plan.steps[0], kind: 'cold' as const, lessonId: 'song:old-numb:2', state: 'todo' as const }]
     const fixed = withSongStepsFixed({ ...q, plan: { ...q.plan, steps } }, [], [])
     expect(fixed?.plan?.steps.at(-1)).toMatchObject({ lessonId: 'song:old-numb:2', state: 'skipped' })
+  })
+})
+
+describe('days played in other tabs', () => {
+  it('a past day played only in Gig or the Tone builder joins the session log and counts for the week', () => {
+    const p = base([day('2026-11-02', { sec: 300, counted: false })])
+    const secs: Record<string, number> = { '2026-11-02': 1200, '2026-11-03': 700, '2026-11-01': 100 }
+    const r = withPastPracticeDays(p, NOW, (d) => secs[d] ?? 0)
+    expect(r.changed).toBe(true)
+    const log = r.progress.sessions.log
+    expect(log.find((d) => d.day === '2026-11-02')).toMatchObject({ sec: 1200, counted: true })
+    expect(log.find((d) => d.day === '2026-11-03')).toMatchObject({ sec: 700, counted: true })
+    expect(log.find((d) => d.day === '2026-11-01')).toMatchObject({ sec: 100, counted: false })
+    expect(log.find((d) => d.day === '2026-11-04')).toBeUndefined() // today is withSessionDay's
+    expect(withPastPracticeDays(r.progress, NOW, (d) => secs[d] ?? 0).changed).toBe(false)
+  })
+
+  it('never lowers a day or uncounts it', () => {
+    const p = base([day('2026-11-02', { sec: 1500, counted: true, set: true })])
+    const r = withPastPracticeDays(p, NOW, () => 60)
+    expect(r.progress.sessions.log.find((d) => d.day === '2026-11-02')).toMatchObject({ sec: 1500, counted: true, set: true })
   })
 })
