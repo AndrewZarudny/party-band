@@ -15,7 +15,7 @@ if ! up; then
     exit 1
   fi
   mkdir -p .cache
-  nohup node node_modules/vite/bin/vite.js --open false --port "$FRETWISE_PORT" --strictPort >.cache/fretwise.log 2>&1 &
+  FRETWISE_NO_OPEN=1 nohup node node_modules/vite/bin/vite.js --port "$FRETWISE_PORT" --strictPort >.cache/fretwise.log 2>&1 &
   echo $! >.cache/fretwise.pid
   for _ in $(seq 1 80); do
     up && break

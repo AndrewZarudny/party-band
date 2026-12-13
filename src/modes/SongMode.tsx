@@ -27,6 +27,7 @@ import { loadRuns, partTrend, saveRun, weakestPart, worstBar } from '../music/so
 import { TakeRecorder } from '../skills/recorder'
 import type { Milestone } from '../skills/milestones'
 import { addMilestone, listMilestones, loadPiece, milestoneDue, monthKey } from '../skills/milestones'
+import { usePageVisible } from '../hooks/usePageVisible'
 
 interface Conversion {
   to: number[] // low → high
@@ -658,7 +659,11 @@ export function SongMode({ onToneLabel, onImported, onEditTone }: { onToneLabel:
   const lookingFor = useRef<{ artist: string; title: string } | undefined>(undefined)
 
   // New Guitar Pro files in ~/Downloads are imported automatically.
+  // Only a visible tab listens: each open stream holds one of Chrome's 6 connections to the
+  // server, and enough hidden Fretwise tabs left a new window loading forever.
+  const visible = usePageVisible()
   useEffect(() => {
+    if (!visible) return
     const es = new EventSource('/api/downloads/events')
     es.onmessage = async (ev) => {
       const { name } = JSON.parse(ev.data) as { name: string }
@@ -687,7 +692,7 @@ export function SongMode({ onToneLabel, onImported, onEditTone }: { onToneLabel:
       setTimeout(() => setNotice(''), 5000)
     }
     return () => es.close()
-  }, [importFiles, onImported])
+  }, [importFiles, onImported, visible])
 
   // Tab files in the project's songs folder join the library once (by file name), without opening them.
   useEffect(() => {
