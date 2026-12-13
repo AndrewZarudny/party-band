@@ -213,5 +213,13 @@ export async function recoverTakes(): Promise<TakeInfo | null> {
   }
 }
 
-// Recover as soon as the Gig tab's code loads, so the link is there when it opens.
-if (typeof window !== 'undefined') void recoverTakes()
+if (typeof window !== 'undefined') {
+  // Recover as soon as the Gig tab's code loads, so the link is there when it opens.
+  void recoverTakes()
+  // Closing or reloading the window mid-set asks first (the take would still be recovered, but the set stops).
+  window.addEventListener('beforeunload', (ev) => {
+    if (!view.on) return
+    ev.preventDefault()
+    ev.returnValue = ''
+  })
+}

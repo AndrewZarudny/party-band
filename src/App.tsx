@@ -11,6 +11,7 @@ import { ToneMode } from './modes/ToneMode'
 import { GigMode } from './modes/GigMode'
 import { TheoryMode } from './modes/TheoryMode'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { useScreenAwake } from './gig/wakeLock'
 import { AudioPanel, AudioStatus } from './components/AudioPanel'
 import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
@@ -69,6 +70,8 @@ export default function App() {
   }, [])
   // The header button already shows the active tone's name.
   const onToneLabel = useCallback(() => {}, [])
+  // The screen stays on in the Gig tab.
+  useScreenAwake(mode === 'gig')
   const showSong = useCallback(() => setMode('song'), [])
   const e = useEngineState()
 
