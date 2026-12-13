@@ -13,47 +13,59 @@ export interface SoundDef {
   group: SoundGroup
   /** Loops well (a sustained pad): suggests Loop mode. */
   loops?: boolean
+  /** A few words for the sample browser's search and list. */
+  desc?: string
 }
 
-const DRUMS: { piece: DrumPiece; name: string }[] = [
-  { piece: 'kick', name: 'Kick' },
-  { piece: 'snare', name: 'Snare' },
-  { piece: 'hatClosed', name: 'Hi-hat' },
-  { piece: 'hatOpen', name: 'Open hat' },
-  { piece: 'rimshot', name: 'Rim' },
-  { piece: 'crash', name: 'Crash' },
-  { piece: 'ride', name: 'Ride' },
-  { piece: 'tomHigh', name: 'Tom high' },
-  { piece: 'tomLow', name: 'Tom low' },
+const DRUMS: { piece: DrumPiece; name: string; desc?: string }[] = [
+  { piece: 'kick', desc: 'deep bass drum hit, beat 1 and 3', name: 'Kick' },
+  { piece: 'snare', desc: 'crack on beats 2 and 4', name: 'Snare' },
+  { piece: 'hatClosed', desc: 'tight hi-hat tick for eighths', name: 'Hi-hat' },
+  { piece: 'hatOpen', desc: 'open, sizzling hi-hat', name: 'Open hat' },
+  { piece: 'rimshot', desc: 'woody rim click, soft backbeat', name: 'Rim' },
+  { piece: 'crash', desc: 'big cymbal crash for a new section', name: 'Crash' },
+  { piece: 'ride', desc: 'ride cymbal ping', name: 'Ride' },
+  { piece: 'tomHigh', desc: 'high tom for fills', name: 'Tom high' },
+  { piece: 'tomLow', desc: 'low floor tom for fills', name: 'Tom low' },
 ]
 
 export const SOUNDS: SoundDef[] = [
-  ...DRUMS.map((d) => ({ id: `drum:${d.piece}`, name: d.name, group: 'Drums' as const })),
-  { id: 'amb:pad', name: 'Warm pad', group: 'Ambient', loops: true },
-  { id: 'amb:shimmer', name: 'Shimmer', group: 'Ambient', loops: true },
-  { id: 'amb:drone', name: 'Deep drone', group: 'Ambient', loops: true },
-  { id: 'amb:texture', name: 'Rain texture', group: 'Ambient', loops: true },
-  { id: 'amb:bell', name: 'Glass bell', group: 'Ambient' },
-  { id: 'amb:swell', name: 'Swell', group: 'Ambient' },
-  { id: 'xmas:jingle', name: 'Jingle bells', group: 'Christmas' },
-  { id: 'xmas:sleigh', name: 'Sleigh ride', group: 'Christmas' },
-  { id: 'xmas:glock', name: 'Glockenspiel', group: 'Christmas' },
-  { id: 'xmas:chimes', name: 'Church bells', group: 'Christmas' },
-  { id: 'xmas:choir', name: 'Carol choir', group: 'Christmas', loops: true },
-  { id: 'xmas:snow', name: 'Snowfall', group: 'Christmas', loops: true },
-  { id: 'vox:choir', name: 'Choir aah', group: 'Vocals', loops: true },
-  { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true },
-  { id: 'vox:stab', name: 'Vox stab', group: 'Vocals' },
-  { id: 'vox:hum', name: 'Low hum', group: 'Vocals', loops: true },
-  { id: 'fx:riser', name: 'Riser', group: 'FX' },
-  { id: 'fx:down', name: 'Downlifter', group: 'FX' },
-  { id: 'fx:impact', name: 'Impact', group: 'FX' },
-  { id: 'fx:revcrash', name: 'Reverse crash', group: 'FX' },
-  { id: 'fx:subdrop', name: 'Sub drop', group: 'FX' },
-  { id: 'fx:horn', name: 'Air horn', group: 'FX' },
-  { id: 'fx:laser', name: 'Laser', group: 'FX' },
-  { id: 'fx:vinyl', name: 'Tape stop', group: 'FX' },
+  ...DRUMS.map((d) => ({ id: `drum:${d.piece}`, name: d.name, group: 'Drums' as const, desc: `${d.desc ?? ''} (recorded kit)` })),
+  { id: 'amb:pad', name: 'Warm pad', group: 'Ambient', loops: true, desc: 'lush Am9 synth pad, slowly breathing, A minor' },
+  { id: 'amb:shimmer', name: 'Shimmer', group: 'Ambient', loops: true, desc: 'high glassy sparkle, A minor, very wet' },
+  { id: 'amb:drone', name: 'Deep drone', group: 'Ambient', loops: true, desc: 'low A drone with its fifth, dark' },
+  { id: 'amb:texture', name: 'Rain texture', group: 'Ambient', loops: true, desc: 'soft rain and droplets, no pitch' },
+  { id: 'amb:bell', name: 'Glass bell', group: 'Ambient', desc: 'FM glass bell on A, long airy tail' },
+  { id: 'amb:swell', name: 'Swell', group: 'Ambient', desc: 'the warm pad fading in and out, into a new section' },
+  { id: 'xmas:jingle', name: 'Jingle bells', group: 'Christmas', desc: 'one shake of sleigh bells' },
+  { id: 'xmas:sleigh', name: 'Sleigh ride', group: 'Christmas', desc: '2.5 s of sleigh bells shaking, festive' },
+  { id: 'xmas:glock', name: 'Glockenspiel', group: 'Christmas', desc: 'glockenspiel twinkle up a C major chord' },
+  { id: 'xmas:chimes', name: 'Church bells', group: 'Christmas', desc: 'church bells, ding dong, C and G' },
+  { id: 'xmas:choir', name: 'Carol choir', group: 'Christmas', loops: true, desc: 'carol choir singing aah on C major' },
+  { id: 'xmas:snow', name: 'Snowfall', group: 'Christmas', loops: true, desc: 'twinkling C major sparkle over a winter wind' },
+  { id: 'vox:choir', name: 'Choir aah', group: 'Vocals', loops: true, desc: 'choir aah on A minor, wide hall' },
+  { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true, desc: 'soft vocal ooh on A, airy' },
+  { id: 'vox:stab', name: 'Vox stab', group: 'Vocals', desc: 'short sung stab, punchy' },
+  { id: 'vox:hum', name: 'Low hum', group: 'Vocals', loops: true, desc: 'low hummed A, warm bed' },
+  { id: 'fx:riser', name: 'Riser', group: 'FX', desc: 'noise and pitch rising, build up' },
+  { id: 'fx:down', name: 'Downlifter', group: 'FX', desc: 'falling sweep after a drop' },
+  { id: 'fx:impact', name: 'Impact', group: 'FX', desc: 'big boom hit for a drop' },
+  { id: 'fx:revcrash', name: 'Reverse crash', group: 'FX', desc: 'reversed cymbal swell into the one' },
+  { id: 'fx:subdrop', name: 'Sub drop', group: 'FX', desc: 'deep sub bass drop' },
+  { id: 'fx:horn', name: 'Air horn', group: 'FX', desc: 'party air horn' },
+  { id: 'fx:laser', name: 'Laser', group: 'FX', desc: 'zappy synth laser' },
+  { id: 'fx:vinyl', name: 'Tape stop', group: 'FX', desc: 'tape stop, slowing down to a halt' },
 ]
+
+/** Sounds whose name, group or description holds every word typed. */
+export function searchSounds(query: string, group: 'All' | SoundGroup) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return SOUNDS.filter((s) => {
+    if (group !== 'All' && s.group !== group) return false
+    const hay = `${s.name} ${s.group} ${s.desc ?? ''} ${s.loops ? 'loop bed' : 'one shot hit'}`.toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
+}
 
 export const soundName = (id: string) => SOUNDS.find((s) => s.id === id)?.name ?? id
 

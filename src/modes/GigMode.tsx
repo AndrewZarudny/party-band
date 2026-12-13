@@ -6,9 +6,8 @@ import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
 import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
 import { setBusLevel } from '../gig/bus'
-import { PAD_KEYS, THEMES, clearPad, setPadCount, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, setPadSound, stopPads, usePads, warmPads } from '../gig/pads'
-import { SOUNDS } from '../gig/sounds'
-import type { SoundGroup } from '../gig/sounds'
+import { PAD_KEYS, THEMES, clearPad, setPadCount, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, stopPads, usePads, warmPads } from '../gig/pads'
+import { soundName } from '../gig/sounds'
 import { engine } from '../audio/engine'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
@@ -17,6 +16,7 @@ import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
 import { BpmField } from '../gig/BpmField'
+import { SampleBrowser } from '../gig/SampleBrowser'
 import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
 import '../gig/gig.css'
@@ -24,7 +24,6 @@ import '../gig/gig.css'
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
 const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8']
 
-const GROUPS: SoundGroup[] = ['Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
 
 /** The big button's words: what pressing it does now, and a second line on how it stops. */
 function trackLabel(t: TrackView, first: boolean, lp: ReturnType<typeof useGigLoop>, now: number, key: string): { main: string; sub?: string } {
@@ -192,6 +191,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
   const favs = favoritePresets()
   const presets: TonePreset[] = [...favs, ...[...loadPresets(), ...BUILT_IN].filter((p) => !favs.some((f) => f.id === p.id))]
   const [editing, setEditing] = useState<number | null>(null)
+  const [browsing, setBrowsing] = useState<number | null>(null)
   const [mix, setMix] = useState(() => {
     try {
       return { loops: 1, pads: 1, ...(JSON.parse(localStorage.getItem('gig-mix') ?? '{}') as { loops?: number; pads?: number }) }
@@ -574,8 +574,8 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               {pads.pads.slice(0, pads.count).map((p, i) => {
                 const empty = isEmpty(p)
                 return (
+                  <div key={i} className="gig-pad-wrap">
                   <button
-                    key={i}
                     className={`gig-pad ${pads.hot[i] ? 'hot' : ''} ${pads.looping[i] ? 'looping' : ''} ${empty ? 'empty' : ''} ${editing === i ? 'sel' : ''} ${pads.recording === i ? 'rec' : ''}`}
                     onPointerDown={(ev) => {
                       if (editing !== null) return setEditing(i)
@@ -588,6 +588,10 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                     <span className="gig-pad-name">{p.name}</span>
                     <span className="gig-pad-mode">{empty ? '' : p.mode === 'loop' ? '⟳ loop' : 'one shot'}</span>
                   </button>
+                  <button className="gig-pad-change" title={`Choose another sound for pad ${i + 1}`} onClick={() => setBrowsing(i)}>
+                    Change
+                  </button>
+                  </div>
                 )
               })}
             </div>
@@ -630,16 +634,12 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                     Empty the pad
                   </button>
                 </div>
-                {GROUPS.map((g) => (
-                  <div key={g} className="gig-edit-row">
-                    <span className="gig-label gig-group">{g}</span>
-                    {SOUNDS.filter((x) => x.group === g).map((x) => (
-                      <button key={x.id} className={`btn small ${ed.sound === x.id ? 'on' : ''}`} onClick={() => setPadSound(editing, x.id)}>
-                        {x.name}
-                      </button>
-                    ))}
-                  </div>
-                ))}
+                <div className="gig-edit-row">
+                  <span className="gig-label">Sound: {ed.sound ? soundName(ed.sound) : ed.user ? 'your own' : 'none'}</span>
+                  <button className="btn" onClick={() => setBrowsing(editing)}>
+                    🔎 Browse sounds…
+                  </button>
+                </div>
                 <div className="gig-edit-row">
                   <label className="gig-edit-vol">
                     Pitch <input type="range" min={-12} max={12} step={1} value={ed.pitch ?? 0} onChange={(ev) => setPad(editing, { pitch: Number(ev.target.value) })} />
@@ -655,6 +655,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           </section>
         </div>
       </div>
+      {browsing !== null && <SampleBrowser pad={browsing} meta={pads.pads[browsing]} onClose={() => setBrowsing(null)} />}
       <p className="hint gig-foot">{pads.count} pads · {TRACKS} tracks · loops up to 90 s · set recording as 24-bit / 48 kHz WAV</p>
     </div>
   )
