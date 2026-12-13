@@ -208,8 +208,8 @@ function altrock(): Scene {
 
 // ---- Pop ----------------------------------------------------------------------------------------------------
 function pop(): Scene {
-  const hues = [glow(255, 120, 190, 0.6), glow(120, 210, 255, 0.6), glow(255, 215, 120, 0.6), glow(180, 120, 255, 0.6)]
-  // A bubble: a thin bright rim with a highlight.
+  // The coloured glows are still CSS gradients behind this canvas (gig.css); big blended glows drawn here every
+  // frame cost the Mac's graphics chip too much. The worker only floats the bubbles.
   const bubble = sprite(96, (c, s) => {
     const gr = c.createRadialGradient(s / 2, s / 2, s * 0.3, s / 2, s / 2, s / 2)
     gr.addColorStop(0, 'rgba(255,255,255,0)')
@@ -224,24 +224,15 @@ function pop(): Scene {
     c.fill()
   })
   let bubbles: P[] = []
-  let blobs: P[] = []
   return {
     fps: 30,
     res: 0.75,
     layout(w, h) {
-      bubbles = many(Math.round(Math.min(40, w / 40)), w, h, [10, 38], [14, 40], 4)
-      blobs = many(7, w, h, [120, 260], [4, 10], 4)
+      bubbles = many(Math.round(Math.min(28, w / 55)), w, h, [10, 34], [14, 40])
     },
     draw(c, t, dt, level, W, H) {
-      c.globalCompositeOperation = 'lighter'
-      for (const b of blobs) {
-        b.x += Math.sin(t * 0.07 + b.p) * b.v * dt * 3
-        b.y += Math.cos(t * 0.05 + b.p) * b.v * dt * 2
-        c.globalAlpha = 0.12 + 0.12 * level
-        c.drawImage(hues[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2)
-      }
-      c.globalCompositeOperation = 'source-over'
       const pulse = 1 + level * 0.25
+      c.globalAlpha = 0.55
       for (const b of bubbles) {
         b.y -= b.v * dt
         b.x += Math.sin(t * 0.8 + b.p) * 10 * dt
@@ -250,7 +241,6 @@ function pop(): Scene {
           b.x = Math.random() * W
         }
         const r = b.r * pulse
-        c.globalAlpha = 0.55
         c.drawImage(bubble, b.x - r, b.y - r, r * 2, r * 2)
       }
       c.globalAlpha = 1

@@ -386,7 +386,7 @@
   --accent: #ff6fb5; --accent-rgb: 255 111 181; --on-accent: #2a0418;
   --next: #6fd8ff; --next-rgb: 111 216 255;
 }
-.gig.theme-pop .gig-sky { background: radial-gradient(70% 55% at 20% 10%, #3c1a5c 0%, transparent 70%), radial-gradient(60% 50% at 85% 30%, #1d2f66 0%, transparent 70%), #120a1d; }
+.gig.theme-pop .gig-sky { background: radial-gradient(40% 35% at 15% 25%, rgb(255 120 190 / 0.22), transparent 70%), radial-gradient(35% 30% at 80% 20%, rgb(120 210 255 / 0.2), transparent 70%), radial-gradient(40% 35% at 65% 80%, rgb(255 215 120 / 0.14), transparent 70%), radial-gradient(35% 30% at 30% 75%, rgb(180 120 255 / 0.18), transparent 70%), radial-gradient(70% 55% at 20% 10%, #3c1a5c 0%, transparent 70%), #120a1d; }
 .gig.theme-pop .gig-card { border-radius: 22px; box-shadow: 0 12px 30px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08); }
 .gig.theme-pop h3 { background: linear-gradient(90deg, #ff6fb5, #ffd36f, #6fd8ff); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; letter-spacing: 0.1em; }
 .gig.theme-pop .gig-pad { border-radius: 20px; background: linear-gradient(160deg, rgb(70 36 100 / 0.92), rgb(28 14 46 / 0.92)); }
