@@ -24,8 +24,9 @@ The installer needs nothing set up beforehand: no Docker and no database (accoun
 
 1. uses the Mac's Node.js if it is version 22 or newer, else downloads a copy for Fretwise only into `.cache/node` (from nodejs.org, checked against its checksum, no admin password);
 2. installs the app's packages;
-3. brings in `fretwise-account.tgz` if it finds one in the project folder, Downloads or Desktop (see below);
-4. builds **Fretwise.app**, with its icon, in your own Applications folder (`~/Applications`) and starts it.
+3. saves a safety copy of your progress (account, songs, captures, recordings) to `~/Fretwise backups` before changing anything, keeping the 30 newest;
+4. brings in `fretwise-account.tgz` if it finds one in the project folder, Downloads or Desktop (see below);
+5. builds **Fretwise.app**, with its icon, in your own Applications folder (`~/Applications`) and starts it.
 
 From then on, open **Fretwise** from Applications, Spotlight or the Dock. Opening it starts Fretwise and shows it in its own window, like an installed app: Chrome's app window with no tabs or address bar when Chrome is installed, else your default browser. Quitting it stops Fretwise. To keep the icon in the Dock, right-click it there and choose Options → Keep in Dock. After pulling a newer version, run `mac/install.sh` again.
 

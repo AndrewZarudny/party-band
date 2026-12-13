@@ -125,10 +125,12 @@ const AMP_SHORT: Record<AmpModel, { name: string; hint: string }> = {
 }
 
 /** Is the box doing something right now? */
-function boxOn(t: Tone, b: BoxDef): boolean {
+function boxOn(t: Tone, b: BoxDef, pedal = false): boolean {
   if (b.id === 'amp') return true
   if (!isOn(t, b.id)) return false
   if (b.id === 'cab') return t.cab
+  // A captured pedal plays whenever the overdrive box is switched on.
+  if (b.id === 'drive' && pedal) return true
   return ((t[b.main!] as number | undefined) ?? 0) > 0
 }
 
@@ -138,7 +140,8 @@ const fmt = (v: number, unit?: string) => `${Number.isInteger(v) ? v : v.toFixed
 function boxSummary(t: Tone, b: BoxDef, setup: ReturnType<typeof currentSetup>): string {
   if (b.id === 'amp') return setup.capture ? setup.capture.name : AMP_SHORT[modelOf(t)].name
   if (b.id === 'cab') return setup.capture?.gear === 'amp-cab' ? 'In the capture' : setup.ir ? setup.ir.name : boxOn(t, b) || setup.capture ? 'Built-in 4x12' : 'Off'
-  if (!boxOn(t, b)) return 'Off'
+  if (!boxOn(t, b, !!setup.pedal)) return 'Off'
+  if (b.id === 'drive' && setup.pedal) return `${setup.pedal.name} · Level ${fmt(t.driveLevel ?? 5)}`
   return b.knobs.map((kn) => `${kn.label} ${fmt((t[kn.key] as number | undefined) ?? kn.def, kn.unit)}`).join(' · ')
 }
 
@@ -172,7 +175,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
   const set = (patch: Partial<Tone>) => engine.setTone({ ...engine.tone, ...patch })
   const toggle = (b: BoxDef) => {
     if (b.id === 'amp') return
-    const on = !boxOn(t, b)
+    const on = !boxOn(t, b, !!setup.pedal)
     let next = withBlock(engine.tone, b.id, on)
     if (on && b.id === 'cab') next = { ...next, cab: true }
     else if (on && b.main && !((next[b.main] as number | undefined) ?? 0)) next = { ...next, ...b.start }
@@ -246,22 +249,23 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
         <div className="row spread">
           <h3>{box.name}</h3>
           {box.id !== 'amp' && (
-            <button className={`toggle ${boxOn(t, box) ? 'on' : ''}`} onClick={() => toggle(box)}>
-              <span className="dot" /> {boxOn(t, box) ? 'On' : 'Off'}
+            <button className={`toggle ${boxOn(t, box, !!setup.pedal) ? 'on' : ''}`} onClick={() => toggle(box)}>
+              <span className="dot" /> {boxOn(t, box, !!setup.pedal) ? 'On' : 'Off'}
             </button>
           )}
         </div>
         <p className="hint">{box.what}</p>
         {box.id === 'amp' && <AmpPicker tone={t} setup={setup} onModel={(model) => set({ model })} onError={setError} />}
         {box.id === 'cab' && <CabInfo setup={setup} onError={setError} />}
+        {box.id === 'drive' && <PedalPicker setup={setup} onError={setError} />}
         {box.knobs.length > 0 && (
-          <div className={`tm-knobs ${box.id !== 'amp' && !boxOn(t, box) ? 'dim' : ''}`}>
+          <div className={`tm-knobs ${box.id !== 'amp' && !boxOn(t, box, !!setup.pedal) ? 'dim' : ''}`}>
             {box.knobs.map((kn) => (
               <Knob
                 key={kn.key}
                 def={kn}
                 value={(t[kn.key] as number | undefined) ?? kn.def}
-                disabled={kn.key === 'gain' && !!setup.capture && setup.capture.gear !== 'pedal'}
+                disabled={(kn.key === 'gain' && !!setup.capture && setup.capture.gear !== 'pedal') || (!!setup.pedal && (kn.key === 'drive' || kn.key === 'driveTone'))}
                 onChange={(v) => {
                   // Turning a pedal's knob switches it on: you want to hear what you're changing.
                   let next: Tone = { ...engine.tone, [kn.key]: v }
@@ -357,7 +361,7 @@ function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel:
       {BOXES.map((b) => {
         // A captured amp head always gets a cab (built-in or IR); a full-rig capture has its own.
         const fixedCab = b.id === 'cab' && (setup.capture?.gear === 'amp' || setup.capture?.gear === 'amp-cab' || !!setup.ir)
-        const on = fixedCab || boxOn(tone, b)
+        const on = fixedCab || boxOn(tone, b, !!setup.pedal)
         const cls = `tm-unit unit-${b.id} box-${b.id} ${b.id === 'amp' ? 'amp-' + modelOf(tone) : ''} ${on ? 'on' : 'off'} ${props.sel === b.id ? 'sel' : ''}`
         const label = `${b.name}: ${boxSummary(tone, b, setup)}`
         return (
@@ -395,8 +399,8 @@ function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel:
                   ))}
                 </div>
                 <span className={`tm-led ${on ? 'on' : ''}`} />
-                <span className="stomp-title">{FACE[b.id]?.title}</span>
-                <span className="stomp-sub">{FACE[b.id]?.sub}</span>
+                <span className="stomp-title">{b.id === 'drive' && setup.pedal ? 'Captured' : FACE[b.id]?.title}</span>
+                <span className="stomp-sub">{b.id === 'drive' && setup.pedal ? 'real pedal' : FACE[b.id]?.sub}</span>
                 <button
                   className="tm-foot"
                   title={on ? `Turn ${b.name.toLowerCase()} off` : `Turn ${b.name.toLowerCase()} on`}
@@ -501,6 +505,46 @@ function AmpPicker(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; 
           <input type="file" accept=".nam" hidden onChange={(ev) => ev.target.files?.[0] && void importGearFile(ev.target.files[0]).catch((x) => props.onError(String(x)))} />
         </label>
       </div>
+    </div>
+  )
+}
+
+/** A real pedal (NAM capture) in the overdrive's place: the most faithful drive sound the app can make. */
+function PedalPicker(props: { setup: ReturnType<typeof currentSetup>; onError: (s: string) => void }) {
+  const caps = useCaptures().filter((c) => c.kind === 'nam')
+  const pedals = caps.filter((c) => c.gear === 'pedal')
+  const others = caps.filter((c) => c.gear !== 'pedal')
+  return (
+    <div className="tm-captures tm-pedal-cap">
+      <span className="label">Real pedal capture</span>
+      <select
+        value={props.setup.pedal?.id ?? ''}
+        onChange={(ev) => {
+          const c = caps.find((x) => x.id === ev.target.value)
+          void setGear('pedal', c ? refOf(c) : undefined).catch((x) => props.onError(String(x)))
+        }}
+      >
+        <option value="">None: built-in overdrive</option>
+        {pedals.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+        {others.length > 0 && (
+          <optgroup label="Other captures">
+            {others.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </optgroup>
+        )}
+      </select>
+      <label className="btn small">
+        Import pedal .nam
+        <input type="file" accept=".nam" hidden onChange={(ev) => ev.target.files?.[0] && void importGearFile(ev.target.files[0], true).catch((x) => props.onError(String(x)))} />
+      </label>
+      {props.setup.pedal && <span className="hint">The capture replaces Drive and Tone; Level still sets how hard it hits the amp.</span>}
     </div>
   )
 }

@@ -4065,3 +4065,6 @@ code {
 .tm-captures select {
   max-width: 360px;
 }
+.tm-pedal-cap {
+  margin-bottom: 14px;
+}

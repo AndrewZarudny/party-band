@@ -11,6 +11,7 @@ vi.mock('../engine', () => ({
       loads.push(c?.name ?? null)
     }),
     setIr: vi.fn(async () => {}),
+    setPedalCapture: vi.fn(async () => {}),
   },
 }))
 vi.mock('../../music/library', () => ({
