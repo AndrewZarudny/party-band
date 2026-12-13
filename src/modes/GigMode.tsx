@@ -18,6 +18,7 @@ import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
 import { GigFretboard } from '../gig/GigFretboard'
 import { Visualizer } from '../gig/Visualizer'
+import { PadVolume } from '../gig/PadVolume'
 import { BpmField } from '../gig/BpmField'
 import { SampleBrowser } from '../gig/SampleBrowser'
 import { AutoMix } from '../gig/AutoMixPanel'
@@ -675,6 +676,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   <button className="gig-pad-change" title={`Choose another sound for pad ${i + 1}`} onClick={() => setBrowsing(i)}>
                     Change
                   </button>
+                  {!empty && <PadVolume label={`Pad ${PAD_KEYS[i].toUpperCase()} volume`} value={p.vol} onChange={(v) => setPad(i, { vol: v })} />}
                   </div>
                 )
               })}
