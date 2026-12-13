@@ -25,6 +25,7 @@ export const SYNC_KEYS = [
   'gig-looper',
   'gig-theme',
   'gig-ideas',
+  'gig-sound-favs',
   'theory-progress',
 ]
 
@@ -36,9 +37,9 @@ export const isLiveKey = (k: string): boolean => LIVE_KEYS.includes(k)
 export const SYNC_PREFIXES = ['conv:', 'song-tone:', 'tone:', 'original-tone:', 'song-levels:', 'song-runs:']
 
 // Keys and stores that joined the account later: a browser signed in before then sends what it already has, once.
-export const LATER_KEYS = ['jam-history', 'gig-pads', 'gig-mix', 'gig-looper', 'gig-theme', 'gig-ideas']
+export const LATER_KEYS = ['jam-history', 'gig-pads', 'gig-mix', 'gig-looper', 'gig-theme', 'gig-ideas', 'gig-sound-favs']
 export const LATER_PREFIXES = ['song-runs:']
-export const KEYS_VERSION = 3
+export const KEYS_VERSION = 4
 
 // Never sent to the server (the server refuses them too).
 export const FORBIDDEN = ['fretwise-account', 'fretwise-sync', 'lessons-account', 't3k-tokens']

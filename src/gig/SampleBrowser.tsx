@@ -1,24 +1,44 @@
 // The pad's sample browser: search every built-in sound, hear it, put it on the pad. Keys: type to search,
 // ↑ ↓ move (and play), Space plays or stops, Enter puts it on the pad, Esc closes.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SOUNDS, searchSounds } from './sounds'
-import type { SoundGroup } from './sounds'
+import { searchSounds } from './sounds'
+import type { SoundFilter } from './sounds'
+import { toggleFav, useSoundFavs } from './soundFavs'
 import { PAD_KEYS, loadPadFile, onPreview, previewSound, setPadSound, stopPreview } from './pads'
 import type { PadMeta } from './pads'
 
-const GROUPS: ('All' | SoundGroup)[] = ['All', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
+const GROUPS: SoundFilter[] = ['All', 'Favorites', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
 
 export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMeta; onClose: () => void }) {
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<'All' | SoundGroup>('All')
-  const [sel, setSel] = useState(() => Math.max(0, SOUNDS.findIndex((s) => s.id === meta.sound)))
+  const favs = useSoundFavs()
+  const [group, setGroup] = useState<SoundFilter>(() => (favs.length ? 'Favorites' : 'All'))
+  const [sel, setSel] = useState(() => Math.max(0, searchSounds('', favs.length ? 'Favorites' : 'All', favs).findIndex((s) => s.id === meta.sound)))
   const [playing, setPlaying] = useState<string | null>(null)
-  const list = useMemo(() => searchSounds(query, group), [query, group])
+  // Starring a sound doesn't reorder the list under the pointer: the order is taken when the search changes.
+  const [order, setOrder] = useState(favs)
+  const list = useMemo(() => searchSounds(query, group, group === 'Favorites' ? favs : order), [query, group, favs, order])
   const at = Math.min(sel, Math.max(0, list.length - 1))
   const rows = useRef<HTMLDivElement>(null)
   const fileIn = useRef<HTMLInputElement>(null)
 
+  const box = useRef<HTMLDivElement>(null)
+  const search = useRef<HTMLInputElement>(null)
   useEffect(() => onPreview(setPlaying), [])
+  // A key pressed with the focus outside the popup (after clicking a row, say) still belongs to it: Esc closes,
+  // anything else goes back to the search box. Never to the pads or the looper behind.
+  useEffect(() => {
+    const h = (ev: KeyboardEvent) => {
+      if (box.current?.contains(ev.target as Node)) return
+      ev.stopPropagation()
+      if (ev.key === 'Escape') {
+        ev.preventDefault()
+        onClose()
+      } else search.current?.focus()
+    }
+    window.addEventListener('keydown', h, true)
+    return () => window.removeEventListener('keydown', h, true)
+  }, [onClose])
   useEffect(() => () => stopPreview(), [])
   // Keep the chosen row in view.
   useEffect(() => {
@@ -40,6 +60,8 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
   return (
     <div className="gig-modal-back" onPointerDown={(ev) => ev.target === ev.currentTarget && onClose()}>
       <div
+        ref={box}
+        tabIndex={-1}
         className="gig-modal gig-browser"
         role="dialog"
         aria-modal="true"
@@ -56,6 +78,9 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           } else if (ev.key === 'Enter' && list[at]) {
             ev.preventDefault()
             choose(list[at].id)
+          } else if ((ev.key === 'f' || ev.key === 'F') && (ev.target as HTMLElement).tagName !== 'INPUT' && list[at]) {
+            ev.preventDefault()
+            toggleFav(list[at].id)
           } else if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'INPUT' && list[at]) {
             ev.preventDefault()
             void previewSound(list[at].id, meta.pitch ?? 0)
@@ -71,12 +96,14 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           </button>
         </div>
         <input
+          ref={search}
           className="gig-browser-search"
           autoFocus
           placeholder="Search sounds: bell, choir, riser, C major, loop…"
           value={query}
           onChange={(ev) => {
             setQuery(ev.target.value)
+            setOrder(favs)
             setSel(0)
           }}
         />
@@ -87,16 +114,22 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               className={`btn small ${group === g ? 'on' : ''}`}
               onClick={() => {
                 setGroup(g)
+                setOrder(favs)
                 setSel(0)
               }}
             >
-              {g}
-              <span className="gig-browser-n">{searchSounds(query, g).length}</span>
+              {g === 'Favorites' ? '★ Favorites' : g}
+              <span className="gig-browser-n">{searchSounds(query, g, favs).length}</span>
             </button>
           ))}
         </div>
         <div className="gig-browser-list" ref={rows} role="listbox" aria-label="Sounds">
-          {list.length === 0 && <p className="hint">Nothing matches “{query}”. Try another word, or All.</p>}
+          {list.length === 0 &&
+            (group === 'Favorites' && !query ? (
+              <p className="hint">No favorites yet. Press ☆ on any sound (or F) to star it; they show here and first everywhere.</p>
+            ) : (
+              <p className="hint">Nothing matches “{query}”. Try another word, or All.</p>
+            ))}
           {list.map((s, i) => (
             <div
               key={s.id}
@@ -121,6 +154,17 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               >
                 {playing === s.id ? '■' : '▶'}
               </button>
+              <button
+                className={`gig-browser-star ${favs.includes(s.id) ? 'on' : ''}`}
+                aria-label={favs.includes(s.id) ? `Unstar ${s.name}` : `Star ${s.name}`}
+                title={favs.includes(s.id) ? 'Remove from favorites' : 'Add to favorites'}
+                onClick={(ev) => {
+                  ev.stopPropagation()
+                  toggleFav(s.id)
+                }}
+              >
+                {favs.includes(s.id) ? '★' : '☆'}
+              </button>
               <span className="gig-browser-name">
                 {s.name}
                 {meta.sound === s.id && <span className="gig-browser-tag">on this pad</span>}
@@ -142,7 +186,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           ))}
         </div>
         <div className="gig-browser-foot">
-          <span className="hint">↑ ↓ move and play · Space play/stop · Enter use · Esc close</span>
+          <span className="hint">↑ ↓ move and play · Space play/stop · F star · Enter use · Esc close</span>
           <button className="btn small" onClick={() => fileIn.current?.click()}>
             Load your own file…
           </button>
