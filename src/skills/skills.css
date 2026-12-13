@@ -514,3 +514,98 @@
   padding-left: 22px;
   line-height: 1.45;
 }
+
+/* Ear training: what to play, in words */
+.lessons .sk-task {
+  color: var(--text);
+}
+.lessons .sk-howto {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: left;
+}
+.lessons .sk-slots li .sk-slot-note {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--muted, var(--text));
+}
+.lessons .sk-slots li.lit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+  transform: scale(1.06);
+}
+.lessons .sk-slots li {
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+/* Ear training, open-string level: six big strings instead of a fretboard */
+.lessons .sk-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+.lessons .sk-open-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.lessons button.sk-open-row {
+  cursor: pointer;
+}
+.lessons button.sk-open-row:hover {
+  border-color: var(--text);
+}
+.lessons .sk-open-name {
+  flex: none;
+  width: 92px;
+  font-weight: 700;
+}
+.lessons .sk-open-line {
+  flex: 1;
+  background: var(--muted, var(--text));
+  border-radius: 2px;
+}
+.lessons .sk-open-tag {
+  flex: none;
+  font-size: var(--fs-sm);
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--text);
+}
+.lessons .sk-open-tag.num {
+  border-style: solid;
+  font-weight: 700;
+}
+.lessons .sk-open-row.first {
+  border-style: dashed;
+  border-color: var(--text);
+}
+.lessons .sk-open-row.ok {
+  border-color: var(--played);
+  box-shadow: inset 4px 0 0 var(--played);
+}
+.lessons .sk-open-row.miss {
+  border-color: var(--root);
+  box-shadow: inset 4px 0 0 var(--root);
+}
+.lessons .sk-open-row.lit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.lessons .sk-actions .ls-btn.primary kbd {
+  color: inherit;
+  border-color: currentColor;
+  opacity: 0.8;
+}

@@ -7,7 +7,7 @@ import { Fretboard } from '../../components/Fretboard'
 import type { FretPos } from '../../music/theory'
 import { midiName, noteName } from '../../music/theory'
 import type { Grade, Mark } from '../ear'
-import { gradePhrase, licksFrom, makePhrase, nextLength, poolFor } from '../ear'
+import { OPEN, allOpen, describeAnswer, direction, gradePhrase, licksFrom, makePhrase, nextLength, placeShort, poolFor, taskLine } from '../ear'
 import { madeLessons } from '../../lessons/data'
 import { buildChart } from '../../lessons/charts'
 import { dailyBest } from '../data'
@@ -20,10 +20,18 @@ const PHRASES = 8
 const NOTE_GAP = 0.8 // seconds between phrase notes
 const SETTLE_MS = 350 // after the phrase, before listening (the last note rings in a mic)
 const ANSWER_MS = 8000 // waiting this long after the last note played ends the answer
+const NEXT_AFTER_PASS_MS = 1400 // a right answer moves on by itself; a wrong one waits for Next
+const ANSWER_AFTER_MISS_MS = 700 // a wrong answer plays the right one once by itself
 
 type Phase = 'idle' | 'listen' | 'answer' | 'graded'
+/** What is sounding now, note by note: the call, the right answer after a miss, or the player's own notes. */
+type Sounding = { who: 'call' | 'answer' | 'mine'; i: number } | null
 
-const MARK_TEXT: Record<Mark, string> = { ok: 'right', octave: 'wrong octave', miss: 'wrong' }
+const MARK_TEXT: Record<Mark, string> = {
+  ok: 'right',
+  octave: 'wrong octave',
+  miss: 'wrong',
+}
 
 /** Each slot's result as a shape too, not only a colour: a tick, "8va", or a cross. */
 function SlotMark({ m }: { m: Mark }) {
@@ -33,6 +41,12 @@ function SlotMark({ m }: { m: Mark }) {
       <path d={m === 'ok' ? 'M2 6.5 5 9.5 10 3' : 'M3 3l6 6M9 3 3 9'} />
     </svg>
   )
+}
+
+/** A played pitch in the phrase's own terms: where it is in the notes on offer (an open string, a fret in the box), else the note. */
+function playedName(midi: number, pool: FretPos[]): string {
+  const at = pool.find((o) => o.midi === midi)
+  return at ? placeShort(at) : noteName(midi)
 }
 
 export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () => void }) {
@@ -51,10 +65,12 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
   const [longest, setLongest] = useState(0)
   const [done, setDone] = useState<RoundSummary | null>(null)
   const [stats, setStats] = useState(loadStats)
+  const [sounding, setSounding] = useState<Sounding>(null)
+  const [hint, setHint] = useState(false) // higher or lower, shown under each note after the first
   const voice = useRef<LeadVoice | null>(null)
   const listenFrom = useRef(0)
   const timers = useRef<number[]>([])
-  const replayed = useRef(false) // this phrase was heard again: not a first attempt
+  const replayed = useRef(false) // this phrase was heard again (or hinted): not a first attempt
   const firstOk = useRef(0) // phrases echoed right at the first attempt this round
 
   const running = phase !== 'idle'
@@ -75,16 +91,30 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
     [],
   )
 
-  const playPhrase = async (p: FretPos[]) => {
+  /** Plays the notes, marking each one as it sounds. Returns how long it takes, in ms. */
+  const sound = async (midis: number[], who: NonNullable<Sounding>['who']) => {
     const ctx = await engine.ensureContext()
     voice.current ??= new LeadVoice(ctx)
+    voice.current.stopAll()
     const t0 = ctx.currentTime + 0.1
-    p.forEach((n, i) => voice.current?.note(t0 + i * NOTE_GAP, n.midi, NOTE_GAP * 0.9))
-    const ms = (0.1 + p.length * NOTE_GAP) * 1000
-    setPhase('listen')
-    // eslint-disable-next-line react-hooks/purity -- runs in an async handler after an await, never during render
-    listenFrom.current = performance.now() + ms + SETTLE_MS
+    midis.forEach((m, i) => {
+      voice.current?.note(t0 + i * NOTE_GAP, m, NOTE_GAP * 0.9)
+      later(() => setSounding({ who, i }), (0.1 + i * NOTE_GAP) * 1000)
+    })
+    const ms = (0.1 + midis.length * NOTE_GAP) * 1000
+    later(() => setSounding(null), ms)
+    return ms
+  }
+
+  const playPhrase = async (p: FretPos[]) => {
     clearTimers()
+    setPhase('listen')
+    const ms = await sound(
+      p.map((n) => n.midi),
+      'call',
+    )
+
+    listenFrom.current = performance.now() + ms + SETTLE_MS
     later(() => setPhase('answer'), ms)
   }
 
@@ -95,6 +125,12 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
     void playPhrase(phrase)
   }
 
+  const showHint = () => {
+    if (phase !== 'answer' || hint) return
+    replayed.current = true
+    setHint(true)
+  }
+
   const newPhrase = (length: number) => {
     const lick = fromSongs ? songLick(length) : null
     setLickFrom(lick?.title ?? null)
@@ -103,6 +139,7 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
     setPhrase(p)
     setPlayed([])
     setGrade(null)
+    setHint(false)
     void playPhrase(p)
   }
 
@@ -135,6 +172,15 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
     })
   }
 
+  // After a result: the next phrase, or the end of the round. The state was brought up to date by judge.
+  const next = () => {
+    clearTimers()
+    voice.current?.stopAll()
+    setSounding(null)
+    if (count >= PHRASES) finish(len, passes, longest)
+    else newPhrase(len)
+  }
+
   const judge = (notes: number[]) => {
     clearTimers()
     const g = gradePhrase(
@@ -153,17 +199,31 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
     setLongest(lg)
     setStreak(n.streak)
     setLen(n.len)
-    later(() => (c >= PHRASES ? finish(n.len, ps, lg) : newPhrase(n.len)), g.pass ? 1400 : 2600)
+    // Right: on to the next. Wrong: hear the right answer once, then stay until Next.
+    if (g.pass) later(() => (c >= PHRASES ? finish(n.len, ps, lg) : newPhrase(n.len)), NEXT_AFTER_PASS_MS)
+    else later(() => void playAnswer(), ANSWER_AFTER_MISS_MS)
+  }
+
+  const playAnswer = () => {
+    clearTimers()
+    return sound(
+      phrase.map((p) => p.midi),
+      'answer',
+    )
+  }
+  const playMine = () => {
+    if (!played.length) return
+    clearTimers()
+    void sound(played, 'mine')
   }
 
   const add = (midi: number) => {
-    // eslint-disable-next-line react-hooks/purity -- runs in a note/click handler, never during render
     if (phase !== 'answer' || performance.now() < listenFrom.current) return
-    const next = [...played, midi]
-    setPlayed(next)
+    const nextPlayed = [...played, midi]
+    setPlayed(nextPlayed)
     clearTimers()
-    if (next.length >= phrase.length) judge(next)
-    else later(() => judge(next), ANSWER_MS)
+    if (nextPlayed.length >= phrase.length) judge(nextPlayed)
+    else later(() => judge(nextPlayed), ANSWER_MS)
   }
 
   useGuitar(phase === 'answer' && !keyboard, { note: add })
@@ -171,22 +231,43 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
   const showMe = () => {
     if (phase === 'answer') judge(played)
   }
+  const waiting = phase === 'graded' && grade !== null && !grade.pass
   useKeys(running, (k) => {
-    if (phase === 'answer' && k === 'x') showMe()
-    else if (k === 'r' && phase === 'answer') replay()
+    if (phase === 'answer') {
+      if (k === 'x') showMe()
+      else if (k === 'r') replay()
+      else if (k === 'h') showHint()
+    } else if (waiting) {
+      if (k === ' ' || k === 'n') next()
+      else if (k === 'a') void playAnswer()
+      else if (k === 'm') playMine()
+    }
   })
 
+  const open = allOpen(phrase.length ? phrase : poolFor(len))
   // From a song the notes can be anywhere: the pad offers the phrase's own notes, the board shows its frets.
   const pool = lickFrom ? [...new Map(phrase.map((x) => [x.midi, x])).values()].sort((a, b) => a.midi - b.midi) : poolFor(phrase.length || len)
-  const maxFret = Math.max(8, ...phrase.map((x) => x.fret + 1))
+  const frets = pool.map((x) => x.fret)
+  const boxFrom = Math.max(1, Math.min(...frets))
+  const boxTo = Math.max(...frets)
+  const maxFret = Math.max(8, boxTo + 1)
   const markers: Marker[] = []
   if (phase === 'graded' && grade)
-    phrase.forEach((p, i) => markers.push({ ...p, kind: grade.marks[i] === 'ok' ? 'box' : 'upcoming', label: String(i + 1) }))
+    phrase.forEach((p, i) =>
+      markers.push({
+        ...p,
+        kind: sounding?.who === 'answer' && sounding.i === i ? 'next' : grade.marks[i] === 'ok' ? 'box' : 'upcoming',
+        label: String(i + 1),
+      }),
+    )
   else if (running) {
     pool.forEach((p) => markers.push({ ...p, kind: 'scale' }))
     // The first note is given: the ear's job is the steps from it, as when you pick up a lick by ear from a known note.
     if (phrase[0]) markers.push({ ...phrase[0], kind: 'box', label: '1' })
   }
+
+  const task = taskLine(phrase)
+  const litSlot = sounding ? sounding.i : null
 
   return (
     <section className="sk-game" aria-labelledby="sk-game-h">
@@ -211,7 +292,24 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
       ) : (
         <>
           <div className="sk-prompt" aria-live="polite">
-            {phase === 'idle' && <p>Phrases start on the open strings, then move to the A minor pentatonic box at the 5th fret.</p>}
+            {phase === 'idle' && (
+              <div className="sk-howto">
+                <p>
+                  <b>How it works.</b> The app plays a few notes. The first one is shown: play it, then play the rest the way you heard them.
+                </p>
+                <p className="ls-muted">
+                  Next round: <b>{len} notes</b>
+                  {fromSongs
+                    ? ', from your songs.'
+                    : open
+                      ? ', open strings only (no fretting).'
+                      : ', in the A minor pentatonic box at the 5th fret.'}{' '}
+                  {open && !fromSongs
+                    ? 'Two right in a row adds a note; from 3 notes on, the notes move to the box at the 5th fret.'
+                    : 'Two right in a row adds a note.'}
+                </p>
+              </div>
+            )}
             {phase === 'listen' && (
               <p>
                 <b className="sk-big">Listen</b> · {phrase.length} notes
@@ -219,14 +317,17 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
             )}
             {phase === 'answer' && (
               <p>
-                <b className="sk-big">Your turn</b> · {played.length} of {phrase.length}
+                <b className="sk-big">Your turn</b> · {played.length} of {phrase.length} played
               </p>
             )}
+            {(phase === 'listen' || phase === 'answer') && <p className="sk-task">{task}</p>}
             {phase === 'graded' && grade && (
-              <p>
-                <b className="sk-big">{grade.pass ? 'Right' : grade.orderOnly ? 'Right notes, wrong order' : 'Not quite'}</b>
-                {!grade.pass && <span className="ls-muted"> · it was {phrase.map((p) => midiName(p.midi)).join(' ')}</span>}
-              </p>
+              <>
+                <p>
+                  <b className="sk-big">{grade.pass ? 'Right' : grade.orderOnly ? 'Right notes, wrong order' : 'Not quite'}</b>
+                </p>
+                <p className="sk-task">It was {describeAnswer(phrase)}.</p>
+              </>
             )}
             {running && (
               <p className="ls-muted ls-num">
@@ -236,28 +337,49 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
           </div>
           {phase !== 'idle' && (
             <ol className="sk-slots" aria-label="Your notes">
-              {phrase.map((_, i) => {
+              {phrase.map((p, i) => {
                 const m = grade?.marks[i]
-                const got = played[i] !== undefined ? noteName(played[i]) : null
-                const hint = i === 0 && !got ? midiName(phrase[0].midi) : null
-                const label = `Note ${i + 1}: ${got ?? (hint ? `starts on ${hint}` : 'not played')}${m ? `, ${MARK_TEXT[m]}` : ''}`
+                const got = played[i] !== undefined ? playedName(played[i], pool) : null
+                const first = i === 0 && !got && phase !== 'graded'
+                const label = `Note ${i + 1}: ${got ?? (first ? `play ${placeShort(p)}` : 'not played')}${m ? `, ${MARK_TEXT[m]}` : ''}`
+                const dir = i > 0 && hint && phase === 'answer' ? direction(phrase[i - 1].midi, p.midi) : null
+                const cls = [m ?? (i < played.length ? 'got' : first ? 'hint' : ''), litSlot === i ? 'lit' : ''].filter(Boolean).join(' ')
                 return (
-                  <li key={i} className={m ?? (i < played.length ? 'got' : hint ? 'hint' : '')} aria-label={label}>
-                    <span aria-hidden>{got ?? hint ?? '·'}</span>
+                  <li key={i} className={cls} aria-label={label}>
+                    <span aria-hidden>{got ?? (first ? placeShort(p) : phase === 'graded' ? '–' : '?')}</span>
+                    {first && <small className="sk-slot-note">play this too</small>}
+                    {dir && <small className="sk-slot-note">{dir === 'higher' ? '↑ higher' : dir === 'lower' ? '↓ lower' : '= same'}</small>}
                     {m && <SlotMark m={m} />}
                   </li>
                 )
               })}
             </ol>
           )}
-          <div className="sk-board">
-            <Fretboard markers={markers} maxFret={maxFret} />
-          </div>
-          {phase === 'answer' && keyboard && (
+          {open && !(phase === 'idle' && fromSongs) ? (
+            <OpenStrings
+              first={phase !== 'graded' ? phrase[0]?.string : undefined}
+              answer={
+                phase === 'graded' && grade
+                  ? phrase.map((p, i) => ({
+                      string: p.string,
+                      n: i + 1,
+                      ok: grade.marks[i] === 'ok',
+                    }))
+                  : []
+              }
+              lit={sounding?.who === 'answer' ? phrase[sounding.i]?.string : undefined}
+              onPick={phase === 'answer' && keyboard ? (s) => add(OPEN[s].midi) : undefined}
+            />
+          ) : (
+            <div className="sk-board">
+              <Fretboard markers={markers} maxFret={maxFret} highlightFrom={boxFrom} highlightTo={boxTo} />
+            </div>
+          )}
+          {phase === 'answer' && keyboard && !open && (
             <div className="sk-pad" role="group" aria-label="Notes to play">
               {pool.map((p) => (
-                <button key={p.midi} className="ls-btn small" onClick={() => add(p.midi)}>
-                  {midiName(p.midi)}
+                <button key={p.midi} className="ls-btn small" onClick={() => add(p.midi)} title={midiName(p.midi)}>
+                  {placeShort(p)}
                 </button>
               ))}
             </div>
@@ -267,11 +389,28 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
               <button className="ls-btn primary big" onClick={start} autoFocus data-pedal="go">
                 Start
               </button>
+            ) : waiting ? (
+              <>
+                <button className="ls-btn ghost" onClick={() => void playAnswer()}>
+                  Play the answer <kbd>A</kbd>
+                </button>
+                <button className="ls-btn ghost" onClick={playMine} disabled={!played.length}>
+                  Play mine <kbd>M</kbd>
+                </button>
+                <button className="ls-btn primary" onClick={next} data-pedal="go">
+                  {count >= PHRASES ? 'See the round' : 'Next'} <kbd>Space</kbd>
+                </button>
+              </>
             ) : (
               <>
                 <button className="ls-btn ghost" onClick={replay} disabled={phase !== 'answer'}>
                   Hear it again <kbd>R</kbd>
                 </button>
+                {phrase.length > 1 && (
+                  <button className="ls-btn ghost" onClick={showHint} disabled={phase !== 'answer' || hint}>
+                    Higher or lower? <kbd>H</kbd>
+                  </button>
+                )}
                 <button className="ls-btn ghost" onClick={showMe} disabled={phase !== 'answer'}>
                   Show me <kbd>X</kbd>
                 </button>
@@ -279,12 +418,72 @@ export function EarGame({ keyboard, onBack }: { keyboard: boolean; onBack: () =>
             )}
           </div>
           <p className="ls-caption">
-            The first note is shown (1 on the board); find the rest by ear, starting from it.{' '}
-            {keyboard ? 'No guitar: click the notes in order.' : 'Pick each note clearly; the exact octave counts.'} Stuck? Show me gives the answer.
+            {keyboard
+              ? open
+                ? 'No guitar: click the strings in order.'
+                : 'No guitar: click the notes in order.'
+              : 'Pick each note clearly; the exact octave counts.'}{' '}
+            Hear it again and the higher-or-lower hint are fine to use; that phrase just doesn't count as a first try. Stuck? Show me gives the
+            answer.
           </p>
         </>
       )}
     </section>
+  )
+}
+
+const STRING_LABEL = ['6 · low E', '5 · A', '4 · D', '3 · G', '2 · B', '1 · high E']
+
+/**
+ * The open-string level: six big strings instead of a fretboard nobody frets on. High E on top, as on the
+ * fretboard and in tab. Click a string to answer when there is no guitar.
+ */
+function OpenStrings({
+  first,
+  answer,
+  lit,
+  onPick,
+}: {
+  first?: number
+  answer: { string: number; n: number; ok: boolean }[]
+  lit?: number
+  onPick?: (s: number) => void
+}) {
+  return (
+    <div className="sk-open" role="group" aria-label="Open strings">
+      {[5, 4, 3, 2, 1, 0].map((s) => {
+        const marks = answer.filter((a) => a.string === s)
+        const cls = [
+          'sk-open-row',
+          s === first ? 'first' : '',
+          marks.length ? (marks.every((a) => a.ok) ? 'ok' : 'miss') : '',
+          lit === s ? 'lit' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+        const body = (
+          <>
+            <span className="sk-open-name">{STRING_LABEL[s]}</span>
+            <span className="sk-open-line" style={{ height: `${1 + (5 - s) * 0.5}px` }} aria-hidden />
+            {s === first && <span className="sk-open-tag">start here</span>}
+            {marks.map((a) => (
+              <span key={a.n} className="sk-open-tag num">
+                {a.n}
+              </span>
+            ))}
+          </>
+        )
+        return onPick ? (
+          <button key={s} className={cls} onClick={() => onPick(s)}>
+            {body}
+          </button>
+        ) : (
+          <div key={s} className={cls}>
+            {body}
+          </div>
+        )
+      })}
+    </div>
   )
 }
 

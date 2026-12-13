@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SkillStats } from '../data'
 import { dailyBest, emptyStats, fretTimeRows, lowerBetter, mergeStatsRaw, parseStats, record, skillXp } from '../data'
-import { MAX_LEN, MIN_LEN, gradePhrase, licksFrom, nextLength } from '../ear'
+import { MAX_LEN, MIN_LEN, describeAnswer, direction, gradePhrase, licksFrom, nextLength, placeLong, placeName, placeShort, taskLine } from '../ear'
 import { STANDARD_TUNING } from '../../music/theory'
 import { barDrifts, cycleOk, STEADY_MS } from '../clock'
 import { widenAfter } from '../fret'
@@ -136,7 +136,13 @@ describe('mergeStatsRaw', () => {
   })
 
   it('parseStats clamps levels and drops bad entries', () => {
-    const s = parseStats(JSON.stringify({ levels: { fretMax: 8, clockGap: 9, earLen: 1 }, history: [entry('a', 1), { id: 'b', game: 'nope', at: 1 }], best: { find: 'x' } }))
+    const s = parseStats(
+      JSON.stringify({
+        levels: { fretMax: 8, clockGap: 9, earLen: 1 },
+        history: [entry('a', 1), { id: 'b', game: 'nope', at: 1 }],
+        best: { find: 'x' },
+      }),
+    )
     expect(s.levels).toEqual({ fretMax: 5, clockGap: 4, earLen: 2 })
     expect(s.history.map((e) => e.id)).toEqual(['a'])
     expect(s.best).toEqual({})
@@ -160,7 +166,10 @@ describe('record and dailyBest', () => {
 
   it('dailyBest gives one point per day, oldest first', () => {
     const day = (d: number, h: number) => new Date(2026, 10, d, h).getTime()
-    const s = { ...emptyStats(), history: [entry('1', day(4, 10), 'clock', 30), entry('2', day(4, 18), 'clock', 20), entry('3', day(3, 10), 'clock', 50)] }
+    const s = {
+      ...emptyStats(),
+      history: [entry('1', day(4, 10), 'clock', 30), entry('2', day(4, 18), 'clock', 20), entry('3', day(3, 10), 'clock', 50)],
+    }
     expect(dailyBest(s, 'clock')).toEqual([
       { day: '2026-11-03', score: 50 },
       { day: '2026-11-04', score: 20 },
@@ -222,5 +231,28 @@ describe('ear training licks from your songs', () => {
   it('a drop-tuned part leaves its low string out; one note repeated is no lick', () => {
     expect(licksFrom([n(0, 3, 0), n(1, 5, 0.5), n(1, 7, 1)], 3, true)).toEqual([])
     expect(licksFrom([n(2, 5, 0), n(2, 5, 0.5), n(2, 5, 1)], 3)).toEqual([])
+  })
+})
+
+describe('ear training words', () => {
+  const D = { string: 2, fret: 0, midi: 50 }
+  const A = { string: 1, fret: 0, midi: 45 }
+  const B = { string: 4, fret: 0, midi: 59 }
+  const G7 = { string: 3, fret: 7, midi: 62 }
+  it('names open strings and frets, not octave numbers', () => {
+    expect(placeName(D)).toBe('open D')
+    expect(placeLong(D)).toBe('open D string (4th)')
+    expect(placeName(G7)).toBe('G string, fret 7')
+    expect(placeShort(G7)).toBe('G 7')
+  })
+  it('says the task in one line', () => {
+    expect(taskLine([D, A])).toBe('Play 2 open strings, no fretting: start on the open D string (4th), then the one you heard next.')
+    expect(taskLine([G7, D, A])).toBe('Play 3 notes: start on the G string, fret 7, then the ones you heard next.')
+  })
+  it('describes the answer with how far it moved', () => {
+    expect(describeAnswer([D, A])).toBe('open D, then open A (one string lower)')
+    expect(describeAnswer([A, B])).toBe('open A, then open B (3 strings higher)')
+    expect(describeAnswer([D, G7])).toBe('open D, then G string, fret 7 (higher)')
+    expect(direction(50, 45)).toBe('lower')
   })
 })

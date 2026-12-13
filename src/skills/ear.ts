@@ -2,11 +2,26 @@
 import type { FretPos } from '../music/theory'
 import { STANDARD_TUNING, pc } from '../music/theory'
 
-export const OPEN: FretPos[] = STANDARD_TUNING.map((m, s) => ({ string: s, fret: 0, midi: m }))
+export const OPEN: FretPos[] = STANDARD_TUNING.map((m, s) => ({
+  string: s,
+  fret: 0,
+  midi: m,
+}))
 
 // A minor pentatonic, box 1 (frets 5–8), low to high.
 export const BOX1: FretPos[] = [
-  [0, 5], [0, 8], [1, 5], [1, 7], [2, 5], [2, 7], [3, 5], [3, 7], [4, 5], [4, 8], [5, 5], [5, 8],
+  [0, 5],
+  [0, 8],
+  [1, 5],
+  [1, 7],
+  [2, 5],
+  [2, 7],
+  [3, 5],
+  [3, 7],
+  [4, 5],
+  [4, 8],
+  [5, 5],
+  [5, 8],
 ].map(([s, f]) => ({ string: s, fret: f, midi: STANDARD_TUNING[s] + f }))
 
 export const MIN_LEN = 2
@@ -84,7 +99,66 @@ export function licksFrom(notes: SongNote[], len: number, skipLowString = false)
     const key = w.map((n) => n.midi).join(',')
     if (seen.has(key)) continue
     seen.add(key)
-    out.push(w.map((n) => ({ string: n.string, fret: n.fret, midi: STANDARD_TUNING[n.string] + n.fret })))
+    out.push(
+      w.map((n) => ({
+        string: n.string,
+        fret: n.fret,
+        midi: STANDARD_TUNING[n.string] + n.fret,
+      })),
+    )
   }
   return out
+}
+
+// ---- Words for the screen: strings and frets, not octave numbers -------------------------------------
+
+const STRING_NAME = ['low E', 'A', 'D', 'G', 'B', 'high E'] // index 0 = low E
+const STRING_NO = ['6th', '5th', '4th', '3rd', '2nd', '1st']
+
+/** "open D" or "D string, fret 7": where the note is, in a player's words. */
+export function placeName(p: FretPos): string {
+  return p.fret === 0 ? `open ${STRING_NAME[p.string]}` : `${STRING_NAME[p.string]} string, fret ${p.fret}`
+}
+
+/** "open D string (4th)": the longer form, for the first note. */
+export function placeLong(p: FretPos): string {
+  return p.fret === 0 ? `open ${STRING_NAME[p.string]} string (${STRING_NO[p.string]})` : placeName(p)
+}
+
+/** Short enough for an answer slot: "open D", "D 7". */
+export function placeShort(p: FretPos): string {
+  return p.fret === 0 ? `open ${STRING_NAME[p.string]}` : `${STRING_NAME[p.string]} ${p.fret}`
+}
+
+export const allOpen = (ps: FretPos[]) => ps.length > 0 && ps.every((p) => p.fret === 0)
+
+/** What the player has to do, in one line. */
+export function taskLine(phrase: FretPos[]): string {
+  if (!phrase.length) return ''
+  const n = phrase.length
+  const first = placeLong(phrase[0])
+  if (allOpen(phrase)) return `Play ${n} open strings, no fretting: start on the ${first}, then the ${n === 2 ? 'one' : 'ones'} you heard next.`
+  return `Play ${n} notes: start on the ${first}, then the ${n === 2 ? 'one' : 'ones'} you heard next.`
+}
+
+/** Up or down from one note to the next. */
+export function direction(a: number, b: number): 'higher' | 'lower' | 'same' {
+  return b > a ? 'higher' : b < a ? 'lower' : 'same'
+}
+
+/** How the answer moved, e.g. "open D, then open A (one string lower)". */
+export function describeAnswer(phrase: FretPos[]): string {
+  return phrase
+    .map((p, i) => {
+      if (i === 0) return placeName(p)
+      const prev = phrase[i - 1]
+      const dir = direction(prev.midi, p.midi)
+      let how: string = dir
+      if (p.fret === 0 && prev.fret === 0) {
+        const d = Math.abs(p.string - prev.string)
+        how = `${d === 1 ? 'one string' : `${d} strings`} ${dir}`
+      }
+      return `then ${placeName(p)} (${how})`
+    })
+    .join(', ')
 }
