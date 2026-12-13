@@ -19,7 +19,7 @@ fail() {
 [ "$(uname -s)" = "Darwin" ] || fail "This installer is for macOS. On other systems: npm install, then npm run dev."
 
 # ---- 1. Node.js ----------------------------------------------------------------------
-step "1/4  Node.js"
+step "1/5  Node.js"
 if node_ok; then
   echo "Using Node $(node -v) from $(command -v node)."
 else
@@ -43,11 +43,25 @@ else
 fi
 
 # ---- 2. The app's packages -------------------------------------------------------------
-step "2/4  Fretwise's packages"
+step "2/5  Fretwise's packages"
 npm install --no-fund --no-audit || fail "Installing the packages failed. Check the internet connection and run this again."
 
-# ---- 3. An account moved from another computer ------------------------------------------
-step "3/4  Your account"
+# ---- 3. A safety copy of your progress, before anything changes ----------------------------
+step "3/5  Safety copy of your progress"
+if [ -e .cache/accounts.json ]; then
+  backups="$HOME/Fretwise backups"
+  mkdir -p "$backups"
+  copy="$backups/fretwise-account-$(date +%Y%m%d-%H%M%S).tgz"
+  node scripts/export-account.mjs "$copy" >/dev/null 2>&1 || fail "Couldn't make a safety copy of your progress, so nothing was changed. Run this again; if it keeps failing, ask for help before updating."
+  echo "Saved $copy"
+  # Keep the 30 newest copies.
+  ls -1t "$backups"/fretwise-account-*.tgz 2>/dev/null | tail -n +31 | while IFS= read -r old; do rm -f "$old"; done
+else
+  echo "No progress on this Mac yet: nothing to copy."
+fi
+
+# ---- 4. An account moved from another computer ------------------------------------------
+step "4/5  Your account"
 if [ -e .cache/accounts.json ]; then
   echo "This Mac already has Fretwise accounts: left as they are."
 else
@@ -70,7 +84,7 @@ else
 fi
 
 # ---- 4. Fretwise.app -------------------------------------------------------------------
-step "4/4  The Fretwise app"
+step "5/5  The Fretwise app"
 apps="$HOME/Applications"
 app="$apps/Fretwise.app"
 mkdir -p "$apps"

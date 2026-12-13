@@ -4,7 +4,7 @@ import { AMP_MODELS, isOn, liveTone, modelOf, presetByName } from './tone'
 import { createOctaveDown } from './octave'
 import { freqToMidiFloat } from '../music/theory'
 import { loadHearAmp, saveHearAmp } from './hearAmp'
-import type { NamModelInfo, NamNode } from 'neural-amp-modeler-wasm/engine'
+import type { NamEngine, NamModelInfo, NamNode } from 'neural-amp-modeler-wasm/engine'
 
 /** What a NAM capture models: a pedal goes before the amp sim, an amp replaces it. */
 export type CaptureKind = 'amp' | 'amp-cab' | 'pedal'
@@ -205,6 +205,11 @@ export class GuitarEngine {
   private odIn!: GainNode
   private odTone!: BiquadFilterNode
   private odOut!: GainNode
+  // A captured pedal (NAM) in the overdrive's place, on its own neural model.
+  private stompIn!: GainNode
+  private stompOut!: GainNode
+  private stompNam: NamNode | null = null
+  pedalCapture: string | null = null
   // Real-amp captures (NAM) and cabinet impulse responses.
   private ampIn!: GainNode
   private octDry!: GainNode
@@ -543,10 +548,14 @@ export class GuitarEngine {
     set(this.comp.ratio, 2 + comp)
     // Overdrive pedal: mid-humped clipping, a tone knob, and a level that can push the amp harder.
     const od = Math.max(0, Math.min(10, t.drive ?? 0))
-    set(this.odDry.gain, od > 0 ? 0 : 1)
+    // A captured pedal takes the overdrive's place while the box is on; its Level knob still sets the output.
+    const stomp = !!this.pedalCapture && isOn(this.tone, 'drive')
+    set(this.stompIn.gain, stomp ? 1 : 0)
+    set(this.stompOut.gain, stomp ? Math.pow((t.driveLevel ?? 5) / 5, 1.5) : 0)
+    set(this.odDry.gain, od > 0 || stomp ? 0 : 1)
     set(this.odIn.gain, dbToGain(6 + od * 3.6))
     set(this.odTone.frequency, 900 + (t.driveTone ?? 5) * 450)
-    set(this.odOut.gain, od > 0 ? 0.17 * Math.pow((t.driveLevel ?? 5) / 5, 1.5) : 0)
+    set(this.odOut.gain, od > 0 && !stomp ? 0.17 * Math.pow((t.driveLevel ?? 5) / 5, 1.5) : 0)
     if (model.asym !== this.curveAsym) {
       this.curveAsym = model.asym
       this.shaper.curve = softClipCurve(model.asym)
@@ -605,9 +614,7 @@ export class GuitarEngine {
       return undefined
     }
     if (!this.nam) {
-      const { NamEngine } = await import('neural-amp-modeler-wasm/engine')
-      const eng = await NamEngine.attach(ctx)
-      this.nam = await eng.createNode()
+      this.nam = await (await this.namEngine(ctx)).createNode()
       this.namIn.connect(this.nam)
       this.nam.connect(this.namToAmp)
       this.nam.connect(this.namToTone)
@@ -617,6 +624,31 @@ export class GuitarEngine {
     this.applyRouting()
     this.state.emit()
     return info
+  }
+
+  /** One NAM engine per audio context, shared by the amp and pedal captures (each node has its own model). */
+  private namEngineP: Promise<NamEngine> | null = null
+  private namEngineCtx: AudioContext | null = null
+  private namEngine(ctx: AudioContext): Promise<NamEngine> {
+    if (!this.namEngineP || this.namEngineCtx !== ctx) {
+      this.namEngineCtx = ctx
+      this.namEngineP = import('neural-amp-modeler-wasm/engine').then(({ NamEngine }) => NamEngine.attach(ctx))
+    }
+    return this.namEngineP
+  }
+
+  /** Loads a captured pedal (.nam JSON) into the overdrive's place, or removes it when `c` is null. */
+  async setPedalCapture(c: { name: string; json: string } | null) {
+    const ctx = await this.ensureContext(false)
+    if (c) {
+      if (!this.stompNam) {
+        this.stompNam = await (await this.namEngine(ctx)).createNode()
+        this.stompIn.connect(this.stompNam).connect(this.stompOut)
+      }
+      await this.stompNam.loadModel(c.json)
+    }
+    this.pedalCapture = c?.name ?? null
+    this.setTone(this.tone)
   }
 
   /** Loads a cabinet impulse response (.wav), or removes it when `data` is null. */
@@ -864,9 +896,15 @@ export class GuitarEngine {
     this.odTone = biquad('lowpass', 3150, 0.7)
     this.odOut = ctx.createGain()
     this.odOut.gain.value = 0
+    this.stompIn = ctx.createGain()
+    this.stompIn.gain.value = 0
+    this.stompOut = ctx.createGain()
+    this.stompOut.gain.value = 0
     const preAmp = ctx.createGain()
     octSum.connect(this.odDry).connect(preAmp)
     octSum.connect(this.odIn).connect(biquad('highpass', 140, 0.7)).connect(biquad('peaking', 720, 0.7, 5)).connect(odShaper).connect(this.odTone).connect(this.odOut).connect(preAmp)
+    octSum.connect(this.stompIn)
+    this.stompOut.connect(preAmp)
     preAmp.connect(this.namIn)
     this.namToAmp.connect(this.preHp)
     this.namToTone.connect(this.bass)

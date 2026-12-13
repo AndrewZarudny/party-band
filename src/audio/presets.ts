@@ -21,6 +21,7 @@ export interface TonePreset {
   settings: Tone
   capture?: GearRef // NAM amp/pedal capture replacing the built-in amp
   ir?: GearRef // cabinet impulse response
+  pedal?: GearRef // NAM pedal capture in the overdrive's place on the Tone builder board
   builtIn?: boolean
 }
 
@@ -57,6 +58,7 @@ export function savePreset(name: string, id?: string): TonePreset {
     settings: { ...engine.tone, name: name.trim() || 'My tone' },
     capture: current.capture,
     ir: current.ir,
+    pedal: current.pedal,
   }
   const i = list.findIndex((p) => p.id === preset.id)
   if (i >= 0) list[i] = preset
@@ -74,8 +76,8 @@ export function deletePreset(id: string) {
 
 // ---- The current tone ---------------------------------------------------------
 
-const current: { presetId?: string; capture?: GearRef; ir?: GearRef } = {}
-const loaded = { capture: '', ir: '' }
+const current: { presetId?: string; capture?: GearRef; ir?: GearRef; pedal?: GearRef } = {}
+const loaded = { capture: '', ir: '', pedal: '' }
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -92,7 +94,7 @@ export function onSetup(l: () => void) {
 let loading: Promise<void> | null = null
 let again = false
 async function loadGearOnce() {
-  const want = { capture: current.capture?.id ?? '', ir: current.ir?.id ?? '' }
+  const want = { capture: current.capture?.id ?? '', ir: current.ir?.id ?? '', pedal: current.pedal?.id ?? '' }
   if (want.capture !== loaded.capture) {
     const c = want.capture ? await getCapture(want.capture) : undefined
     await engine.setCapture(c ? { kind: c.gear ?? 'amp', name: c.name, json: new TextDecoder().decode(c.data) } : null)
@@ -102,6 +104,11 @@ async function loadGearOnce() {
     const c = want.ir ? await getCapture(want.ir) : undefined
     await engine.setIr(c ? { name: c.name, data: c.data } : null)
     loaded.ir = want.ir
+  }
+  if (want.pedal !== loaded.pedal) {
+    const c = want.pedal ? await getCapture(want.pedal) : undefined
+    await engine.setPedalCapture(c ? { name: c.name, json: new TextDecoder().decode(c.data) } : null)
+    loaded.pedal = want.pedal
   }
 }
 function loadGear(): Promise<void> {
@@ -114,7 +121,7 @@ function loadGear(): Promise<void> {
       do {
         again = false
         await loadGearOnce()
-      } while (again || (current.capture?.id ?? '') !== loaded.capture || (current.ir?.id ?? '') !== loaded.ir)
+      } while (again || (current.capture?.id ?? '') !== loaded.capture || (current.ir?.id ?? '') !== loaded.ir || (current.pedal?.id ?? '') !== loaded.pedal)
     } finally {
       loading = null
     }
@@ -123,39 +130,43 @@ function loadGear(): Promise<void> {
 }
 
 /** Switches to a whole tone: amp settings plus its capture and cab (loaded only when they change). */
-export async function applyTone(t: { id?: string; name: string; settings: Tone; capture?: GearRef; ir?: GearRef }) {
+export async function applyTone(t: { id?: string; name: string; settings: Tone; capture?: GearRef; ir?: GearRef; pedal?: GearRef }) {
   current.presetId = t.id
   current.capture = t.capture
   current.ir = t.ir
+  current.pedal = t.pedal
   engine.setTone({ ...t.settings, name: t.name })
   emit()
   await loadGear()
 }
 
 /** Replaces the current tone's capture or cab. */
-export async function setGear(slot: 'capture' | 'ir', ref: GearRef | undefined) {
+export async function setGear(slot: 'capture' | 'ir' | 'pedal', ref: GearRef | undefined) {
   current[slot] = ref
   emit()
   await loadGear()
 }
 
 /** Stores a downloaded or imported file in the local library and puts it on the current tone. */
-export async function addGear(entry: CaptureEntry) {
+export async function addGear(entry: CaptureEntry, slot?: 'capture' | 'ir' | 'pedal') {
   await saveCapture(entry)
-  await setGear(entry.kind === 'ir' ? 'ir' : 'capture', { id: entry.id, name: entry.name, gear: entry.gear, creator: entry.creator, license: entry.license, url: entry.url })
+  await setGear(slot ?? (entry.kind === 'ir' ? 'ir' : 'capture'), { id: entry.id, name: entry.name, gear: entry.gear, creator: entry.creator, license: entry.license, url: entry.url })
 }
 
 /** A .nam capture or .wav IR from disk or the Downloads folder. */
-export async function importGearFile(file: File) {
+export async function importGearFile(file: File, asPedal = false) {
   const isIr = /\.wav$/i.test(file.name)
-  await addGear({
-    id: `file-${Date.now()}`,
-    kind: isIr ? 'ir' : 'nam',
-    name: file.name.replace(/\.[^.]+$/, ''),
-    gear: isIr ? undefined : 'amp',
-    addedAt: Date.now(),
-    data: await file.arrayBuffer(),
-  })
+  await addGear(
+    {
+      id: `file-${Date.now()}`,
+      kind: isIr ? 'ir' : 'nam',
+      name: file.name.replace(/\.[^.]+$/, ''),
+      gear: isIr ? undefined : asPedal ? 'pedal' : 'amp',
+      addedAt: Date.now(),
+      data: await file.arrayBuffer(),
+    },
+    asPedal ? 'pedal' : undefined,
+  )
 }
 
 // ---- The song open in Learn a song (for "Get original tone") -------------------
