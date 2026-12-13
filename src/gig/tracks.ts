@@ -1,0 +1,355 @@
+// The Gig looper: four tracks that share one loop length. The first take sets the length (free: press again to
+// close it; bars: a count-in, then exactly that many bars at the tempo). Every later take starts on the loop's
+// top and lasts one loop, so the tracks stay locked to the sample. Each track is the same LoopCore as the Jam
+// looper, running in its own audio worklet; overdubs, undo and clear work per track, play and stop for all.
+import { useSyncExternalStore } from 'react'
+import { engine } from '../audio/engine'
+import { LoopCore } from '../audio/loopCore'
+import type { LoopState } from '../audio/loopCore'
+import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
+import { gigBus } from './bus'
+import { nextBoundary } from './timing'
+
+export const TRACKS = 4
+const MAX_SEC = 90
+
+const PROCESSOR = `
+const Core = (${LoopCore.toString()});
+class GigTrack extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.c = new Core(Math.round(sampleRate * ${MAX_SEC}));
+    this.tick = 0;
+    this.port.onmessage = (e) => {
+      const m = e.data, c = this.c;
+      const at = m.at != null ? Math.round(m.at * sampleRate) : currentFrame;
+      if (m.type === 'rt') c.rt = Math.max(0, Math.round((m.ms / 1000) * sampleRate));
+      else if (m.type === 'record') c.record(at, m.seconds ? Math.round(m.seconds * sampleRate) : 0);
+      else if (m.type === 'close') c.close(at);
+      else if (m.type === 'overdub') c.overdub();
+      else if (m.type === 'play') c.play(at);
+      else if (m.type === 'stop') c.stop();
+      else if (m.type === 'undo') c.undo();
+      else if (m.type === 'clear') c.clear();
+      this.report();
+    };
+  }
+  report() {
+    const c = this.c;
+    this.port.postMessage({ state: c.state, layers: c.layers.length, len: c.len / sampleRate, pos: c.progress(currentFrame) });
+  }
+  process(inputs, outputs) {
+    const out = outputs[0] && outputs[0][0];
+    if (!out) return true;
+    const inp = inputs[0] && inputs[0][0];
+    const before = this.c.state;
+    this.c.process(inp || null, out, currentFrame);
+    for (let ch = 1; ch < outputs[0].length; ch++) outputs[0][ch].set(out);
+    if (this.c.state !== before || ++this.tick % 12 === 0) this.report();
+    return true;
+  }
+}
+registerProcessor('gig-track', GigTrack);
+`
+
+export interface TrackView {
+  state: LoopState
+  layers: number
+  pos: number
+  muted: boolean
+  volume: number // 0–1.5
+  /** Waiting for the loop's top to start recording. */
+  armed: boolean
+}
+
+export type LengthMode = 'free' | 'bars'
+
+export interface GigLoopView {
+  ready: boolean
+  error: string | null
+  tracks: TrackView[]
+  selected: number
+  mode: LengthMode
+  bars: number
+  bpm: number
+  click: boolean
+  countIn: number | null
+  /** The loop length in seconds once the first take is in, else 0. */
+  loopSec: number
+  /** Audio time of a loop top (any whole number of loops from here is one too); null with no loop. */
+  origin: number | null
+  playing: boolean
+}
+
+const blank = (): TrackView => ({ state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
+
+function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click'> {
+  try {
+    const o = JSON.parse(localStorage.getItem('gig-looper') ?? '{}') as Partial<GigLoopView>
+    return {
+      mode: o.mode === 'bars' ? 'bars' : 'free',
+      bars: Number.isFinite(o.bars) ? Math.min(16, Math.max(1, o.bars!)) : 4,
+      bpm: Number.isFinite(o.bpm) ? Math.min(240, Math.max(40, o.bpm!)) : 90,
+      click: o.click !== false,
+    }
+  } catch {
+    return { mode: 'free', bars: 4, bpm: 90, click: true }
+  }
+}
+
+let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length: TRACKS }, blank), selected: 0, countIn: null, loopSec: 0, origin: null, playing: false, ...loadPrefs() }
+const ls = new Set<() => void>()
+function set(p: Partial<GigLoopView>) {
+  view = { ...view, ...p }
+  if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p) {
+    try {
+      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, click: view.click }))
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  ls.forEach((l) => l())
+}
+const setTrack = (i: number, p: Partial<TrackView>) => set({ tracks: view.tracks.map((t, j) => (j === i ? { ...t, ...p } : t)) })
+
+export const gigLoop = () => view
+export const useGigLoop = () =>
+  useSyncExternalStore(
+    (f) => {
+      ls.add(f)
+      return () => ls.delete(f)
+    },
+    () => view,
+  )
+
+interface Node {
+  n: AudioWorkletNode
+  g: GainNode
+}
+let nodes: Node[] = []
+let starting: Promise<Node[] | null> | null = null
+let master = -1 // the track whose first take set the length (free mode, while it records)
+
+async function ensure(): Promise<Node[] | null> {
+  if (nodes.length) return nodes
+  starting ??= (async () => {
+    try {
+      const b = await gigBus()
+      const url = URL.createObjectURL(new Blob([PROCESSOR], { type: 'application/javascript' }))
+      await b.ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url))
+      const made: Node[] = []
+      for (let i = 0; i < TRACKS; i++) {
+        const n = new AudioWorkletNode(b.ctx, 'gig-track', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' })
+        const g = b.ctx.createGain()
+        g.gain.value = view.tracks[i].muted ? 0 : view.tracks[i].volume
+        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number }>) => onReport(i, e.data)
+        engine.output?.connect(n)
+        n.connect(g).connect(b.loops)
+        made.push({ n, g })
+      }
+      nodes = made
+      set({ ready: true, error: null })
+      return nodes
+    } catch (err) {
+      set({ error: `The looper couldn't start: ${err instanceof Error ? err.message : String(err)}` })
+      return null
+    } finally {
+      starting = null
+    }
+  })()
+  return starting
+}
+
+function onReport(i: number, d: { state: LoopState; layers: number; len: number; pos: number }) {
+  const t = view.tracks[i]
+  const armed = d.state === 'recording' && !!engine.ctx && engine.ctx.currentTime < (armAt[i] ?? 0)
+  if (t.state === d.state && t.layers === d.layers && Math.abs(t.pos - d.pos) < 0.004 && t.armed === armed) return
+  const patch: Partial<GigLoopView> = {}
+  // The free first take just closed: its length is the loop's.
+  if (i === master && t.state === 'recording' && d.state === 'playing' && d.len > 0) {
+    patch.loopSec = d.len
+    master = -1
+  }
+  view = { ...view, ...patch, tracks: view.tracks.map((x, j) => (j === i ? { ...x, state: d.state, layers: d.layers, pos: d.pos, armed } : x)) }
+  if (patch.loopSec) startClicks()
+  ls.forEach((l) => l())
+}
+
+const armAt: number[] = []
+const send = (i: number, m: Record<string, unknown>) => nodes[i]?.n.port.postMessage(m)
+const roundTripMs = () => loadLatency(deviceKey())?.offsetMs ?? defaultOffsetMs()
+const beat = () => 60 / view.bpm
+const anyLoop = () => view.loopSec > 0 || view.tracks.some((t) => t.state !== 'idle')
+
+let countTimer: number | null = null
+function countDown(at: number) {
+  const ctx = engine.ctx!
+  if (countTimer) window.clearInterval(countTimer)
+  set({ countIn: Math.ceil((at - ctx.currentTime) / beat()) })
+  countTimer = window.setInterval(() => {
+    const left = Math.ceil((at - ctx.currentTime) / beat())
+    if (left <= 0) {
+      if (countTimer) window.clearInterval(countTimer)
+      countTimer = null
+      set({ countIn: null })
+    } else if (left !== view.countIn) set({ countIn: left })
+  }, 40)
+}
+
+// ---- The click: on the tempo's beats from the loop's top, in bars mode, while anything runs ---------------
+
+let clickTimer: number | null = null
+let nextBeat = 0
+function stopClicks() {
+  if (clickTimer) window.clearInterval(clickTimer)
+  clickTimer = null
+}
+function startClicks() {
+  stopClicks()
+  if (!view.click || view.mode !== 'bars' || view.origin === null) return
+  nextBeat = 0
+  clickTimer = window.setInterval(() => {
+    const ctx = engine.ctx
+    if (!ctx || view.origin === null || !view.playing) return
+    const b = beat()
+    const n0 = Math.ceil((ctx.currentTime - view.origin) / b)
+    if (nextBeat < n0) nextBeat = n0
+    while (view.origin + nextBeat * b < ctx.currentTime + 0.12) {
+      if (nextBeat >= 0) engine.click(view.origin + nextBeat * b, nextBeat % 4 === 0, 0.35)
+      nextBeat++
+    }
+  }, 25)
+}
+
+/** The track's big button (also Q W E R and the main pedal): record, close the loop, overdub on and off, play. */
+export async function trackMain(i: number) {
+  const ns = await ensure()
+  const ctx = engine.ctx
+  if (!ns || !ctx) return
+  set({ selected: i })
+  for (let k = 0; k < TRACKS; k++) send(k, { type: 'rt', ms: roundTripMs() })
+  const s = view.tracks[i].state
+  if (s === 'idle') {
+    if (!anyLoop()) {
+      // The first take sets the loop.
+      if (view.mode === 'free') {
+        master = i
+        armAt[i] = 0
+        set({ origin: null, playing: true })
+        send(i, { type: 'record' })
+        setTrack(i, { armed: false })
+        return
+      }
+      const b = beat()
+      const at = ctx.currentTime + 0.15 + 4 * b
+      if (view.click) for (let k = 0; k < 4; k++) engine.click(at - (4 - k) * b, k === 0, 0.5)
+      const frames = Math.round(view.bars * 4 * b * ctx.sampleRate)
+      const sec = frames / ctx.sampleRate
+      armAt[i] = 0
+      send(i, { type: 'record', at, seconds: sec })
+      set({ loopSec: sec, origin: at, playing: true })
+      countDown(at)
+      startClicks()
+      return
+    }
+    if (!view.loopSec || view.origin === null) return // the first take is still being recorded
+    if (!view.playing) playAll()
+    // Later takes: from the next top of the loop, one loop long.
+    const at = nextBoundary(ctx.currentTime, view.origin, view.loopSec, 0.03)
+    armAt[i] = at
+    send(i, { type: 'record', at, seconds: view.loopSec })
+    setTrack(i, { armed: true })
+    return
+  }
+  if (s === 'recording') {
+    if (i === master && view.mode === 'free') {
+      const at = ctx.currentTime
+      send(i, { type: 'close', at })
+      set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate })
+    }
+    return
+  }
+  if (s === 'playing') send(i, { type: 'overdub' })
+  else if (s === 'overdubbing') send(i, { type: 'play' })
+  else if (s === 'stopped') playAll()
+}
+
+/** Plays every track from the top together, after a stop. */
+export function playAll() {
+  const ctx = engine.ctx
+  if (!ctx || !view.loopSec) return
+  const at = ctx.currentTime + 0.05
+  for (let k = 0; k < TRACKS; k++) if (view.tracks[k].state === 'stopped') send(k, { type: 'play', at })
+  set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate, playing: true })
+  startClicks()
+}
+
+/** Stops every track (a free first take still recording is thrown away). */
+export function stopAll() {
+  // A take still being recorded is dropped; everything else stops and keeps its layers.
+  for (let k = 0; k < TRACKS; k++) {
+    if (view.tracks[k].state === 'recording') {
+      send(k, { type: 'clear' })
+      armAt[k] = 0
+      view.tracks[k] = { ...view.tracks[k], armed: false }
+    } else send(k, { type: 'stop' })
+  }
+  if (master >= 0) master = -1
+  set({ playing: false, countIn: null })
+  if (countTimer) window.clearInterval(countTimer)
+  countTimer = null
+  stopClicks()
+  // A stop during the free first take clears it: no loop yet.
+  window.setTimeout(() => {
+    if (!view.tracks.some((t) => t.layers > 0)) set({ loopSec: 0, origin: null })
+  }, 100)
+}
+
+/** Space and the second pedal: play everything after a stop, else stop. */
+export function togglePlay() {
+  if (view.playing) stopAll()
+  else playAll()
+}
+
+export const undoTrack = (i: number) => send(i, { type: 'undo' })
+
+export function clearTrack(i: number) {
+  send(i, { type: 'clear' })
+  armAt[i] = 0
+  setTrack(i, { armed: false })
+  if (i === master) master = -1
+  // The last track cleared: the loop length is free again.
+  window.setTimeout(() => {
+    if (view.tracks.every((t) => t.state === 'idle')) {
+      stopClicks()
+      set({ loopSec: 0, origin: null, playing: false, countIn: null })
+    }
+  }, 100)
+}
+
+export function clearAll() {
+  for (let k = 0; k < TRACKS; k++) clearTrack(k)
+}
+
+export function setTrackMix(i: number, p: { muted?: boolean; volume?: number }) {
+  const t = { ...view.tracks[i], ...p }
+  setTrack(i, p)
+  const ctx = engine.ctx
+  if (nodes[i] && ctx) nodes[i].g.gain.setTargetAtTime(t.muted ? 0 : t.volume, ctx.currentTime, 0.015)
+}
+
+export const selectTrack = (i: number) => set({ selected: ((i % TRACKS) + TRACKS) % TRACKS })
+
+export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click'>>) {
+  // Length and tempo are fixed once a loop exists.
+  if (anyLoop()) {
+    delete p.mode
+    delete p.bars
+    delete p.bpm
+  }
+  set(p)
+  if (p.click !== undefined) startClicks()
+}
+
+/** Start the worklets early (when the tab opens), so the first press records at once. */
+export const warmUp = () => void ensure()
