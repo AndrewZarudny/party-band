@@ -17,6 +17,27 @@ export const delayFeedback = (knob: number) => clamp(knob, 0, 10) * 0.093
  * (high frequencies die first, like a real room), with a short fade-in so it starts smoothly.
  */
 export function hallImpulse(ctx: BaseAudioContext, sec: number, seed = 1): AudioBuffer {
+  // Made fresh each time a long hall costs ~100 ms of the main thread; a set flips between the same few tones,
+  // so the last few halls are kept (up to ~30 MB for four 20 s halls).
+  const key = `${Math.round(sec * 20) / 20}:${seed}:${ctx.sampleRate}`
+  let cache = irCache.get(ctx)
+  if (!cache) irCache.set(ctx, (cache = new Map()))
+  const hit = cache.get(key)
+  if (hit) {
+    cache.delete(key)
+    cache.set(key, hit)
+    return hit
+  }
+  const made = makeHall(ctx, sec, seed)
+  cache.set(key, made)
+  while (cache.size > IR_KEEP) cache.delete(cache.keys().next().value as string)
+  return made
+}
+
+const IR_KEEP = 4
+const irCache = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>()
+
+function makeHall(ctx: BaseAudioContext, sec: number, seed: number): AudioBuffer {
   const rate = ctx.sampleRate
   const len = Math.max(1, Math.round(clamp(sec, 0.2, 30) * rate))
   const b = ctx.createBuffer(2, len, rate)
@@ -169,7 +190,13 @@ export class AmbientFx {
   private fbL: GainNode
   private fbR: GainNode
   private delayWet: GainNode
-  private verb: ConvolverNode
+  private dIn: GainNode
+  private verbIn: GainNode
+  /** Two halls: a new decay loads into the idle one and the old one's tail rings out (spillover). */
+  private verbs: ConvolverNode[] = []
+  private sends: GainNode[] = []
+  private active = 0
+  private idleTimer: number | null = null
   private verbWet: GainNode
   private shimSend: GainNode
   private shimFb: GainNode
@@ -219,8 +246,11 @@ export class AmbientFx {
     this.fbL = gain(0.35)
     this.fbR = gain(0.35)
     const merge = ctx.createChannelMerger(2)
-    this.delayWet = gain(0)
-    const dIn = gain(1)
+    // The mix knob sets what goes in, not what comes out: turning the delay down (or a tone without it) lets the
+    // echoes already there die away instead of cutting them.
+    this.delayWet = gain(1)
+    this.dIn = gain(0)
+    const dIn = this.dIn
     this.trem.connect(dIn).connect(this.dL)
     this.dL.connect(filter('lowpass', 3400)).connect(filter('highpass', 90)).connect(this.fbL).connect(this.dR)
     this.dR.connect(filter('lowpass', 3400)).connect(filter('highpass', 90)).connect(this.fbR).connect(this.dL)
@@ -236,11 +266,20 @@ export class AmbientFx {
     wob.start()
 
     // Hall reverb (stereo), fed from the dry sound and a little of the echoes.
-    this.verb = ctx.createConvolver()
-    this.verbWet = gain(0)
-    this.trem.connect(this.verb)
-    merge.connect(gain(0.3)).connect(this.verb)
-    this.verb.connect(this.verbWet).connect(wet)
+    // Like the delay, the reverb's mix is on its input, so tails always ring out.
+    const verbIn = gain(0)
+    this.verbIn = verbIn
+    this.verbWet = gain(0.9)
+    this.trem.connect(verbIn)
+    merge.connect(gain(0.3)).connect(verbIn)
+    for (let i = 0; i < 2; i++) {
+      const c = ctx.createConvolver()
+      const send = gain(i === 0 ? 1 : 0)
+      verbIn.connect(send).connect(c).connect(this.verbWet)
+      this.verbs.push(c)
+      this.sends.push(send)
+    }
+    this.verbWet.connect(wet)
 
     // Shimmer: the sound an octave up into a second hall, and that hall's output fed back into the shifter, so
     // each pass climbs another octave and fades (the loop's gain stays well under 1, so it never runs away).
@@ -292,9 +331,9 @@ export class AmbientFx {
     const fb = delayFeedback(t.delayFb ?? DELAY_FB_DEF)
     set(this.fbL.gain, fb)
     set(this.fbR.gain, fb)
-    set(this.delayWet.gain, (t.delay / 10) * 0.55)
+    set(this.dIn.gain, (t.delay / 10) * 0.55)
     // Reverb
-    set(this.verbWet.gain, (t.reverb / 10) * 0.9)
+    set(this.verbIn.gain, t.reverb / 10)
     this.setDecay(clamp(t.reverbSec ?? REVERB_SEC.def, REVERB_SEC.min, REVERB_SEC.max))
     // Shimmer: send and feedback rise together.
     const sh = clamp(t.shimmer ?? 0, 0, 10) / 10
@@ -313,11 +352,34 @@ export class AmbientFx {
   private setDecay(sec: number) {
     if (Math.abs(sec - this.verbSec) < 0.05) return
     const first = this.verbSec === 0
+    const prevSec = this.verbSec
     this.verbSec = sec
     if (this.irTimer !== null) window.clearTimeout(this.irTimer)
     const make = () => {
       this.irTimer = null
-      this.verb.buffer = hallImpulse(this.ctx, sec, 3)
+      const ir = hallImpulse(this.ctx, sec, 3)
+      if (first) {
+        this.verbs[this.active].buffer = ir
+        return
+      }
+      // The new hall takes the input; the old one stops being fed and its tail dies away on its own, like a
+      // reverb pedal with spillover. Nothing is cut, so a tone change mid-song never chops the tail or clicks.
+      const old = this.active
+      const nu = 1 - old
+      const now = this.ctx.currentTime
+      this.verbs[nu].buffer = ir
+      this.sends[nu].gain.cancelScheduledValues(now)
+      this.sends[nu].gain.setTargetAtTime(1, now, 0.02)
+      this.sends[old].gain.cancelScheduledValues(now)
+      this.sends[old].gain.setTargetAtTime(0, now, 0.02)
+      this.active = nu
+      // Once the old tail is gone, free its hall (a long hall costs CPU even when silent).
+      const oldSec = prevSec
+      if (this.idleTimer !== null) window.clearTimeout(this.idleTimer)
+      this.idleTimer = window.setTimeout(() => {
+        this.idleTimer = null
+        if (this.active !== old) this.verbs[old].buffer = null
+      }, (oldSec + 1) * 1000)
       if (this.shimOn) this.shimVerb.buffer = hallImpulse(this.ctx, Math.max(4, sec), 7)
     }
     if (first) make()
