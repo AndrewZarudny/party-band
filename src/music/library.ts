@@ -87,17 +87,28 @@ export const getRecording = (id: string) => run<RecordingEntry | undefined>('rea
 export const saveRecording = (r: RecordingEntry) => noted(run('readwrite', (s) => s.put(r), RECORDINGS), 'recordings', r.id)
 export const deleteRecording = (id: string) => noted(run('readwrite', (s) => s.delete(id), RECORDINGS), 'recordings', id)
 
-/** A Gig pad's own sound (recorded or loaded), as a 24-bit WAV. Follows the account. */
+/**
+ * A Gig pad's own sound (recorded or loaded), as a 24-bit WAV. Follows the account. The same store keeps the
+ * loops saved as samples (id "sample:…"), so they follow the account and its backups too.
+ */
 export interface PadEntry {
-  id: string // the pad's number, from "0"
+  id: string // the pad's number, from "0"; or "sample:…" for a saved loop
   name: string
   addedAt: number
   data: ArrayBuffer
+  sec?: number // a saved loop's length
 }
 
 export const getPad = (i: number) => run<PadEntry | undefined>('readonly', (s) => s.get(String(i)), PADS)
 export const savePad = (p: PadEntry) => noted(run('readwrite', (s) => s.put(p), PADS), 'pads', p.id)
 export const deletePad = (i: number) => noted(run('readwrite', (s) => s.delete(String(i)), PADS), 'pads', String(i))
+export const getPadEntry = (id: string) => run<PadEntry | undefined>('readonly', (s) => s.get(id), PADS)
+export const deletePadEntry = (id: string) => noted(run('readwrite', (s) => s.delete(id), PADS), 'pads', id)
+/** The saved loops, without their audio. */
+export const listSampleEntries = () =>
+  run<PadEntry[]>('readonly', (s) => s.getAll(IDBKeyRange.bound('sample:', 'sample:\uffff')), PADS).then((all) =>
+    all.map(({ id, name, addedAt, sec }) => ({ id, name, addedAt, sec })),
+  )
 
 // ---- For the account sync: same stores, no change notes -------------------------------
 

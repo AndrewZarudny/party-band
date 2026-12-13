@@ -1,23 +1,61 @@
-// The pad's sample browser: search every built-in sound, hear it, put it on the pad. Keys: type to search,
+// The pad's sample browser: search every built-in sound and your saved loops ("My loops"), hear it, put it on the pad. Keys: type to search,
 // ↑ ↓ move (and play), Space plays or stops, Enter puts it on the pad, Esc closes.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchSounds } from './sounds'
 import type { SoundFilter } from './sounds'
 import { toggleFav, useSoundFavs } from './soundFavs'
-import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPadSound, setPreviewVolume, stopPreview } from './pads'
+import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPadSample, setPadSound, setPreviewVolume, stopPreview } from './pads'
 import type { PadMeta } from './pads'
+import { deleteSample, isSampleId, refreshSamples, searchSamples, useSamples } from './samples'
+import type { SavedSample } from './samples'
 
-const GROUPS: SoundFilter[] = ['All', 'Favorites', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
+type Group = SoundFilter | 'My loops'
+const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
+
+interface Item {
+  id: string
+  name: string
+  group: string
+  loops?: boolean
+  desc?: string
+}
+
+/** Built-in sounds and saved loops matching the search, starred ones first. */
+function findItems(query: string, group: Group, favs: string[], samples: SavedSample[]): Item[] {
+  const mine: Item[] =
+    group === 'My loops' || group === 'All' || group === 'Favorites'
+      ? searchSamples(query, samples)
+          .filter((x) => group !== 'Favorites' || favs.includes(x.id))
+          .map((x) => ({
+            id: x.id,
+            name: x.name,
+            group: 'My loops',
+            loops: true,
+            desc: `${x.sec.toFixed(1)} s, saved ${new Date(x.addedAt).toLocaleDateString()}`,
+          }))
+      : []
+  const built: Item[] = group === 'My loops' ? [] : searchSounds(query, group, favs)
+  const star = (id: string) => (favs.includes(id) ? 0 : 1)
+  return [...mine, ...built].sort((a, b) => star(a.id) - star(b.id))
+}
 
 export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMeta; onClose: () => void }) {
   const [query, setQuery] = useState('')
   const favs = useSoundFavs()
-  const [group, setGroup] = useState<SoundFilter>(() => (favs.length ? 'Favorites' : 'All'))
-  const [sel, setSel] = useState(() => Math.max(0, searchSounds('', favs.length ? 'Favorites' : 'All', favs).findIndex((s) => s.id === meta.sound)))
+  const samples = useSamples()
+  useEffect(() => void refreshSamples(), [])
+  const [group, setGroup] = useState<Group>(() => (favs.length ? 'Favorites' : 'All'))
+  const [sel, setSel] = useState(() =>
+    Math.max(
+      0,
+      searchSounds('', favs.length ? 'Favorites' : 'All', favs).findIndex((s) => s.id === meta.sound),
+    ),
+  )
+  const [confirmDel, setConfirmDel] = useState<string | null>(null)
   const [playing, setPlaying] = useState<string | null>(null)
   // Starring a sound doesn't reorder the list under the pointer: the order is taken when the search changes.
   const [order, setOrder] = useState(favs)
-  const list = useMemo(() => searchSounds(query, group, group === 'Favorites' ? favs : order), [query, group, favs, order])
+  const list = useMemo(() => findItems(query, group, group === 'Favorites' ? favs : order, samples), [query, group, favs, order, samples])
   const at = Math.min(sel, Math.max(0, list.length - 1))
   const rows = useRef<HTMLDivElement>(null)
   const fileIn = useRef<HTMLInputElement>(null)
@@ -47,7 +85,8 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
   }, [at, list])
 
   const choose = (id: string) => {
-    setPadSound(pad, id)
+    if (isSampleId(id)) void setPadSample(pad, id)
+    else setPadSound(pad, id)
     stopPreview()
     onClose()
   }
@@ -137,7 +176,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               }}
             >
               {g === 'Favorites' ? '★ Favorites' : g}
-              <span className="gig-browser-n">{searchSounds(query, g, favs).length}</span>
+              <span className="gig-browser-n">{findItems(query, g, favs, samples).length}</span>
             </button>
           ))}
         </div>
@@ -145,6 +184,8 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           {list.length === 0 &&
             (group === 'Favorites' && !query ? (
               <p className="hint">No favorites yet. Press ☆ on any sound (or F) to star it; they show here and first everywhere.</p>
+            ) : group === 'My loops' && !query ? (
+              <p className="hint">No saved loops yet. Record a track in the looper, then press Save on it: it shows here, ready for any pad.</p>
             ) : (
               <p className="hint">Nothing matches “{query}”. Try another word, or All.</p>
             ))}
@@ -190,6 +231,22 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
               <span className="gig-browser-desc">{s.desc}</span>
               <span className="gig-browser-kind">
                 {s.group} · {s.loops ? '⟳ loop' : 'one shot'}
+                {isSampleId(s.id) && (
+                  <button
+                    className={`btn small gig-browser-del ${confirmDel === s.id ? 'primary' : 'ghost'}`}
+                    title="Delete this saved loop (pads that use it keep their copy)"
+                    onClick={(ev) => {
+                      ev.stopPropagation()
+                      if (confirmDel !== s.id) return setConfirmDel(s.id)
+                      setConfirmDel(null)
+                      stopPreview()
+                      void deleteSample(s.id)
+                    }}
+                    onBlur={() => setConfirmDel(null)}
+                  >
+                    {confirmDel === s.id ? 'Delete?' : '🗑'}
+                  </button>
+                )}
               </span>
               <button
                 className={`btn small ${i === at ? 'primary' : ''}`}
