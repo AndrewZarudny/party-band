@@ -31,3 +31,29 @@ describe('the visualizer helpers', () => {
     expect(clockAt(15, 10, 4, 120, false).loop).toBeNull()
   })
 })
+
+describe('the goal line', () => {
+  it('falls about 4.5 dB an octave above 250 Hz and rolls off at the ends', async () => {
+    const { goalShapeDb } = await import('../vizMath')
+    expect(goalShapeDb(250)).toBe(0)
+    expect(goalShapeDb(1000)).toBeCloseTo(-9)
+    expect(goalShapeDb(30)).toBeCloseTo(-12)
+    expect(goalShapeDb(20000)).toBeLessThan(goalShapeDb(10000) - 4.5)
+  })
+
+  it('a mix shaped like the goal is on it, at any level; a muddy one is told what to do', async () => {
+    const { bandFreqs, goalFor, goalShapeDb, regionOffsets, goalAdvice } = await import('../vizMath')
+    const f = bandFreqs(96, 30, 16000)
+    const flat = f.map((x) => goalShapeDb(x) - 30)
+    const g = goalFor(flat, f)!
+    expect(regionOffsets(flat, g, f).every((o) => Math.abs(o) < 0.01)).toBe(true)
+    expect(goalAdvice(regionOffsets(flat, g, f), [null, null, null, null, null]).ok).toBe(true)
+    const muddy = f.map((x, i) => flat[i] + (x >= 150 && x < 500 ? 12 : 0))
+    const off = regionOffsets(muddy, goalFor(muddy, f)!, f)
+    const a = goalAdvice(off, [null, 'loops', null, null, null])
+    expect(a.ok).toBe(false)
+    expect(a.text).toMatch(/^Low mids \+\d+ dB/)
+    expect(a.text).toContain('the loops')
+    expect(goalFor(f.map(() => -90), f)).toBeNull()
+  })
+})
