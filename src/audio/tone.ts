@@ -32,6 +32,40 @@ export interface Tone {
   model?: AmpModel
   chorus?: number // 0–10 mix
   octave?: number // 0–10: octave-down mix; at 10 only the octave sounds (guitar as a bass)
+  comp?: number // 0–10 compressor pedal: squash and sustain, 0 = off
+  drive?: number // 0–10 overdrive pedal in front of the amp, 0 = off
+  driveTone?: number // 0–10 the overdrive's tone knob (dark to bright), default 5
+  driveLevel?: number // 0–10 the overdrive's output (5 ≈ unity; higher pushes the amp harder), default 5
+  off?: Block[] // blocks switched off on the board; their knobs keep their settings
+}
+
+/** The boxes on the Tone builder's board that can be switched on and off. */
+export type Block = 'gate' | 'comp' | 'octave' | 'drive' | 'cab' | 'chorus' | 'delay' | 'reverb'
+
+export const isOn = (t: Tone, b: Block) => !t.off?.includes(b)
+
+/** Switches one block on or off, keeping its knobs. */
+export const withBlock = (t: Tone, b: Block, on: boolean): Tone => {
+  const off = (t.off ?? []).filter((x) => x !== b)
+  if (!on) off.push(b)
+  return { ...t, off: off.length ? off : undefined }
+}
+
+/** The tone as it sounds: blocks switched off count as turned all the way down. */
+export function liveTone(t: Tone): Tone {
+  if (!t.off?.length) return t
+  const on = (b: Block) => isOn(t, b)
+  return {
+    ...t,
+    gate: on('gate') ? t.gate : 0,
+    comp: on('comp') ? t.comp : 0,
+    octave: on('octave') ? t.octave : 0,
+    drive: on('drive') ? t.drive : 0,
+    cab: on('cab') ? t.cab : false,
+    chorus: on('chorus') ? t.chorus : 0,
+    delay: on('delay') ? t.delay : 0,
+    reverb: on('reverb') ? t.reverb : 0,
+  }
 }
 
 export const PRESETS: Tone[] = [
@@ -44,6 +78,13 @@ export const PRESETS: Tone[] = [
   { name: 'Modern metal', gain: 9, bass: 4, mid: -3, treble: 3, presence: 4, level: 4.5, reverb: 1, delay: 0, delayMs: 380, gate: 5, cab: true, model: 'highgain' },
   { name: 'Ambient', gain: 1.5, bass: 0, mid: 0, treble: 2, presence: 3, level: 5.5, reverb: 7, delay: 5, delayMs: 480, gate: 0, cab: true, model: 'clean', chorus: 4 },
   // The guitar an octave down through a bass amp: play the bass line on the low strings.
+  // Pedalboard rigs: a stompbox or two in front of the amp.
+  { name: 'Funk clean', gain: 1, bass: 0, mid: -1, treble: 4, presence: 3, level: 6, reverb: 1.5, delay: 0, delayMs: 380, gate: 1, cab: true, model: 'clean', comp: 6 },
+  { name: 'Country twang', gain: 1.8, bass: -1, mid: 1, treble: 5, presence: 4, level: 6, reverb: 2, delay: 2, delayMs: 140, gate: 0.5, cab: true, model: 'clean', comp: 7 },
+  { name: 'Blues lead (drive pedal)', gain: 3.5, bass: 0, mid: 3, treble: 1, presence: 1, level: 5, reverb: 3, delay: 1.5, delayMs: 380, gate: 1.5, cab: true, model: 'clean', drive: 6, driveTone: 5, driveLevel: 6 },
+  { name: 'Boosted crunch', gain: 5.5, bass: 0, mid: 4, treble: 2, presence: 2, level: 4.8, reverb: 2, delay: 0, delayMs: 380, gate: 3, cab: true, model: 'crunch', drive: 2, driveTone: 6, driveLevel: 8 },
+  { name: 'Grunge', gain: 7, bass: 3, mid: -2, treble: 2, presence: 2, level: 4.5, reverb: 1.5, delay: 0, delayMs: 380, gate: 3.5, cab: true, model: 'crunch', drive: 7, driveTone: 4, driveLevel: 6, chorus: 2.5 },
+  { name: 'Shoegaze wall', gain: 6.5, bass: 1, mid: 0, treble: 3, presence: 2, level: 4.5, reverb: 8, delay: 5, delayMs: 520, gate: 0, cab: true, model: 'fuzz', drive: 5, driveTone: 6, driveLevel: 5, chorus: 5 },
   { name: 'Bass guitar', gain: 1.5, bass: 6, mid: 0, treble: -4, presence: -6, level: 6.5, reverb: 0, delay: 0, delayMs: 380, gate: 1.5, cab: false, model: 'bass', octave: 10 },
 ]
 

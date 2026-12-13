@@ -1,6 +1,6 @@
 // Guitar input → amp sim → output, plus pitch detection on the dry signal.
 import type { Tone } from './tone'
-import { AMP_MODELS, modelOf, presetByName } from './tone'
+import { AMP_MODELS, isOn, liveTone, modelOf, presetByName } from './tone'
 import { createOctaveDown } from './octave'
 import { freqToMidiFloat } from '../music/theory'
 import { loadHearAmp, saveHearAmp } from './hearAmp'
@@ -197,6 +197,14 @@ export class GuitarEngine {
   private voice!: BiquadFilterNode
   private cabLp!: BiquadFilterNode
   private chorusWet!: GainNode
+  // Stompboxes in front of the amp: a compressor and an overdrive, each mixed dry or wet.
+  private compDry!: GainNode
+  private compWet!: GainNode
+  private comp!: DynamicsCompressorNode
+  private odDry!: GainNode
+  private odIn!: GainNode
+  private odTone!: BiquadFilterNode
+  private odOut!: GainNode
   // Real-amp captures (NAM) and cabinet impulse responses.
   private ampIn!: GainNode
   private octDry!: GainNode
@@ -504,12 +512,14 @@ export class GuitarEngine {
     this.applyAmp()
   }
 
-  setTone(t: Tone) {
-    this.tone = { ...t }
+  setTone(tone: Tone) {
+    this.tone = { ...tone }
     if (!this.ctx) {
       this.state.emit()
       return
     }
+    // Blocks switched off on the board play as if turned all the way down.
+    const t = liveTone(this.tone)
     const now = this.ctx.currentTime
     const set = (p: AudioParam, v: number) => p.setTargetAtTime(v, now, 0.03)
     const g = t.gain
@@ -525,6 +535,18 @@ export class GuitarEngine {
     set(this.octDry.gain, 1 - oct)
     set(this.octWet.gain, oct * 1.3)
     if (oct > 0) this.ensureOctave(this.ctx)
+    // Compressor pedal: lower threshold and higher ratio as it turns up, with make-up gain.
+    const comp = Math.max(0, Math.min(10, t.comp ?? 0))
+    set(this.compDry.gain, comp > 0 ? 0 : 1)
+    set(this.compWet.gain, comp > 0 ? dbToGain(comp * 1.6) : 0)
+    set(this.comp.threshold, -12 - comp * 3)
+    set(this.comp.ratio, 2 + comp)
+    // Overdrive pedal: mid-humped clipping, a tone knob, and a level that can push the amp harder.
+    const od = Math.max(0, Math.min(10, t.drive ?? 0))
+    set(this.odDry.gain, od > 0 ? 0 : 1)
+    set(this.odIn.gain, dbToGain(6 + od * 3.6))
+    set(this.odTone.frequency, 900 + (t.driveTone ?? 5) * 450)
+    set(this.odOut.gain, od > 0 ? 0.17 * Math.pow((t.driveLevel ?? 5) / 5, 1.5) : 0)
     if (model.asym !== this.curveAsym) {
       this.curveAsym = model.asym
       this.shaper.curve = softClipCurve(model.asym)
@@ -567,7 +589,7 @@ export class GuitarEngine {
     // Captures are normalised to about −18 dB; trim to sit level with the built-in amp.
     set(this.namToTone.gain, kind === 'amp' || kind === 'amp-cab' ? 0.63 : 0)
     // A full-rig capture already includes its cabinet; an amp head needs one.
-    const cab: 'sim' | 'ir' | 'none' = kind === 'amp-cab' ? 'none' : this.irName ? 'ir' : kind === 'amp' || this.tone.cab ? 'sim' : 'none'
+    const cab: 'sim' | 'ir' | 'none' = kind === 'amp-cab' ? 'none' : this.irName ? 'ir' : kind === 'amp' || (this.tone.cab && isOn(this.tone, 'cab')) ? 'sim' : 'none'
     set(this.cabOut.gain, cab === 'sim' ? 1 : 0)
     set(this.irIn.gain, cab === 'ir' ? 1 : 0)
     set(this.cabBypass.gain, cab === 'none' ? (kind ? 1 : 0.6) : 0)
@@ -816,12 +838,35 @@ export class GuitarEngine {
     this.octWet.gain.value = 0
     this.octIn = ctx.createGain()
     const octLp = biquad('lowpass', 1800, 0.7) // the shifter's grain lives up high; a bass doesn't need it
-    this.gateGain.connect(this.octDry)
-    this.gateGain.connect(this.octIn)
     this.octWet.connect(octLp)
+    // Compressor between the gate and the octave.
+    this.compDry = ctx.createGain()
+    this.compWet = ctx.createGain()
+    this.compWet.gain.value = 0
+    this.comp = ctx.createDynamicsCompressor()
+    this.comp.knee.value = 10
+    this.comp.attack.value = 0.005
+    this.comp.release.value = 0.2
+    const compSum = ctx.createGain()
+    this.gateGain.connect(this.compDry).connect(compSum)
+    this.gateGain.connect(this.comp).connect(this.compWet).connect(compSum)
+    compSum.connect(this.octDry)
+    compSum.connect(this.octIn)
+    const octSum = ctx.createGain()
+    this.octDry.connect(octSum)
+    octLp.connect(octSum)
+    // Overdrive after the octave, before the amp (or a captured pedal/amp).
+    this.odDry = ctx.createGain()
+    this.odIn = ctx.createGain()
+    const odShaper = ctx.createWaveShaper()
+    odShaper.curve = softClipCurve(0)
+    odShaper.oversample = '4x'
+    this.odTone = biquad('lowpass', 3150, 0.7)
+    this.odOut = ctx.createGain()
+    this.odOut.gain.value = 0
     const preAmp = ctx.createGain()
-    this.octDry.connect(preAmp)
-    octLp.connect(preAmp)
+    octSum.connect(this.odDry).connect(preAmp)
+    octSum.connect(this.odIn).connect(biquad('highpass', 140, 0.7)).connect(biquad('peaking', 720, 0.7, 5)).connect(odShaper).connect(this.odTone).connect(this.odOut).connect(preAmp)
     preAmp.connect(this.namIn)
     this.namToAmp.connect(this.preHp)
     this.namToTone.connect(this.bass)
@@ -919,7 +964,8 @@ export class GuitarEngine {
     this.detectOnset(this.ctx.sampleRate / k)
 
     // Noise gate with hysteresis.
-    const gateRms = this.tone.gate > 0 ? 0.0006 * Math.pow(1.6, this.tone.gate) : 0
+    const gate = isOn(this.tone, 'gate') ? this.tone.gate : 0
+    const gateRms = gate > 0 ? 0.0006 * Math.pow(1.6, gate) : 0
     if (gateRms > 0) {
       const open = this.gateOpen ? rms > gateRms * 0.6 : rms > gateRms
       if (open !== this.gateOpen) {
