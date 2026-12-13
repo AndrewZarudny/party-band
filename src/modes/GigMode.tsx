@@ -15,6 +15,7 @@ import { clock, tapBpm } from '../gig/timing'
 import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
+import { IdeasCard } from '../gig/IdeasCard'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
@@ -438,12 +439,16 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           </section>
         </div>
         <div className="gig-col">
-          {/* ---- First loop guide ---- */}
-          <details
-            className="gig-card gig-guide gig-o1"
+          {/* ---- Ideas for the set (the first one is the step-by-step first loop) ---- */}
+          <IdeasCard
+            lp={lp}
+            pads={pads.pads}
+            looping={pads.looping}
+            presets={presets}
+            favorites={favs}
+            presetId={setup.presetId}
             open={guideOpen}
-            onToggle={(ev) => {
-              const o = (ev.target as HTMLDetailsElement).open
+            onOpen={(o) => {
               setGuideOpen(o)
               try {
                 localStorage.setItem('gig-guide', o ? 'open' : 'closed')
@@ -451,35 +456,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 /* storage unavailable */
               }
             }}
-          >
-            <summary>
-              <h3 style={{ display: 'inline' }}>Your first loop, step by step</h3>
-            </summary>
-            <ol>
-              <li>
-                <b>Set up.</b> Tap the <i>Ambient</i> tone (delay and reverb). In the looper pick <i>Bars</i>, <i>4</i> bars, <i>70</i> BPM and tick <i>Click</i>. Optional: press{' '}
-                <i>Record the set</i> to keep the whole thing.
-              </li>
-              <li>
-                <b>A bed to play on.</b> Press <kbd>5</kbd>: the warm pad starts and keeps going (press again to stop). Everything below is in A minor, like the pad.
-              </li>
-              <li>
-                <b>Track 1, the chords.</b> Press <kbd>Q</kbd>; four clicks count you in. One slow strum per bar, let it ring: <b>Am</b> · <b>Fmaj7</b> · <b>C</b> · <b>G</b>.
-              </li>
-              <li>
-                <b>Track 2, movement.</b> Press <kbd>W</kbd> (it waits for the top of the loop) and pick the chords as slow arpeggios, or tap <kbd>8</kbd> once for rain if you'd rather
-                leave space.
-              </li>
-              <li>
-                <b>Track 3, sparkle.</b> Untick <i>Click</i>. Press <kbd>E</kbd> and play a few high notes or harmonics (12th fret, G B and high E strings), lots of space between them.
-              </li>
-              <li>
-                <b>Now play.</b> Improvise slowly over it in A minor pentatonic (5th position) with the Ambient tone. Strike <kbd>7</kbd> (bell) on a bar's first beat, bring in{' '}
-                <kbd>6</kbd> (vocal ooh) for a lift, <i>Mute</i> Track 1 to let it breathe. To end: <kbd>Space</kbd> stops the loops, then stop the pads and let the bell ring out.
-              </li>
-            </ol>
-            <p className="hint">Press a playing track to overdub more on it; Undo takes off the last overdub. A mistake on a whole track: Clear it and record again.</p>
-          </details>
+          />
 
           {/* ---- Pads ---- */}
           <section className="gig-card gig-o4">
