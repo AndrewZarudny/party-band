@@ -1,0 +1,83 @@
+/* The Gig tab: big, high-contrast controls you can hit mid-song. Theme colours from index.css. */
+.gig { display: flex; flex-direction: column; gap: 14px; max-width: 1200px; margin: 0 auto; padding: 12px 16px 32px; }
+.gig h3 { margin: 0; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.gig kbd { font: 600 0.7rem/1 ui-monospace, Menlo, monospace; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: var(--bg); }
+.gig-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gig-input { display: flex; align-items: center; gap: 10px; }
+.gig-label { color: var(--muted); font-size: 0.85rem; }
+.gig-meter { width: 220px; height: 10px; background: var(--panel-2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+.gig-meter > div { height: 100%; background: var(--next); transition: width 60ms linear; }
+.gig-meter > div.hot { background: var(--root); }
+.gig-set { display: flex; align-items: center; gap: 12px; }
+.gig-rec { border-color: var(--oxblood) !important; color: var(--root-text) !important; }
+.gig-rec.on { background: var(--oxblood) !important; color: #fff !important; animation: gig-blink 1.2s ease-in-out infinite; }
+.gig-last { color: var(--accent); font-size: 0.85rem; }
+.gig-err { color: var(--root-text); }
+.gig-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.gig-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gig-transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gig-help { margin: 0; }
+.gig .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.gig .seg button { background: transparent; border: 0; color: var(--text); padding: 6px 12px; cursor: pointer; font: inherit; }
+.gig .seg button.on { background: var(--accent); color: var(--on-accent); }
+.gig .seg button:disabled { opacity: 0.5; cursor: default; }
+.gig .btn.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.gig-num { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+.gig-num input { width: 56px; padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-check { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 0.9rem; }
+.gig-play { min-width: 140px; }
+.gig-play kbd { margin-left: 6px; }
+
+.gig-tones { display: flex; flex-wrap: wrap; gap: 8px; }
+.gig-tone { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: 600 0.95rem/1.1 inherit; cursor: pointer; }
+.gig-tone:hover { border-color: var(--accent); }
+.gig-tone.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.25); }
+
+.gig-tracks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gig-track { border: 2px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--panel-2); border-top: 6px solid var(--trk); cursor: pointer; }
+.gig-track.sel { border-color: var(--trk); box-shadow: 0 0 0 3px color-mix(in srgb, var(--trk) 25%, transparent); }
+.gig-track.muted { opacity: 0.55; }
+.gig-track-top { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+.gig-track-name { font-weight: 700; color: var(--trk); }
+.gig-main { position: relative; width: 100%; aspect-ratio: 1 / 0.8; max-height: 190px; border-radius: 14px; border: 0; background: var(--bg); color: var(--text); cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+.gig-main:disabled { opacity: 0.5; cursor: default; }
+.gig-main:active { transform: scale(0.98); }
+.gig-ring { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); transform: rotate(-90deg); }
+.gig-ring-bg { fill: none; stroke: var(--line); stroke-width: 4; }
+.gig-ring-fg { fill: none; stroke-width: 5; stroke-linecap: round; }
+.gig-main-label { position: relative; font: 700 1.05rem/1.2 inherit; padding: 0 10px; text-align: center; }
+.gig-track.recording:not(.armed) .gig-main { background: color-mix(in srgb, var(--oxblood) 70%, var(--bg)); color: #fff; }
+.gig-track.overdubbing .gig-main { background: color-mix(in srgb, var(--accent) 45%, var(--bg)); }
+.gig-track.armed .gig-main { animation: gig-blink 0.6s ease-in-out infinite; background: color-mix(in srgb, var(--oxblood) 35%, var(--bg)); }
+.gig-track.playing .gig-main { background: color-mix(in srgb, var(--trk) 18%, var(--bg)); }
+.gig-track-info { font-size: 0.8rem; color: var(--muted); min-height: 1em; }
+.gig-track-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.gig-vol { width: 100%; accent-color: var(--trk); }
+
+.gig-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gig-pad { position: relative; aspect-ratio: 1.6 / 1; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(160deg, var(--panel-2), var(--bg)); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; user-select: none; touch-action: manipulation; transition: background 80ms, border-color 80ms, transform 60ms; }
+.gig-pad kbd { position: absolute; top: 8px; left: 8px; }
+.gig-pad-name { font: 700 1.05rem/1.1 inherit; }
+.gig-pad-mode { font-size: 0.75rem; color: var(--muted); min-height: 1em; }
+.gig-pad.empty { border-style: dashed; color: var(--muted); }
+.gig-pad.hot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); transform: scale(0.97); }
+.gig-pad.hot .gig-pad-mode { color: var(--on-accent); }
+.gig-pad.looping { border-color: var(--next); box-shadow: 0 0 0 3px rgb(var(--next-rgb) / 0.3); animation: gig-pulse 1s ease-in-out infinite; }
+.gig-pad.rec { border-color: var(--oxblood); animation: gig-blink 0.8s ease-in-out infinite; }
+.gig-pads.editing .gig-pad { opacity: 0.75; }
+.gig-pads.editing .gig-pad.sel { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.3); }
+.gig-pad-edit { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.gig-edit-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gig-edit-row input:not([type]) { padding: 6px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-edit-vol { display: inline-flex; align-items: center; gap: 6px; }
+.gig-mix { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 18px; }
+.gig-mix label { display: inline-flex; align-items: center; gap: 8px; }
+.gig-mix input[type='range'] { accent-color: var(--accent); }
+.gig-foot { text-align: center; }
+
+@keyframes gig-blink { 50% { opacity: 0.55; } }
+@keyframes gig-pulse { 50% { box-shadow: 0 0 0 6px rgb(var(--next-rgb) / 0.15); } }
+
+@media (max-width: 860px) {
+  .gig-tracks, .gig-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

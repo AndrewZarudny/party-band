@@ -8,6 +8,7 @@ import { JamMode } from './modes/JamMode'
 import { TunerMode } from './modes/TunerMode'
 import { LessonsMode } from './modes/LessonsMode'
 import { ToneMode } from './modes/ToneMode'
+import { GigMode } from './modes/GigMode'
 import { AudioPanel, AudioStatus } from './components/AudioPanel'
 import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
@@ -15,7 +16,7 @@ import { LiveCoachBar } from './lessons/ui/LiveCoachBar'
 import { ThemeToggle } from './components/ThemeToggle'
 import { onOpenProgress } from './practice/progressLink'
 
-type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'lessons'
+type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons'
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() => {
@@ -122,6 +123,9 @@ export default function App() {
           <button className={mode === 'tone' ? 'on' : ''} onClick={() => pick('tone')}>
             Tone builder
           </button>
+          <button className={mode === 'gig' ? 'on' : ''} onClick={() => pick('gig')}>
+            Gig
+          </button>
           <button className={mode === 'lessons' ? 'on' : ''} onClick={() => pick('lessons')}>
             Lessons
           </button>
@@ -155,6 +159,11 @@ export default function App() {
         {mode === 'tone' && (
           <div className="mode-wrap">
             <ToneMode onConnect={() => setPanel(true)} />
+          </div>
+        )}
+        {mode === 'gig' && (
+          <div className="mode-wrap">
+            <GigMode onConnect={() => setPanel(true)} />
           </div>
         )}
         {mode === 'lessons' && (
