@@ -4,7 +4,8 @@ import { useEngineState } from '../audio/hooks'
 import type { GearRef, TonePreset } from '../audio/presets'
 import { BUILT_IN, addGear, applyTone, currentSetup, deletePreset, importGearFile, loadPresets, onSetup, savePreset, setGear } from '../audio/presets'
 import type { AmpModel, Tone } from '../audio/tone'
-import { AMP_MODELS, modelOf } from '../audio/tone'
+import { AMP_MODELS, isOn, modelOf } from '../audio/tone'
+import { BOXES, turnKnob } from '../audio/toneBoard'
 import type { SelectResult, T3kModel, T3kTone } from '../tone3000/client'
 import { captureKindFor, downloadModel, getClientId, licenseLabel, startSelect } from '../tone3000/client'
 import { ModelPicker, Tone3000Setup } from './ToneGear'
@@ -194,19 +195,45 @@ export function ToneBuilder({ t3kResult, onT3kDone }: { t3kResult: SelectResult 
         {error && <div className="error">{error}</div>}
       </div>
 
-      <div className="knobs">
-        <Knob label="Gain" v={e.tone.gain} min={0} max={10} step={0.1} set={(gain) => setTone({ gain })} disabled={captureOn && setup.capture?.gear !== 'pedal'} />
-        <Knob label="Bass" v={e.tone.bass} min={-12} max={12} set={(bass) => setTone({ bass })} />
-        <Knob label="Mid" v={e.tone.mid} min={-12} max={12} set={(mid) => setTone({ mid })} />
-        <Knob label="Treble" v={e.tone.treble} min={-12} max={12} set={(treble) => setTone({ treble })} />
-        <Knob label="Presence" v={e.tone.presence} min={-12} max={12} set={(presence) => setTone({ presence })} />
-        <Knob label="Gate" v={e.tone.gate} min={0} max={10} step={0.5} set={(gate) => setTone({ gate })} />
-        <Knob label="Delay" v={e.tone.delay} min={0} max={10} step={0.5} set={(delay) => setTone({ delay })} />
-        <Knob label="Delay ms" v={e.tone.delayMs} min={80} max={900} step={10} set={(delayMs) => setTone({ delayMs })} />
-        <Knob label="Chorus" v={e.tone.chorus ?? 0} min={0} max={10} step={0.5} set={(chorus) => setTone({ chorus })} />
-        <Knob label="Octave ↓" v={e.tone.octave ?? 0} min={0} max={10} step={0.5} set={(octave) => setTone({ octave })} />
-        <Knob label="Reverb" v={e.tone.reverb} min={0} max={10} step={0.5} set={(reverb) => setTone({ reverb })} />
-        <Knob label="Level" v={e.tone.level} min={0} max={10} step={0.1} set={(level) => setTone({ level })} />
+      {/* Every knob of the board, in signal order, with the same ranges as the Tone builder tab. A dimmed group is
+          switched off there; turning one of its knobs switches it back on. */}
+      <div className="quick-board">
+        {BOXES.filter((b) => b.knobs.length).map((b) => {
+          // Off when switched off on the board, or when its main knob is at 0 (never set counts as 0).
+          const on = b.id === 'amp' || b.id === 'cab' || (isOn(e.tone, b.id) && (!b.main || ((e.tone[b.main] as number | undefined) ?? 0) > 0))
+          return (
+            <div key={b.id} className={`quick-box ${on ? '' : 'off'}`}>
+              <span className="label">
+                {b.name}
+                {!on && <small> (off)</small>}
+              </span>
+              <div className="knobs">
+                {b.knobs.map((kn) => (
+                  <Knob
+                    key={kn.key}
+                    label={kn.label}
+                    unit={kn.unit}
+                    v={(e.tone[kn.key] as number | undefined) ?? (kn.key === b.main ? 0 : kn.def)}
+                    min={kn.min}
+                    max={kn.max}
+                    step={kn.step}
+                    set={(v) => engine.setTone(turnKnob(engine.tone, b, kn.key, v))}
+                    disabled={(kn.key === 'gain' && captureOn && setup.capture?.gear !== 'pedal') || (!!setup.pedal && (kn.key === 'drive' || kn.key === 'driveTone'))}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+        <div className="quick-box">
+          <span className="label">Freeze</span>
+          <div className="knobs">
+            <button className={`btn small ${e.frozen ? 'primary' : ''}`} aria-pressed={e.frozen} onClick={() => engine.setFreeze(!e.frozen)} title="Hold what's ringing as an endless pad (key F in the Gig tab)">
+              {e.frozen ? '❄ Frozen' : '❄ Freeze'}
+            </button>
+            <Knob label="Level" v={e.tone.freezeLevel ?? 8} min={0} max={10} step={0.5} set={(freezeLevel) => setTone({ freezeLevel })} />
+          </div>
+        </div>
       </div>
       {!captureOn && !setup.ir && (
         <label className="toggle-inline">
@@ -233,12 +260,15 @@ export function ToneBuilder({ t3kResult, onT3kDone }: { t3kResult: SelectResult 
   )
 }
 
-function Knob({ label, v, min, max, step = 1, set, disabled }: { label: string; v: number; min: number; max: number; step?: number; set: (v: number) => void; disabled?: boolean }) {
+function Knob({ label, v, min, max, step = 1, unit, set, disabled }: { label: string; v: number; min: number; max: number; step?: number; unit?: string; set: (v: number) => void; disabled?: boolean }) {
   return (
     <label className={`knob ${disabled ? 'disabled' : ''}`}>
       <span>{label}</span>
       <input type="range" min={min} max={max} step={step} value={v} disabled={disabled} onChange={(e) => set(Number(e.target.value))} />
-      <b>{Number.isInteger(v) ? v : v.toFixed(1)}</b>
+      <b>
+        {Number.isInteger(v) ? v : v.toFixed(1)}
+        {unit && <small> {unit}</small>}
+      </b>
     </label>
   )
 }
