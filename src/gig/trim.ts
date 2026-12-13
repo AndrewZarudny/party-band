@@ -1,12 +1,16 @@
 // Auto-trim for the first loop (free mode): the take usually starts with the silence before the first note
 // (pressed Record, then got the hands ready) and ends late or early (the closing press is rarely exactly on the
 // beat). Plain signal analysis, no AI:
-//  1. Start: the first sound clearly above the room's noise, less a 5 ms run-up so the attack stays whole.
+//  1. Start: the first sound clearly above the room's noise, back through any soft swell into it, less a 20 ms
+//     run-up so the attack (pick noise, a slow volume swell) stays whole.
 //  2. End: if the playing has a steady pulse, the beat is found from the onset pattern (autocorrelation of the
 //     onset strength), and the loop is set to the nearest whole number of bars (or beats) from the start; a
 //     close a little early is padded with silence up to the beat. With no clear pulse (ambient swells),
 //     only a long silence at the end is cut, keeping the ring-out.
+// The trimmed loop's seam is smoothed like the looper's own: the take goes on past the loop's end (the tail
+// recorded after the close), and that ring-out is folded onto the start so the end never cuts off.
 // Pure functions: tests run them on made-up signals.
+import { LoopCore } from '../audio/loopCore'
 
 export interface TrimResult {
   start: number // frames dropped from the front
@@ -85,17 +89,23 @@ export function autoTrim(x: Float32Array, rate: number): TrimResult {
   const thr = Math.max(floor * 4, peak * 0.06, 0.002)
   if (peak < 0.003) return { start: 0, len: x.length, how: 'none' } // nothing played
 
-  // 1. Start: the first loud hop, then back to the first sample over half the threshold, less a 5 ms run-up.
+  // 1. Start: the first loud hop; back through a soft swell into it (hops still clearly over the noise, up to
+  // 0.5 s); then to the first sample over half the threshold; less a 20 ms run-up.
   let h0 = 0
   while (h0 < env.length && env[h0] < thr) h0++
-  let s = h0 * hop
-  const back = Math.max(0, s - hop)
-  for (let i = back; i < s + hop && i < x.length; i++)
-    if (Math.abs(x[i]) > thr * 0.5) {
-      s = i
-      break
-    }
-  const start = Math.max(0, s - Math.round(0.005 * rate))
+  let hs = h0
+  const soft = Math.max(floor * 3, 0.0005)
+  while (hs > 0 && h0 - hs < 50 && env[hs - 1] > soft) hs--
+  let s = hs * hop
+  if (hs === h0) {
+    const back = Math.max(0, s - hop)
+    for (let i = back; i < s + hop && i < x.length; i++)
+      if (Math.abs(x[i]) > thr * 0.5) {
+        s = i
+        break
+      }
+  }
+  const start = Math.max(0, s - Math.round(0.02 * rate))
   const avail = x.length - start
 
   // 2. End, from the pulse.
@@ -119,11 +129,21 @@ export function autoTrim(x: Float32Array, rate: number): TrimResult {
   return { start, len: avail, how: start > 0.05 * rate ? 'start' : 'none' }
 }
 
-/** The trimmed loop: the frames from `start`, `len` long (silence past the end), with a 5 ms fade at the end. */
+/**
+ * The trimmed loop: the frames from `start`, `len` long. `x` is the whole take, the tail recorded after the close
+ * included: what runs past the loop's end (up to 0.3 s) is folded onto its start, with a 2 ms fade-in there. A loop
+ * longer than the take is padded with silence, the sound fading out over 5 ms before it.
+ */
 export function applyTrim(x: Float32Array, t: TrimResult, rate: number): Float32Array {
   const out = new Float32Array(t.len)
-  out.set(x.subarray(t.start, Math.min(x.length, t.start + t.len)))
-  const f = Math.min(out.length, Math.round(0.005 * rate))
-  for (let i = 0; i < f; i++) out[out.length - 1 - i] *= i / f
+  const have = Math.max(0, Math.min(x.length, t.start + t.len) - t.start)
+  out.set(x.subarray(t.start, t.start + have))
+  if (have < t.len) {
+    const f = Math.min(have, Math.round(0.005 * rate))
+    for (let i = 0; i < f; i++) out[have - 1 - i] *= i / f
+  }
+  const end = t.start + t.len
+  const tail = end < x.length ? x.subarray(end, Math.min(x.length, end + Math.round(0.3 * rate), end + Math.floor(t.len / 4))) : new Float32Array(0)
+  LoopCore.seam(out, tail, Math.round(0.002 * rate))
   return out
 }

@@ -13,6 +13,7 @@ import { applyTrim, autoTrim } from './trim'
 
 export const TRACKS = 4
 const MAX_SEC = 90
+const TAIL_SEC = 0.3 // the ring-out after a take's end, folded onto the loop's start (see LoopCore)
 
 const PROCESSOR = `
 const Core = (${LoopCore.toString()});
@@ -20,6 +21,8 @@ class GigTrack extends AudioWorkletProcessor {
   constructor() {
     super();
     this.c = new Core(Math.round(sampleRate * ${MAX_SEC}));
+    this.c.tail = Math.round(sampleRate * ${TAIL_SEC});
+    this.wantTake = false;
     this.tick = 0;
     this.port.onmessage = (e) => {
       const m = e.data, c = this.c;
@@ -32,10 +35,11 @@ class GigTrack extends AudioWorkletProcessor {
       else if (m.type === 'stop') c.stop();
       else if (m.type === 'undo') c.undo();
       else if (m.type === 'clear') c.clear();
-      else if (m.type === 'take') { const d = c.layers[0] ? c.layers[0].slice() : new Float32Array(0); this.port.postMessage({ take: d }, [d.buffer]); return; }
+      else if (m.type === 'take') { this.wantTake = true; this.sendTake(); return; }
       else if (m.type === 'set' && m.data && m.data.length) {
-        // A trimmed (or restored) first take: it becomes the loop, playing from its top at 'at'.
-        c.layers = [m.data]; c.len = m.data.length; c.playStart = at;
+        // A trimmed (or restored) first take: it becomes the loop, its top at 'top' (seconds; in the past to
+        // carry on mid-loop, in the future to wait silently for it).
+        c.layers = [m.data]; c.len = m.data.length; c.playStart = Math.round(m.top * sampleRate);
         if (c.state === 'overdubbing') c.state = 'playing';
         c.dub = null;
       }
@@ -46,12 +50,21 @@ class GigTrack extends AudioWorkletProcessor {
     const c = this.c;
     this.port.postMessage({ state: c.state, layers: c.layers.length, len: c.len / sampleRate, pos: c.progress(currentFrame) });
   }
+  // The first take as recorded (its tail included) and the loop's length in it, once the tail is in.
+  sendTake() {
+    const c = this.c;
+    if (!this.wantTake || c.tailPending()) return;
+    this.wantTake = false;
+    const d = c.raw ? c.raw.slice() : new Float32Array(0);
+    this.port.postMessage({ take: d, takeLen: c.raw ? c.len : 0 }, [d.buffer]);
+  }
   process(inputs, outputs) {
     const out = outputs[0] && outputs[0][0];
     if (!out) return true;
     const inp = inputs[0] && inputs[0][0];
     const before = this.c.state;
     this.c.process(inp || null, out, currentFrame);
+    if (this.wantTake) this.sendTake();
     for (let ch = 1; ch < outputs[0].length; ch++) outputs[0][ch].set(out);
     if (this.c.state !== before || ++this.tick % 12 === 0) this.report();
     return true;
@@ -165,9 +178,9 @@ async function ensure(): Promise<Node[] | null> {
         const n = new AudioWorkletNode(b.ctx, 'gig-track', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit' })
         const g = b.ctx.createGain()
         g.gain.value = view.tracks[i].muted ? 0 : view.tracks[i].volume
-        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number; take?: Float32Array }>) => {
+        n.port.onmessage = (e: MessageEvent<{ state: LoopState; layers: number; len: number; pos: number; take?: Float32Array; takeLen?: number }>) => {
           if (e.data.take) {
-            takeWaiter[i]?.(e.data.take)
+            takeWaiter[i]?.({ data: e.data.take, len: e.data.takeLen ?? e.data.take.length })
             takeWaiter[i] = null
           } else onReport(i, e.data)
         }
@@ -209,45 +222,58 @@ function onReport(i: number, d: { state: LoopState; layers: number; len: number;
 }
 
 const armAt: number[] = []
-const takeWaiter: (((d: Float32Array) => void) | null)[] = []
+interface Take {
+  data: Float32Array // as recorded, the tail after the loop's end included
+  len: number // the loop's length in it
+}
+const takeWaiter: (((d: Take) => void) | null)[] = []
 
-/** The track's first take, from the worklet. */
-function getTake(i: number): Promise<Float32Array> {
+/** The track's first take, from the worklet, once its tail is in. */
+function getTake(i: number): Promise<Take> {
   return new Promise((resolve) => {
     takeWaiter[i] = resolve
     send(i, { type: 'take' })
     window.setTimeout(() => {
       if (takeWaiter[i] === resolve) {
         takeWaiter[i] = null
-        resolve(new Float32Array(0))
+        resolve({ data: new Float32Array(0), len: 0 })
       }
     }, 2000)
   })
 }
 
 // The untrimmed first take, kept so a trim can be undone while it's the only track.
-let untrimmed: { track: number; data: Float32Array } | null = null
+let untrimmed: { track: number; take: Take; start: number } | null = null
 
-/** Puts `data` in as track i's loop, from its top now: the loop's length and top follow it. */
-function setLoopData(i: number, data: Float32Array) {
+/**
+ * Puts `data` in as track i's loop. `shift`: where the new loop's first frame was in the playing one, so the
+ * sound carries on where it is (no restart from the top): a trim that cut 1 s from the front has shift 1 s.
+ * If playback hasn't reached the new start yet, the track stays silent until it does.
+ */
+function setLoopData(i: number, data: Float32Array, shift: number) {
   const ctx = engine.ctx
   if (!ctx || !data.length) return
+  const rate = ctx.sampleRate
   const at = ctx.currentTime + 0.03
+  const curLen = Math.round(view.loopSec * rate)
+  const p = view.origin !== null && curLen > 0 ? ((Math.round((at - view.origin) * rate) % curLen) + curLen) % curLen : 0
+  const q = p - shift
+  const top = q < 0 ? at - q / rate : at - (q % data.length) / rate
   const copy = data.slice()
-  nodes[i]?.n.port.postMessage({ type: 'set', data: copy, at }, [copy.buffer])
-  set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate, loopSec: data.length / ctx.sampleRate, playing: true })
+  nodes[i]?.n.port.postMessage({ type: 'set', data: copy, top }, [copy.buffer])
+  set({ origin: Math.round(top * rate) / rate, loopSec: data.length / rate, playing: true })
 }
 
 /** Free first take just closed: trim the silence in front and fit the end to the beat. */
 async function trimFirst(i: number) {
   const ctx = engine.ctx
   if (!ctx) return
-  const raw = await getTake(i)
-  if (raw.length < ctx.sampleRate * 0.3 || view.tracks.some((t, k) => k !== i && t.state !== 'idle')) return
-  const t = autoTrim(raw, ctx.sampleRate)
+  const take = await getTake(i)
+  if (take.len < ctx.sampleRate * 0.3 || view.tracks.some((t, k) => k !== i && t.state !== 'idle')) return
+  const t = autoTrim(take.data.subarray(0, take.len), ctx.sampleRate)
   if (t.how === 'none') return set({ trimNote: null })
-  untrimmed = { track: i, data: raw }
-  setLoopData(i, applyTrim(raw, t, ctx.sampleRate))
+  untrimmed = { track: i, take, start: t.start }
+  setLoopData(i, applyTrim(take.data, t, ctx.sampleRate), t.start)
   const cut = t.start / ctx.sampleRate
   const parts = [cut > 0.05 ? `cut ${cut.toFixed(2)} s of silence before the first note` : '']
   if ((t.how === 'bars' || t.how === 'beats') && t.bpm) {
@@ -263,7 +289,8 @@ async function trimFirst(i: number) {
 export function undoTrim() {
   if (!untrimmed) return
   if (view.tracks.some((t, k) => k !== untrimmed!.track && t.state !== 'idle')) return
-  setLoopData(untrimmed.track, untrimmed.data)
+  const { take, start } = untrimmed
+  setLoopData(untrimmed.track, applyTrim(take.data, { start: 0, len: take.len, how: 'none' }, engine.ctx?.sampleRate ?? 48000), -start)
   untrimmed = null
   set({ trimNote: null })
 }

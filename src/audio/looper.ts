@@ -9,6 +9,7 @@ import type { LoopState } from './loopCore'
 import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 
 const MAX_SEC = 60
+const TAIL_SEC = 0.3 // the ring-out after the loop's end, folded onto its start (see LoopCore)
 
 // The worklet: LoopCore's own source, wrapped. Reports state and position to the page about 10 times a second.
 const PROCESSOR = `
@@ -17,6 +18,7 @@ class Looper extends AudioWorkletProcessor {
   constructor() {
     super();
     this.c = new Core(Math.round(sampleRate * ${MAX_SEC}));
+    this.c.tail = Math.round(sampleRate * ${TAIL_SEC});
     this.tick = 0;
     this.port.onmessage = (e) => {
       const m = e.data, c = this.c;
