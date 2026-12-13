@@ -14,6 +14,7 @@ import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
 import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
+import { Fader } from '../gig/Fader'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
@@ -113,6 +114,38 @@ function LoopClock({ lp, now }: { lp: ReturnType<typeof useGigLoop>; now: number
   return (
     <div className="gig-clock">
       {secs(pos)} <small>/ {secs(lp.loopSec)}</small>
+    </div>
+  )
+}
+
+/** A track's place in the loop as a bar, with the time: counts up on the free first take, else position / length. */
+function TrackProgress({ t, first, lp, now }: { t: TrackView; first: boolean; lp: ReturnType<typeof useGigLoop>; now: number }) {
+  if (first && t.state === 'recording' && lp.recStart !== null)
+    return (
+      <div className="gig-progress">
+        <div className="gig-progress-bar free">
+          <div />
+        </div>
+        <div className="gig-progress-time">
+          <span>● {secs(Math.max(0, now - lp.recStart))}</span>
+          <span>press again to close</span>
+        </div>
+      </div>
+    )
+  const loop = lp.loopSec > 0 && lp.origin !== null
+  const running = loop && lp.playing && t.state !== 'idle' && !t.armed && now >= lp.origin!
+  const pos = running ? (((now - lp.origin!) % lp.loopSec) + lp.loopSec) % lp.loopSec : 0
+  const bars = lp.mode === 'bars' ? lp.bars : 0
+  return (
+    <div className="gig-progress">
+      <div className={`gig-progress-bar ${t.state === 'recording' ? 'rec' : ''}`}>
+        <div style={{ width: `${loop ? (pos / lp.loopSec) * 100 : 0}%` }} />
+        {bars > 1 && Array.from({ length: bars - 1 }, (_, k) => <span key={k} className="beat" style={{ left: `${((k + 1) / bars) * 100}%` }} />)}
+      </div>
+      <div className="gig-progress-time">
+        <span>{t.armed ? 'waiting for the top' : loop && t.state !== 'idle' ? secs(pos) : '—'}</span>
+        <span>{loop ? secs(lp.loopSec) : ''}</span>
+      </div>
     </div>
   )
 }
@@ -330,7 +363,9 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 ? lp.mode === 'free'
                   ? 'Press a track (or Q W E R), play guitar or pads, then press it again to close the loop. That length is the loop for every track.'
                   : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
-                : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
+                : !lp.loopSec
+                  ? 'Recording the first loop: press the track again to close it.'
+                  : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
             </p>
             {lp.trimNote && (
               <p className="hint gig-trim">
@@ -352,21 +387,22 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                       <span className="gig-track-name">Track {i + 1}</span>
                       <kbd>{TRACK_KEYS[i].toUpperCase()}</kbd>
                     </div>
-                    <button
-                      className="gig-main"
-                      data-pedal={lp.selected === i ? 'go' : undefined}
-                      disabled={!e.running && t.state === 'idle'}
-                      onClick={(ev) => {
-                        ev.stopPropagation()
-                        void trackMain(i)
-                      }}
-                    >
-                      <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
-                      <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
-                    </button>
-                    <div className="gig-track-meter" aria-label={`Track ${i + 1} level`}>
-                      <div style={{ width: `${Math.min(1, Math.sqrt(meters.peaks[i])) * 100}%` }} />
+                    <div className="gig-track-body">
+                      <button
+                        className="gig-main"
+                        data-pedal={lp.selected === i ? 'go' : undefined}
+                        disabled={!e.running && t.state === 'idle'}
+                        onClick={(ev) => {
+                          ev.stopPropagation()
+                          void trackMain(i)
+                        }}
+                      >
+                        <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
+                        <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
+                      </button>
+                      <Fader label="Vol" value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={color} height={150} level={meters.peaks[i]} />
                     </div>
+                    <TrackProgress t={t} first={i === firstIdx} lp={lp} now={now} />
                     <div className={`gig-track-info ${meters.silent[i] ? 'warn' : ''}`}>
                       {meters.silent[i] ? 'Silent: nothing was recorded' : t.layers ? `${t.layers} layer${t.layers > 1 ? 's' : ''}` : '\u00a0'}
                     </div>
@@ -381,7 +417,6 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                         Clear
                       </button>
                     </div>
-                    <input className="gig-vol" type="range" min={0} max={1.5} step={0.01} value={t.volume} onChange={(ev) => setTrackMix(i, { volume: Number(ev.target.value) })} aria-label={`Track ${i + 1} volume`} />
                   </div>
                 )
               })}
@@ -391,12 +426,14 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           {/* ---- Mix ---- */}
           <section className="gig-card gig-mix gig-o5">
             <h3>Mix</h3>
-            <label>
-              Loops <input type="range" min={0} max={1.5} step={0.01} value={mix.loops} onChange={(ev) => changeMix('loops', Number(ev.target.value))} />
-            </label>
-            <label>
-              Pads <input type="range" min={0} max={1.5} step={0.01} value={mix.pads} onChange={(ev) => changeMix('pads', Number(ev.target.value))} />
-            </label>
+            <div className="gig-mixer">
+              {lp.tracks.map((t, i) => (
+                <Fader key={i} label={`Track ${i + 1}`} value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={TRACK_COLORS[i]} height={120} level={meters.peaks[i]} />
+              ))}
+              <Fader label="Loops" value={mix.loops} onChange={(v) => changeMix('loops', v)} height={120} />
+              <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
+              <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
+            </div>
             <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
@@ -498,9 +535,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                       Loop
                     </button>
                   </div>
-                  <label className="gig-edit-vol">
-                    Volume <input type="range" min={0} max={1.5} step={0.01} value={ed.vol} onChange={(ev) => setPad(editing, { vol: Number(ev.target.value) })} />
-                  </label>
+                  <Fader label="Pad volume" value={ed.vol} onChange={(v) => setPad(editing, { vol: v })} height={90} />
                 </div>
                 <div className="gig-edit-row">
                   <button className={`btn ${pads.recording === editing ? 'gig-rec on' : ''}`} onClick={() => void recordPad(editing)}>
