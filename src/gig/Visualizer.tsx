@@ -1,6 +1,8 @@
 // The Mix panel's visuals: a little screen next to the faders that moves with the music and helps you play.
 //  - Balance: the spectrum of the guitar, the loops and the pads, each in its own colour, overlaid. Where the
 //    colours pile up, those parts fight for the same frequencies (turn one down, or play higher or lower).
+//    The dashed goal line is where a balanced mix sits (vizMath.goalFor); the white line is the whole mix, shaded
+//    orange where it's well over the goal and blue where it's well under, with one line of advice.
 //  - Bars: the whole mix as spectrum bars with falling peaks.
 //  - Scope: the mix's waveform on a glowing phosphor screen.
 //  - Flow: a slow, swirling feedback picture around a ring that breathes with the sound (snow for Christmas).
@@ -11,7 +13,8 @@ import { useEffect, useRef, useState } from 'react'
 import { gigBus, vizTaps } from './bus'
 import type { GigLoopView } from './tracks'
 import type { ThemeId } from './themes'
-import { bandLevels, clockAt, logBands } from './vizMath'
+import { REGIONS, bandFreqs, bandLevels, byteDb, clockAt, goalAdvice, goalFor, logBands, regionOffsets } from './vizMath'
+import type { Source } from './vizMath'
 
 type Mode = 'balance' | 'bars' | 'scope' | 'flow' | 'off'
 const MODES: { id: Mode; label: string; tip: string }[] = [
@@ -106,6 +109,11 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
     const peaks = new Float32Array(N_BARS)
     const barTmp = new Float32Array(N_BARS)
     const lvl = { guitar: 0, loops: 0, pads: 0 }
+    const freqsBal = bandFreqs(N_BAL, 30, 16000)
+    const mixDb = new Float32Array(N_BAL).fill(-90)
+    const offs = REGIONS.map(() => 0)
+    let advice = { text: '', ok: true }
+    let adviceAt = 0
     const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, v: 0.0015 + Math.random() * 0.003, p: Math.random() * 6.28 }))
     let spin = 0
     let raf = 0
@@ -157,14 +165,86 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
         for (let i = 0; i < 6; i++) bass += barTmp[i] / 6
       }
 
-      if (mode === 'balance') drawBalance(pal)
+      if (mode === 'balance') {
+        // The whole mix per band, in dB, smoothed over about half a second.
+        if (balBands.length) bandLevels(freq.master, balBands, tmp)
+        for (let i = 0; i < N_BAL; i++) mixDb[i] = mixDb[i] * 0.85 + byteDb(tmp[i] * 255) * 0.15
+        drawBalance(pal, now)
+      }
       else if (mode === 'bars') drawBars(pal, pulse)
       else if (mode === 'scope') drawScope(pal)
       else drawFlow(pal, bass, pulse, now)
       drawClock(pal, clock, pulse)
     }
 
-    function drawBalance(pal: Palette) {
+    // dB (−90…−15) to the Balance view's height, matching how the source curves are drawn.
+    const dbY = (db: number) => H - 6 * dpr - Math.pow(Math.max(0, Math.min(1, (db + 90) / 75)), 1.6) * (H - 30 * dpr)
+    const bandX = (i: number) => (i / (N_BAL - 1)) * W
+
+    function drawGoal(now: number) {
+      const goal = goalFor(mixDb, freqsBal)
+      if (!goal) {
+        advice = { text: 'Play something: the goal line shows where a balanced mix sits.', ok: true }
+      } else {
+        // Over or under the goal by more than 6 dB: shaded red or blue between the mix and the goal.
+        for (let i = 0; i < N_BAL - 1; i++) {
+          const d = mixDb[i] - goal[i]
+          if (Math.abs(d) < 6) continue
+          g!.fillStyle = d > 0 ? 'rgba(255,150,60,0.3)' : 'rgba(90,150,255,0.25)'
+          const y0 = dbY(goal[i])
+          const y1 = dbY(mixDb[i])
+          g!.fillRect(bandX(i), Math.min(y0, y1), bandX(i + 1) - bandX(i) + 0.5, Math.abs(y1 - y0))
+        }
+        // The goal, dashed.
+        g!.setLineDash([6 * dpr, 5 * dpr])
+        g!.strokeStyle = 'rgba(255,255,255,0.85)'
+        g!.lineWidth = 1.6 * dpr
+        g!.beginPath()
+        for (let i = 0; i < N_BAL; i++) (i ? g!.lineTo : g!.moveTo).call(g, bandX(i), dbY(goal[i]))
+        g!.stroke()
+        g!.setLineDash([])
+        // The whole mix, thin and white.
+        g!.strokeStyle = 'rgba(255,255,255,0.55)'
+        g!.lineWidth = 1 * dpr
+        g!.beginPath()
+        for (let i = 0; i < N_BAL; i++) (i ? g!.lineTo : g!.moveTo).call(g, bandX(i), dbY(mixDb[i]))
+        g!.stroke()
+        // Advice, at most once a second, from offsets smoothed over a few seconds.
+        const o = regionOffsets(mixDb, goal, freqsBal)
+        for (let r = 0; r < offs.length; r++) offs[r] = offs[r] * 0.9 + o[r] * 0.1
+        if (now - adviceAt > 1000) {
+          adviceAt = now
+          const loudest = REGIONS.map((reg) => {
+            let best: Source | null = null
+            let bv = 0.15
+            for (const k of ['guitar', 'loops', 'pads'] as const) {
+              let sum = 0
+              let n = 0
+              for (let i = 0; i < N_BAL; i++)
+                if (freqsBal[i] >= reg.lo && freqsBal[i] < reg.hi) {
+                  sum += lv[k][i]
+                  n++
+                }
+              if (n && sum / n > bv) {
+                bv = sum / n
+                best = k
+              }
+            }
+            return best
+          })
+          advice = goalAdvice(offs, loudest)
+        }
+      }
+      // The advice line, bottom left.
+      g!.font = `${11 * dpr}px system-ui, sans-serif`
+      const tw = g!.measureText(advice.text).width
+      g!.fillStyle = 'rgba(0,0,0,0.55)'
+      g!.fillRect(8 * dpr, H - 30 * dpr, tw + 16 * dpr, 18 * dpr)
+      g!.fillStyle = advice.ok ? '#9be7b0' : '#ffd0a0'
+      g!.fillText(advice.text, 16 * dpr, H - 17 * dpr)
+    }
+
+    function drawBalance(pal: Palette, now: number) {
       g!.globalCompositeOperation = 'source-over'
       g!.fillStyle = pal.bg
       g!.fillRect(0, 0, W, H)
@@ -231,6 +311,17 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
         g!.fillRect(x + 16 * dpr + w, 11 * dpr, 30 * dpr * Math.min(1, lvl[k]), 5 * dpr)
         x += w + 62 * dpr
       }
+      g!.strokeStyle = 'rgba(255,255,255,0.85)'
+      g!.setLineDash([4 * dpr, 3 * dpr])
+      g!.lineWidth = 1.6 * dpr
+      g!.beginPath()
+      g!.moveTo(x, 14 * dpr)
+      g!.lineTo(x + 18 * dpr, 14 * dpr)
+      g!.stroke()
+      g!.setLineDash([])
+      g!.fillStyle = 'rgba(255,255,255,0.75)'
+      g!.fillText('goal', x + 24 * dpr, 18 * dpr)
+      drawGoal(now)
     }
 
     function drawBars(pal: Palette, pulse: number) {
@@ -396,7 +487,11 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
           <canvas ref={overlay} aria-hidden="true" />
         </div>
       )}
-      {mode === 'balance' && <span className="hint">Where the colours pile up, those parts fight for the same space: turn one down, or play higher or lower.</span>}
+      {mode === 'balance' && (
+        <span className="hint">
+          Dashed line: the goal, where a balanced mix sits. White line: your mix, orange where it's well over, blue where it's under. Where colours pile up, those parts fight for the same space.
+        </span>
+      )}
     </div>
   )
 }
