@@ -6,7 +6,8 @@ import { engine } from '../audio/engine'
 import { SOUNDS, soundBuffer, soundName } from './sounds'
 import { gigBus, makeTap, wake } from './bus'
 import { gigLoop } from './tracks'
-import { nextBoundary, trimPad } from './timing'
+import { decodeWav, encodeWav24, nextBoundary, trimPad } from './timing'
+import { deletePad, getPad, savePad } from '../music/library'
 
 export const PADS = 8
 export const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8']
@@ -99,7 +100,12 @@ export const usePads = () =>
   )
 const flag = (arr: boolean[], i: number, v: boolean) => arr.map((x, j) => (j === i ? v : x))
 
-// ---- Stored sounds (IndexedDB, this browser only) -------------------------------------------------------
+// ---- Stored sounds ---------------------------------------------------------------------------------------
+// A pad's own sound is kept as a 24-bit WAV in the song library's 'pads' store, so it follows the account (and
+// its backups). Sounds saved before that are in the old 'fretwise-gig' database: moved over the first time
+// they're read, the old copy left in place.
+
+// ---- Old store (this browser only) -------------------------------------------------------
 
 interface Stored {
   id: number
@@ -144,8 +150,16 @@ async function loadUserSounds(ctx: AudioContext) {
   for (let i = 0; i < PADS; i++) {
     if (!view.pads[i].user) continue
     try {
+      const e = await getPad(i)
+      const wav = e ? decodeWav(e.data) : null
+      if (wav?.data.length) {
+        buffers[i] = toBuffer(ctx, wav.data, wav.rate)
+        continue
+      }
       const s = await idb<Stored | undefined>('readonly', (st) => st.get(i) as IDBRequest<Stored | undefined>)
-      if (s?.data?.length) buffers[i] = toBuffer(ctx, s.data, s.rate)
+      if (!s?.data?.length) continue
+      buffers[i] = toBuffer(ctx, s.data, s.rate)
+      await savePad({ id: String(i), name: view.pads[i].name, addedAt: Date.now(), data: encodeWav24(s.data, s.rate) })
     } catch {
       /* missing: the pad stays silent */
     }
@@ -251,11 +265,18 @@ export function setPad(i: number, p: Partial<PadMeta>) {
   if (p.vol !== undefined && voices[i] && engine.ctx) voices[i]!.g.gain.setTargetAtTime(p.vol, engine.ctx.currentTime, 0.02)
 }
 
+/** Removes a pad's own sound (here and from the account). */
+function forget(i: number) {
+  void deletePad(i).catch(() => {})
+  void idb('readwrite', (st) => st.delete(i)).catch(() => {})
+}
+
 async function storeSound(i: number, data: Float32Array[], rate: number, name: string) {
   const b = await gigBus()
   buffers[i] = toBuffer(b.ctx, data, rate)
   try {
-    await idb('readwrite', (st) => st.put({ id: i, rate, data } satisfies Stored))
+    await savePad({ id: String(i), name, addedAt: Date.now(), data: encodeWav24(data, rate) })
+    void idb('readwrite', (st) => st.delete(i)).catch(() => {})
   } catch {
     set({ error: "Couldn't save the sound in this browser: it plays until the page reloads." })
   }
@@ -279,7 +300,7 @@ export async function loadPadFile(i: number, file: File) {
 /** Puts a built-in sound on a pad (with the play mode that suits it). */
 export function setPadSound(i: number, id: string) {
   buffers[i] = null
-  void idb('readwrite', (st) => st.delete(i)).catch(() => {})
+  forget(i)
   const def = SOUNDS.find((x) => x.id === id)
   setPad(i, { sound: id, user: false, cleared: false, name: soundName(id), mode: def?.loops ? 'loop' : 'shot' })
   void gigBus().then((b) => soundBuffer(b.ctx, id))
@@ -288,7 +309,7 @@ export function setPadSound(i: number, id: string) {
 export function clearPad(i: number) {
   if (view.looping[i]) stopVoice(i, engine.ctx?.currentTime ?? 0)
   buffers[i] = null
-  void idb('readwrite', (st) => st.delete(i)).catch(() => {})
+  forget(i)
   set({ looping: flag(view.looping, i, false), pads: view.pads.map((x, j) => (j === i ? EMPTY : x)) })
 }
 
@@ -338,9 +359,9 @@ export async function stopPadRecording() {
     }
     return out
   }
-  // The guitar is mono: one channel is enough.
-  const [trimmed] = trimPad([join(0)], rate)
+  // Stereo, so the effects' width (stereo delay, reverb) is kept.
+  const both = trimPad([join(0), join(1)], rate)
   recBlocks = []
-  if (!trimmed.length) return set({ error: 'Nothing was heard: play louder, or check the guitar is connected.' })
-  await storeSound(i, [trimmed], rate, `Guitar ${i + 1}`)
+  if (!both[0].length) return set({ error: 'Nothing was heard: play louder, or check the guitar is connected.' })
+  await storeSound(i, both, rate, `Guitar ${i + 1}`)
 }

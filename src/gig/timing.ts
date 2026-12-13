@@ -81,3 +81,57 @@ export function wav24Header(bytes: number, rate: number, channels: number): Uint
 
 /** "2:05" for seconds. */
 export const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
+
+/** A whole 24-bit WAV file for the channels (used to keep pad sounds with the account). */
+export function encodeWav24(channels: Float32Array[], rate: number): ArrayBuffer {
+  const pcm = pcm24(channels)
+  const out = new Uint8Array(44 + pcm.length)
+  out.set(wav24Header(pcm.length, rate, channels.length), 0)
+  out.set(pcm, 44)
+  return out.buffer
+}
+
+/** Reads a 16-, 24- or 32-bit float PCM WAV back into channels; null when it isn't one. */
+export function decodeWav(buf: ArrayBuffer): { rate: number; data: Float32Array[] } | null {
+  if (buf.byteLength < 44) return null
+  const v = new DataView(buf)
+  const tag = (o: number) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3))
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null
+  let o = 12
+  let fmt = 0
+  let ch = 0
+  let rate = 0
+  let bits = 0
+  while (o + 8 <= buf.byteLength) {
+    const id = tag(o)
+    const size = v.getUint32(o + 4, true)
+    const body = o + 8
+    if (id === 'fmt ') {
+      fmt = v.getUint16(body, true)
+      ch = v.getUint16(body + 2, true)
+      rate = v.getUint32(body + 4, true)
+      bits = v.getUint16(body + 14, true)
+    } else if (id === 'data') {
+      if (!ch || !rate) return null
+      const width = bits / 8
+      const n = Math.floor(Math.min(size, buf.byteLength - body) / (width * ch))
+      const data = Array.from({ length: ch }, () => new Float32Array(n))
+      let p = body
+      for (let i = 0; i < n; i++)
+        for (let c = 0; c < ch; c++) {
+          let s: number
+          if (fmt === 3 && bits === 32) s = v.getFloat32(p, true)
+          else if (bits === 24) {
+            const x = v.getUint8(p) | (v.getUint8(p + 1) << 8) | (v.getInt8(p + 2) << 16)
+            s = x / 0x800000
+          } else if (bits === 16) s = v.getInt16(p, true) / 0x8000
+          else return null
+          data[c][i] = s
+          p += width
+        }
+      return { rate, data }
+    }
+    o = body + size + (size & 1)
+  }
+  return null
+}

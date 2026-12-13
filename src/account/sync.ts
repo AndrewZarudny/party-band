@@ -3,7 +3,7 @@
 // Pull: changes from other browsers are written only while nothing is mounted (at boot, or right before a reload),
 // because components read storage once at mount and would otherwise write their old copy back.
 import { onKvChange, rawRemove, rawSet, setApplying } from './install'
-import { SIGN_OUT_EXTRA, SYNC_STATE_KEY, isLiveKey, isSyncedKey, presentSyncedKeys } from './keys'
+import { KEYS_VERSION, LATER_KEYS, LATER_PREFIXES, SIGN_OUT_EXTRA, SYNC_STATE_KEY, isLiveKey, isSyncedKey, presentSyncedKeys } from './keys'
 import { beforeSignOut, reloadHeld, stopForSignOut } from './activity'
 import type { RecordStore } from './notify'
 import { onRecord } from './notify'
@@ -18,7 +18,7 @@ import { hasLocalData, snapshotAll, snapshotSome } from './backup'
 import type { AnyEntry } from '../music/library'
 import { rawClear, rawDelete, rawGet, rawKeys, rawPut } from '../music/library'
 
-const STORES: RecordStore[] = ['songs', 'captures', 'recordings']
+const STORES: RecordStore[] = ['songs', 'captures', 'recordings', 'pads']
 const DEBOUNCE_MS = 1000
 const MAX_WAIT_MS = 5000
 const BOOT_WAIT_MS = 2500
@@ -886,6 +886,7 @@ export async function bootAccount(loader: BootLoader): Promise<void> {
     s = { userId: '', rev: 0, dirtyKv: {}, dirtyRec: {}, hashes: {}, firstMerge: true }
     writeSync(s)
   }
+  if (!s.firstMerge && s.userId && (s.keysV ?? 1) < KEYS_VERSION) s = await sendLaterKeys(s)
   refreshStatus()
   try {
     if (!a.id || s.firstMerge || !s.userId) {
@@ -934,6 +935,25 @@ export async function bootAccount(loader: BootLoader): Promise<void> {
   }
   refreshStatus()
   void flush()
+}
+
+/**
+ * Keys and stores that joined the account after this browser signed in (Learn a song runs, Jam history, the Gig
+ * tab): what this browser already has is sent once, so it's kept with the account from now on.
+ */
+async function sendLaterKeys(s: SyncState): Promise<SyncState> {
+  const now = Date.now()
+  const dirtyKv = { ...s.dirtyKv }
+  const dirtyRec = { ...s.dirtyRec }
+  for (const k of presentSyncedKeys()) if (LATER_KEYS.includes(k) || LATER_PREFIXES.some((p) => k.startsWith(p))) dirtyKv[k] ??= now
+  try {
+    for (const key of await rawKeys('pads')) dirtyRec[sidOf('pads', String(key))] ??= now
+  } catch {
+    /* no pad store yet */
+  }
+  const next = { ...s, dirtyKv, dirtyRec, keysV: KEYS_VERSION }
+  writeSync(next)
+  return next
 }
 
 /** The first merge, after the app is on screen: runs it, then reloads so every screen reads the merged data. */
@@ -1121,7 +1141,7 @@ async function firstMerge(acct: StoredAccount, progress?: Progress): Promise<voi
     plan.records.push({ kind: 'put', sid, item: r, reuse: null })
   }
   // Merge done; downloads that don't finish now are picked up from rev 0 at the next start.
-  writeSync({ userId: acct.id, rev: 0, dirtyKv, dirtyRec, hashes, kvRev })
+  writeSync({ userId: acct.id, rev: 0, dirtyKv, dirtyRec, hashes, kvRev, keysV: KEYS_VERSION })
   await execute(acct.token, plan, progress)
   saveRev(c.rev)
 }
@@ -1163,7 +1183,7 @@ export async function signInFlow(mode: 'signup' | 'login', name: string, passwor
       const dirtyRec: Record<string, number> = {}
       for (const st of STORES) for (const key of await rawKeys(st)) dirtyRec[sidOf(st, String(key))] = now
       storeAccount(acct)
-      writeSync({ userId: acct.id, rev: 0, dirtyKv, dirtyRec, hashes: {} })
+      writeSync({ userId: acct.id, rev: 0, dirtyKv, dirtyRec, hashes: {}, keysV: KEYS_VERSION })
     } else if ((!prev || prev.firstMerge || !prev.userId) && (await hasLocalData())) {
       await firstMerge(acct, { bytes: (d, t) => setProgress(`Getting your songs: ${mb(d, t)} of ${mb(t, t)} MB`, d, t) })
     } else {
@@ -1179,6 +1199,7 @@ export async function signInFlow(mode: 'signup' | 'login', name: string, passwor
         kvRev: same?.kvRev ?? {},
         refusedKv: same?.refusedKv ?? {},
         refusedRec: same?.refusedRec ?? {},
+        ...(same?.keysV ? { keysV: same.keysV } : {}),
       })
       buffer = emptyBuffer()
       bufferChanges(c)

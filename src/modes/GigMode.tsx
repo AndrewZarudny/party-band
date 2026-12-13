@@ -225,6 +225,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       if (t >= 0) void trackMain(t)
       else if (p >= 0) void hitPad(p)
       else if (key === ' ') togglePlay()
+      else if (key === 'f') engine.setFreeze(!engine.frozen)
       else if (key === 'escape') {
         stopAll()
         stopPads()
@@ -293,6 +294,9 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           <section className="gig-card gig-o2">
             <div className="gig-head">
               <h3>Tone</h3>
+              <button className={`btn small ${e.frozen ? 'primary' : ''}`} aria-pressed={e.frozen} title="Hold what's ringing as an endless pad (key F)" onClick={() => engine.setFreeze(!e.frozen)}>
+                {e.frozen ? '❄ Frozen' : '❄ Freeze'} <kbd>F</kbd>
+              </button>
               <button className="btn small ghost" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'tone' }))}>
                 Edit in Tone builder
               </button>
@@ -435,7 +439,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
               <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
             </div>
-            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · Esc stop everything · ← → pick the pedal's track.</span>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
         <div className="gig-col">

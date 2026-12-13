@@ -34,7 +34,19 @@ const MERGERS: Record<string, (win: Item[], other: Item[]) => unknown[]> = {
       .slice(0, 300),
   'jam-pinned-phrases': (w, o) => unionBy(w, o, byId),
   'tone-presets': (w, o) => unionBy(w, o, byId),
+  'jam-history': (w, o) => byTime(w, o, 60),
 }
+
+const byAt = (x: Item) => String(x.at)
+/** Timed entries from both sides, each once (by time), oldest first, the newest `max`. */
+const byTime = (w: Item[], o: Item[], max: number) =>
+  unionBy(w, o, byAt)
+    .sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0))
+    .slice(-max)
+
+// Keys with a prefix (one per song) merged the same way.
+const PREFIX_MERGERS: [string, (win: Item[], other: Item[]) => unknown[]][] = [['song-runs:', (w, o) => byTime(w, o, 300)]]
+const prefixMerger = (k: string) => PREFIX_MERGERS.find(([p]) => k.startsWith(p))?.[1]
 
 export const LESSONS_KEY = 'lessons-progress'
 
@@ -42,7 +54,7 @@ export const LESSONS_KEY = 'lessons-progress'
  * Keys merged when both browsers changed them during normal sync. Lessons progress is one of them: sent whole,
  * a tab left open on one device would otherwise overwrite a session played on another.
  */
-export const isMergeKey = (k: string) => k in MERGERS || k === PRACTICE_KEY || k === SKILLS_KEY || k === THEORY_KEY || k === LESSONS_KEY
+export const isMergeKey = (k: string) => k in MERGERS || prefixMerger(k) !== undefined || k === PRACTICE_KEY || k === SKILLS_KEY || k === THEORY_KEY || k === LESSONS_KEY
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 
@@ -264,7 +276,7 @@ export function mergeValues(k: string, win: string | null, other: string | null,
   if (k === THEORY_KEY) return mergeTheoryRaw(win, other)
   // Lessons progress: lesson by lesson, sessions and runs combined (the order of the sides doesn't matter).
   if (k === LESSONS_KEY) return win === null || other === null ? (win ?? other) : mergeLessonsProgress(win, other)
-  const merger = MERGERS[k]
+  const merger = MERGERS[k] ?? prefixMerger(k)
   if (!merger && !(firstSignIn && k === 'song-favorites')) return null
   const w = parseList(win)
   const o = parseList(other)

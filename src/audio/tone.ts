@@ -37,10 +37,17 @@ export interface Tone {
   driveTone?: number // 0–10 the overdrive's tone knob (dark to bright), default 5
   driveLevel?: number // 0–10 the overdrive's output (5 ≈ unity; higher pushes the amp harder), default 5
   off?: Block[] // blocks switched off on the board; their knobs keep their settings
+  // Ambient (after the amp)
+  delayFb?: number // 0–10 how long the echoes last (default 3.7); 10 is near-endless
+  reverbSec?: number // reverb decay in seconds, 1–20 (default 2.4)
+  trem?: number // 0–10 tremolo depth, 0 = off
+  tremRate?: number // tremolo speed in Hz (default 4)
+  shimmer?: number // 0–10 shimmer (reverb an octave up, climbing), 0 = off
+  freezeLevel?: number // 0–10 how loud a held (frozen) sound plays (default 8)
 }
 
 /** The boxes on the Tone builder's board that can be switched on and off. */
-export type Block = 'gate' | 'comp' | 'octave' | 'drive' | 'cab' | 'chorus' | 'delay' | 'reverb'
+export type Block = 'gate' | 'comp' | 'octave' | 'drive' | 'cab' | 'trem' | 'chorus' | 'delay' | 'reverb' | 'shimmer'
 
 export const isOn = (t: Tone, b: Block) => !t.off?.includes(b)
 
@@ -65,6 +72,8 @@ export function liveTone(t: Tone): Tone {
     chorus: on('chorus') ? t.chorus : 0,
     delay: on('delay') ? t.delay : 0,
     reverb: on('reverb') ? t.reverb : 0,
+    trem: on('trem') ? t.trem : 0,
+    shimmer: on('shimmer') ? t.shimmer : 0,
   }
 }
 
@@ -76,7 +85,9 @@ export const PRESETS: Tone[] = [
   { name: 'Classic rock', gain: 6, bass: 2, mid: 4, treble: 2, presence: 2, level: 5, reverb: 2, delay: 1, delayMs: 340, gate: 2, cab: true, model: 'crunch' },
   { name: 'Lead', gain: 7.5, bass: 2, mid: 5, treble: 2, presence: 3, level: 4.3, reverb: 3, delay: 3, delayMs: 420, gate: 3, cab: true, model: 'crunch' },
   { name: 'Modern metal', gain: 9, bass: 4, mid: -3, treble: 3, presence: 4, level: 4.5, reverb: 1, delay: 0, delayMs: 380, gate: 5, cab: true, model: 'highgain' },
-  { name: 'Ambient', gain: 1.5, bass: 0, mid: 0, treble: 2, presence: 3, level: 5.5, reverb: 7, delay: 5, delayMs: 480, gate: 0, cab: true, model: 'clean', chorus: 4 },
+  { name: 'Ambient', gain: 1.5, bass: 0, mid: 0, treble: 2, presence: 3, level: 5.5, reverb: 7, delay: 5, delayMs: 480, gate: 0, cab: true, model: 'clean', chorus: 4, delayFb: 6, reverbSec: 6 },
+  { name: 'Shimmer pad', gain: 1, bass: -1, mid: -1, treble: 2, presence: 2, level: 5.5, reverb: 7.5, delay: 4, delayMs: 520, gate: 0, cab: true, model: 'clean', chorus: 3, delayFb: 7, reverbSec: 12, shimmer: 5 },
+  { name: 'Swell trails', gain: 1.2, bass: 0, mid: 0, treble: 1, presence: 2, level: 5.5, reverb: 6, delay: 5, delayMs: 650, gate: 0, cab: true, model: 'clean', delayFb: 8, reverbSec: 9, trem: 3, tremRate: 2.5 },
   // The guitar an octave down through a bass amp: play the bass line on the low strings.
   // Pedalboard rigs: a stompbox or two in front of the amp.
   { name: 'Funk clean', gain: 1, bass: 0, mid: -1, treble: 4, presence: 3, level: 6, reverb: 1.5, delay: 0, delayMs: 380, gate: 1, cab: true, model: 'clean', comp: 6 },

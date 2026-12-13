@@ -12,7 +12,7 @@ import { listCaptures } from '../music/library'
 // ---- The board: what each box is and what its knobs set -------------------------------
 
 interface KnobDef {
-  key: 'gate' | 'comp' | 'octave' | 'drive' | 'driveTone' | 'driveLevel' | 'gain' | 'bass' | 'mid' | 'treble' | 'presence' | 'level' | 'chorus' | 'delay' | 'delayMs' | 'reverb'
+  key: 'gate' | 'comp' | 'octave' | 'drive' | 'driveTone' | 'driveLevel' | 'gain' | 'bass' | 'mid' | 'treble' | 'presence' | 'level' | 'chorus' | 'delay' | 'delayMs' | 'delayFb' | 'reverb' | 'reverbSec' | 'trem' | 'tremRate' | 'shimmer' | 'freezeLevel'
   label: string
   min: number
   max: number
@@ -89,6 +89,14 @@ const BOXES: BoxDef[] = [
     knobs: [],
   },
   {
+    id: 'trem',
+    name: 'Tremolo',
+    what: 'The volume pulses up and down. Slow and deep for a dreamy throb under ambient chords, fast for surf.',
+    knobs: [k('trem', 'Depth', 0, 10, 0.5, 4), k('tremRate', 'Speed', 0.5, 12, 0.1, 4, 'Hz')],
+    main: 'trem',
+    start: { trem: 4 },
+  },
+  {
     id: 'chorus',
     name: 'Chorus',
     what: 'A shimmering, doubled sound. A little for clean chords, more for 80s and dreamy tones.',
@@ -99,8 +107,8 @@ const BOXES: BoxDef[] = [
   {
     id: 'delay',
     name: 'Delay',
-    what: 'Echoes of what you play. Short time for slapback, longer for leads and ambient swells.',
-    knobs: [k('delay', 'Mix', 0, 10, 0.5, 3), k('delayMs', 'Time', 80, 900, 10, 380, 'ms')],
+    what: 'Echoes of what you play, bouncing left and right. Short time for slapback, longer for leads; turn Repeats up for long ambient trails (at 10 they almost never stop).',
+    knobs: [k('delay', 'Mix', 0, 10, 0.5, 3), k('delayMs', 'Time', 80, 2000, 10, 380, 'ms'), k('delayFb', 'Repeats', 0, 10, 0.5, 3.7)],
     main: 'delay',
     start: { delay: 3 },
   },
@@ -108,9 +116,17 @@ const BOXES: BoxDef[] = [
     id: 'reverb',
     name: 'Reverb',
     what: 'The room around the amp. A touch makes any tone sound alive; lots for ambient.',
-    knobs: [k('reverb', 'Mix', 0, 10, 0.5, 3)],
+    knobs: [k('reverb', 'Mix', 0, 10, 0.5, 3), k('reverbSec', 'Decay', 1, 20, 0.5, 2.4, 's')],
     main: 'reverb',
     start: { reverb: 3 },
+  },
+  {
+    id: 'shimmer',
+    name: 'Shimmer',
+    what: 'A second reverb that rises an octave and keeps climbing, like a choir or strings behind you. Lovely on slow chords. Its tail follows the Reverb decay.',
+    knobs: [k('shimmer', 'Mix', 0, 10, 0.5, 4)],
+    main: 'shimmer',
+    start: { shimmer: 4 },
   },
 ]
 
@@ -294,6 +310,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
             ))}
           </div>
         )}
+        {(box.id === 'reverb' || box.id === 'shimmer') && <FreezeControl tone={t} frozen={e.frozen} onLevel={(v) => set({ freezeLevel: v })} />}
         {box.id === 'amp' && setup.capture && setup.capture.gear !== 'pedal' && <p className="hint">With a captured amp, gain comes from the capture; the EQ and master still apply.</p>}
         {error && <div className="error">{error}</div>}
       </section>
@@ -349,6 +366,21 @@ function Star({ id }: { id: string }) {
   )
 }
 
+/** Freeze: hold what's ringing as a pad and play over it. Also on the Gig tab (key F). */
+function FreezeControl({ tone, frozen, onLevel }: { tone: Tone; frozen: boolean; onLevel: (v: number) => void }) {
+  return (
+    <div className="tm-freeze">
+      <button className={`btn ${frozen ? 'primary' : ''}`} aria-pressed={frozen} onClick={() => engine.setFreeze(!frozen)}>
+        {frozen ? '❄ Frozen: click to let go' : '❄ Freeze'}
+      </button>
+      <label>
+        Level <input type="range" min={0} max={10} step={0.5} value={tone.freezeLevel ?? 8} onChange={(ev) => onLevel(Number(ev.target.value))} />
+      </label>
+      <p className="hint">Play a chord and press Freeze: the sound holds as an endless pad while you play over it. Press again and it fades away.</p>
+    </div>
+  )
+}
+
 // ---- The pedalboard ------------------------------------------------------------------------
 
 /** How each box is drawn: a stompbox's face lettering, or the amp head and the speaker cab. */
@@ -358,8 +390,10 @@ const FACE: Partial<Record<Slot, { title: string; sub: string }>> = {
   octave: { title: 'Sub', sub: 'octave down' },
   drive: { title: 'Overdrive', sub: 'od-9' },
   chorus: { title: 'Chorus', sub: 'stereo' },
-  delay: { title: 'Echo', sub: 'analog delay' },
+  delay: { title: 'Echo', sub: 'stereo delay' },
   reverb: { title: 'Hall', sub: 'reverb' },
+  trem: { title: 'Pulse', sub: 'tremolo' },
+  shimmer: { title: 'Halo', sub: 'shimmer' },
 }
 
 const SHORT: Record<string, string> = { Threshold: 'Thresh', Presence: 'Pres', Middle: 'Mid' }

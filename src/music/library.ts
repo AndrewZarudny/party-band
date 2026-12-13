@@ -17,6 +17,7 @@ const DB = 'guitar-app'
 const STORE = 'songs'
 const CAPTURES = 'captures'
 const RECORDINGS = 'recordings'
+const PADS = 'pads'
 
 /** An amp capture (.nam) or cabinet IR (.wav) the user downloaded or imported. */
 export interface CaptureEntry {
@@ -33,12 +34,13 @@ export interface CaptureEntry {
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 3)
+    const req = indexedDB.open(DB, 4)
     req.onupgradeneeded = () => {
       const db = req.result
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' })
       if (!db.objectStoreNames.contains(CAPTURES)) db.createObjectStore(CAPTURES, { keyPath: 'id' })
       if (!db.objectStoreNames.contains(RECORDINGS)) db.createObjectStore(RECORDINGS, { keyPath: 'id' })
+      if (!db.objectStoreNames.contains(PADS)) db.createObjectStore(PADS, { keyPath: 'id' })
     }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
@@ -85,9 +87,21 @@ export const getRecording = (id: string) => run<RecordingEntry | undefined>('rea
 export const saveRecording = (r: RecordingEntry) => noted(run('readwrite', (s) => s.put(r), RECORDINGS), 'recordings', r.id)
 export const deleteRecording = (id: string) => noted(run('readwrite', (s) => s.delete(id), RECORDINGS), 'recordings', id)
 
+/** A Gig pad's own sound (recorded or loaded), as a 24-bit WAV. Follows the account. */
+export interface PadEntry {
+  id: string // the pad's number, from "0"
+  name: string
+  addedAt: number
+  data: ArrayBuffer
+}
+
+export const getPad = (i: number) => run<PadEntry | undefined>('readonly', (s) => s.get(String(i)), PADS)
+export const savePad = (p: PadEntry) => noted(run('readwrite', (s) => s.put(p), PADS), 'pads', p.id)
+export const deletePad = (i: number) => noted(run('readwrite', (s) => s.delete(String(i)), PADS), 'pads', String(i))
+
 // ---- For the account sync: same stores, no change notes -------------------------------
 
-export type AnyEntry = SongEntry | CaptureEntry | RecordingEntry
+export type AnyEntry = SongEntry | CaptureEntry | RecordingEntry | PadEntry
 
 export const rawGet = (store: RecordStore, id: string) => run<AnyEntry | undefined>('readonly', (s) => s.get(id), store)
 export const rawGetAll = (store: RecordStore) => run<AnyEntry[]>('readonly', (s) => s.getAll(), store)
