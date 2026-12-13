@@ -2,7 +2,7 @@
 // memory while it runs and downloaded when it stops. Up to MAX_MIN minutes.
 import { useSyncExternalStore } from 'react'
 import { engine } from '../audio/engine'
-import { gigBus, makeTap } from './bus'
+import { gigBus, makeTap, wake } from './bus'
 import { pcm24, wav24Header } from './timing'
 
 const MAX_MIN = 45
@@ -36,6 +36,7 @@ let rate = 48000
 
 export async function startSet() {
   if (view.on) return
+  wake()
   try {
     const b = await gigBus()
     rate = b.ctx.sampleRate

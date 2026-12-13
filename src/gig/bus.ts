@@ -55,7 +55,9 @@ let tapReady: Promise<void> | null = null
 export function gigBus(): Promise<Bus> {
   if (bus) return Promise.resolve(bus)
   starting ??= (async () => {
-    const ctx = await engine.ensureContext()
+    // Never wait for the audio to be allowed to start: before the first click Chrome holds it, and a press on a
+    // track or pad (a click) starts it. Waiting here would hang every later press on the same promise.
+    const ctx = await engine.ensureContext(false)
     const mix = ctx.createGain()
     const loops = ctx.createGain()
     const pads = ctx.createGain()
@@ -70,6 +72,7 @@ export function gigBus(): Promise<Bus> {
     pads.connect(mix)
     mix.connect(lim).connect(ctx.destination)
     bus = { ctx, mix, loops, pads }
+    ;(globalThis as Record<string, unknown>).__gigBus = bus
     return bus
   })()
   return starting
@@ -86,6 +89,11 @@ export async function makeTap(onBlock: (ch: Float32Array[]) => void): Promise<{ 
   const node = new AudioWorkletNode(ctx, 'gig-tap', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers' })
   node.port.onmessage = (e: MessageEvent<Float32Array[]>) => onBlock(e.data)
   return { node, start: () => node.port.postMessage({ on: true }), stop: () => node.port.postMessage({ on: false }) }
+}
+
+/** Called first thing on every press: starts the audio inside the click, which is what Chrome allows. */
+export function wake() {
+  if (engine.ctx?.state !== 'running') void engine.ensureContext(false)
 }
 
 export function setBusLevel(which: 'loops' | 'pads', v: number) {

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react'
 import { engine } from '../audio/engine'
 import { bankFor } from '../audio/sampler/bank'
 import type { DrumPiece } from '../audio/sampler/types'
-import { gigBus, makeTap } from './bus'
+import { gigBus, makeTap, wake } from './bus'
 import { gigLoop } from './tracks'
 import { nextBoundary, trimPad } from './timing'
 
@@ -180,6 +180,7 @@ function stopVoice(i: number, at: number) {
 
 /** Hit a pad (click, tap or its key). */
 export async function hitPad(i: number) {
+  wake()
   const b = await gigBus()
   const ctx = b.ctx
   await loadUserSounds(ctx)
