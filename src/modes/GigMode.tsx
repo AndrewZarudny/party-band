@@ -6,12 +6,13 @@ import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
 import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
 import { masterPeak, setBusLevel } from '../gig/bus'
-import { PAD_KEYS, THEMES, clearPad, setPadCount, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, stopPads, usePads, warmPads } from '../gig/pads'
+import { PAD_KEYS, THEMES, clearPad, setPadCount, setPadSample, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, stopPads, usePads, warmPads } from '../gig/pads'
+import { renameSample, saveSample } from '../gig/samples'
 import { soundName } from '../gig/sounds'
 import { engine } from '../audio/engine'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
-import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
+import { TRACKS, canUndoTrim, clearAll, clearTrack, getTrackMix, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
@@ -203,6 +204,22 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
     }
   })
   const [ideaText, setIdeaText] = useState('')
+  // A track just saved as a sample ("My loops"): rename it, or put it on a pad, from the note under the tracks.
+  const [saved, setSaved] = useState<{ id: string; name: string; track: number; pad: number | null } | null>(null)
+  const [savingTrack, setSavingTrack] = useState<number | null>(null)
+  const saveTrack = async (i: number) => {
+    setSavingTrack(i)
+    try {
+      const mixed = await getTrackMix(i)
+      if (!mixed.length) return
+      const s = await saveSample([mixed], engine.ctx?.sampleRate ?? 48000)
+      setSaved({ id: s.id, name: s.name, track: i, pad: null })
+    } catch {
+      setSaved(null)
+    } finally {
+      setSavingTrack(null)
+    }
+  }
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
       return localStorage.getItem('gig-guide') !== 'closed'
@@ -495,6 +512,14 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                       <button className={`btn small ${t.muted ? 'on' : ''}`} disabled={!t.layers} onClick={() => setTrackMix(i, { muted: !t.muted })}>
                         {t.muted ? 'Unmute' : 'Mute'}
                       </button>
+                      <button
+                        className="btn small"
+                        disabled={!t.layers || t.state === 'recording' || savingTrack !== null}
+                        onClick={() => void saveTrack(i)}
+                        title="Save this track's loop as a sample (My loops), to put on a pad"
+                      >
+                        {savingTrack === i ? 'Saving…' : 'Save'}
+                      </button>
                       <button className="btn small ghost" disabled={t.state === 'idle'} onClick={() => clearTrack(i)}>
                         Clear
                       </button>
@@ -503,6 +528,47 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 )
               })}
             </div>
+            {saved && (
+              <div className="gig-saved" role="status">
+                <span>
+                  ✓ Track {saved.track + 1} saved to <b>My loops</b> as
+                </span>
+                <input
+                  aria-label="Name of the saved loop"
+                  value={saved.name}
+                  maxLength={40}
+                  onChange={(ev) => setSaved({ ...saved, name: ev.target.value })}
+                  onBlur={() => void renameSample(saved.id, saved.name)}
+                  onKeyDown={(ev) => {
+                    ev.stopPropagation()
+                    if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur()
+                  }}
+                />
+                <label>
+                  Put it on pad
+                  <select
+                    value={saved.pad ?? ''}
+                    onChange={(ev) => {
+                      const p = Number(ev.target.value)
+                      if (!Number.isInteger(p)) return
+                      void renameSample(saved.id, saved.name).then(() => setPadSample(p, saved.id))
+                      setSaved({ ...saved, pad: p })
+                    }}
+                  >
+                    <option value="">choose…</option>
+                    {pads.pads.slice(0, pads.count).map((pd, k) => (
+                      <option key={k} value={k}>
+                        {PAD_KEYS[k].toUpperCase()}: {pd.name || 'empty'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {saved.pad !== null && <span className="hint">On pad {PAD_KEYS[saved.pad].toUpperCase()}, in Loop mode.</span>}
+                <button className="btn small ghost" onClick={() => setSaved(null)} aria-label="Close">
+                  ✕
+                </button>
+              </div>
+            )}
           </section>
 
           {/* ---- Mix ---- */}

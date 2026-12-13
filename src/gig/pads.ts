@@ -10,6 +10,7 @@ import { MAX_PADS, PAD_COUNTS, THEMES, themeById } from './themes'
 import type { ThemeId } from './themes'
 import { decodeWav, encodeWav24, nextBoundary, trimPad } from './timing'
 import { deletePad, getPad, savePad } from '../music/library'
+import { isSampleId, sampleAudio } from './samples'
 
 export const PADS = MAX_PADS
 export const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',']
@@ -335,6 +336,19 @@ export function setPadSound(i: number, id: string) {
   void gigBus().then((b) => soundBuffer(b.ctx, id))
 }
 
+/** Puts a saved loop ("My loops") on a pad, in Loop mode. The pad gets its own copy. */
+export async function setPadSample(i: number, id: string) {
+  const a = await sampleAudio(id)
+  if (!a) return set({ error: "That saved loop couldn't be read." })
+  if (view.looping[i]) {
+    stopVoice(i, engine.ctx?.currentTime ?? 0)
+    set({ looping: flag(view.looping, i, false) })
+  }
+  await storeSound(i, a.data, a.rate, a.name.slice(0, 24))
+  setPad(i, { mode: 'loop' })
+  set({ error: null })
+}
+
 export function clearPad(i: number) {
   if (view.looping[i]) stopVoice(i, engine.ctx?.currentTime ?? 0)
   buffers[i] = null
@@ -475,14 +489,24 @@ export function setPreviewVolume(v: number) {
   if (preview && engine.ctx) preview.g.gain.setTargetAtTime(previewVol, engine.ctx.currentTime, 0.02)
 }
 
-/** Plays a built-in sound once (loops stop after 6 s); playing the same one again stops it. */
+const sampleBufs = new Map<string, AudioBuffer>()
+async function sampleBuffer(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
+  if (sampleBufs.has(id)) return sampleBufs.get(id)!
+  const a = await sampleAudio(id).catch(() => null)
+  if (!a) return null
+  const b = toBuffer(ctx, a.data, a.rate)
+  sampleBufs.set(id, b)
+  return b
+}
+
+/** Plays a built-in sound or a saved loop once (loops stop after 6 s); playing the same one again stops it. */
 export async function previewSound(id: string, pitch = 0) {
   wake()
   if (previewId === id) return stopPreview()
   stopPreview()
   setPreviewId(id)
   const b = await gigBus()
-  const buf = await soundBuffer(b.ctx, id)
+  const buf = isSampleId(id) ? await sampleBuffer(b.ctx, id) : await soundBuffer(b.ctx, id)
   if (!buf || previewId !== id) return
   const src = b.ctx.createBufferSource()
   src.buffer = buf
