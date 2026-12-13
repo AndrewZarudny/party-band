@@ -19,6 +19,7 @@ import { LiveCoachBar } from './lessons/ui/LiveCoachBar'
 import { ThemeToggle } from './components/ThemeToggle'
 import { ChordCard } from './components/ChordName'
 import { onOpenProgress } from './practice/progressLink'
+import { setPracticeTab } from './account/activity'
 
 type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory'
 
@@ -73,6 +74,8 @@ export default function App() {
   const onToneLabel = useCallback(() => {}, [])
   // The screen stays on in the Gig tab.
   useScreenAwake(mode === 'gig')
+  // Guitar playing counts in the practice log under the tab it is played on.
+  useEffect(() => setPracticeTab(mode), [mode])
   const showSong = useCallback(() => setMode('song'), [])
   const e = useEngineState()
 

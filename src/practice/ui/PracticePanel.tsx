@@ -199,13 +199,15 @@ export function PracticePanel({ guest, onClose }: { guest: boolean; onClose: () 
             ))}
           </div>
           <p id="prac-goal-note" className="prac-goal-note">
-            Starts at your lesson session length. Counts lessons, songs, jamming and free play. Days off are fine.
+            Starts at your lesson session length. Counts everything you play, in every tab, and Theory lessons. Days off are fine.
           </p>
         </div>
 
         <p className="prac-how">
-          Time counts while a lesson, song or jam is playing, or while you play the connected guitar (it stops after
-          10 seconds of quiet). On a microphone only lessons, songs, jams and skill rounds count. Each second counts once. A hidden tab doesn't count.
+          Time counts while a lesson, song or jam is playing, and while you play the guitar in any tab (Gig, Tone
+          builder, Tuner and the rest), under the tab you play it in. It stops after 10 seconds of quiet. On a
+          microphone it listens for played notes, so talking doesn't count. An open Theory lesson counts while you
+          work through it. Each second counts once. A hidden window doesn't count.
         </p>
       </div>
     </div>

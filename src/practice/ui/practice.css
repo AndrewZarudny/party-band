@@ -309,6 +309,18 @@
   fill: var(--played);
   background: var(--played);
 }
+.prac-k-gig {
+  fill: var(--root);
+  background: var(--root);
+}
+.prac-k-tone {
+  fill: var(--target);
+  background: var(--target);
+}
+.prac-k-theory {
+  fill: var(--muted);
+  background: var(--muted);
+}
 
 .prac-legend {
   display: flex;

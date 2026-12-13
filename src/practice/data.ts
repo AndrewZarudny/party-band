@@ -4,8 +4,12 @@
 export const PRACTICE_KEY = 'practice-log'
 export const DEVICE_KEY = 'practice-device'
 
-/** Most specific first: a second goes to the first one that is running. */
-export const KINDS = ['lessons', 'songs', 'jam', 'guitar'] as const
+/**
+ * The activities, in the order their seconds are stored. New ones are only ever added at the end, so a log saved
+ * before they existed still reads right (its shorter arrays count 0 for them). Which one a second goes to is
+ * decided in log.ts.
+ */
+export const KINDS = ['lessons', 'songs', 'jam', 'guitar', 'gig', 'tone', 'theory'] as const
 export type PracticeKind = (typeof KINDS)[number]
 export type Secs = number[] // seconds, in KINDS order
 

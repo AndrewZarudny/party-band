@@ -11,7 +11,7 @@ export const reloadHeld = (): boolean => holds.size > 0
 
 // What the player is practising right now, for the practice log. Separate from the holds above:
 // an open but paused lesson holds the reload, yet isn't practice time.
-export type PracticeActivity = 'lessons' | 'jam' | 'songs'
+export type PracticeActivity = 'lessons' | 'jam' | 'songs' | 'theory'
 const practising = new Map<object, PracticeActivity>()
 
 /** Marks an activity as running; returns the undo (fits a useEffect's return). */
@@ -23,6 +23,13 @@ export function practice(a: PracticeActivity, on: boolean): (() => void) | undef
 }
 
 export const practisingNow = (): Set<PracticeActivity> => new Set(practising.values())
+
+// The tab on screen, so playing the guitar is counted under it (Gig, Tone builder, Theory) in the practice log.
+let tab = ''
+export function setPracticeTab(t: string): void {
+  tab = t
+}
+export const practiceTab = (): string => tab
 
 // Sign-out asks the practice log to store its unsaved seconds first (so they are sent with the rest),
 // and to stop writing before this browser's copy is cleared.

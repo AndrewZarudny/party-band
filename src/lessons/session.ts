@@ -1012,6 +1012,38 @@ function upsertDay(p: Progress, day: string, fn: (d: SessionDay) => SessionDay):
   return { ...p, sessions: t }
 }
 
+/** How many past practice days Lessons looks back over for time played elsewhere. */
+export const BACKFILL_DAYS = 14
+
+/**
+ * Past days from the practice log that the session log hasn't seen in full. Lessons only writes today's day when it
+ * is open, so a day spent playing in Gig, the Tone builder or anywhere else would never count toward the week.
+ * Only ever adds: a day's seconds go up, never down, and a counted day stays counted.
+ */
+export function withPastPracticeDays(p: Progress, now: Date, secOf: (day: string) => number): { progress: Progress; changed: boolean } {
+  const today = dayKey(now)
+  const base = new Date(`${today}T12:00:00`)
+  const log = p.sessions?.log ?? []
+  let next = p
+  let changed = false
+  for (let i = 1; i <= BACKFILL_DAYS; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i, 12)
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const sec = Math.round(secOf(day))
+    if (sec <= 0) continue
+    const old = log.find((x) => x.day === day)
+    if (old && old.sec >= sec) continue
+    next = upsertDay(next, day, (o) => {
+      const counted = o.counted || o.set || sec >= SESSION_MIN_SEC
+      const nd: SessionDay = { ...o, sec, counted }
+      if (counted && nd.goal === undefined) nd.goal = p.weekGoal ?? 3
+      return nd
+    })
+    changed = true
+  }
+  return { progress: next, changed }
+}
+
 /**
  * Today's session day from the practice log and the plan. A day counts with a finished plan or 10 minutes of playing.
  * When the day that meets the week goal turns counted, the week is recorded as met (no XP: XP is for competence).

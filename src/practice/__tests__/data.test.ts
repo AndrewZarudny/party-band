@@ -23,8 +23,8 @@ describe('practice log merge', () => {
 
   it('per device and day the larger count wins; devices add up in the totals', () => {
     expect(totals(mergePracticeRaw(a, b))).toEqual({
-      days: { '2026-11-04': [100, 80, 0, 9], '2026-11-03': [10, 0, 0, 0] },
-      before: [0, 0, 0, 0],
+      days: { '2026-11-04': [100, 80, 0, 9, 0, 0, 0], '2026-11-03': [10, 0, 0, 0, 0, 0, 0] },
+      before: [0, 0, 0, 0, 0, 0, 0],
     })
   })
 
@@ -42,7 +42,7 @@ describe('practice log merge', () => {
 
   it('parseLog drops bad days and numbers', () => {
     const p = parseLog(JSON.stringify({ v: 1, devices: { A: { days: { 'nope': [1], '2026-11-04': [5.4, -3, 'x'] }, before: 'x', upto: 'bad' } } }))
-    expect(p.devices.A).toEqual({ days: { '2026-11-04': [5, 0, 0, 0] }, before: [0, 0, 0, 0], upto: '' })
+    expect(p.devices.A).toEqual({ days: { '2026-11-04': [5, 0, 0, 0, 0, 0, 0] }, before: [0, 0, 0, 0, 0, 0, 0], upto: '' })
   })
 })
 
@@ -69,8 +69,8 @@ describe('prune', () => {
 
   it('folds days older than the keep window into the device total', () => {
     const p = prune(parseLog(raw), NOW)
-    expect(p.devices.A.days).toEqual({ '2026-11-04': [1, 0, 0, 0] })
-    expect(p.devices.A.before).toEqual([7, 0, 0, 0])
+    expect(p.devices.A.days).toEqual({ '2026-11-04': [1, 0, 0, 0, 0, 0, 0] })
+    expect(p.devices.A.before).toEqual([7, 0, 0, 0, 0, 0, 0])
     expect(p.devices.A.upto).not.toBe('')
   })
 
@@ -78,7 +78,21 @@ describe('prune', () => {
     const pruned = prune(parseLog(raw), NOW)
     const m = mergeLogs(pruned, parseLog(raw), NOW)
     const t = totalsOf(m)
-    expect(t.before).toEqual([7, 0, 0, 0])
-    expect(Object.fromEntries(t.days)).toEqual({ '2026-11-04': [1, 0, 0, 0] })
+    expect(t.before).toEqual([7, 0, 0, 0, 0, 0, 0])
+    expect(Object.fromEntries(t.days)).toEqual({ '2026-11-04': [1, 0, 0, 0, 0, 0, 0] })
+  })
+})
+
+describe('new activities', () => {
+  it('a log saved before Gig, Tone builder and Theory existed reads with 0 for them, and keeps its numbers', () => {
+    const raw = JSON.stringify({ v: 1, devices: { A: { days: { '2026-11-04': [1655, 7, 0, 12] }, before: [0, 0, 0, 0], upto: '' } } })
+    expect(parseLog(raw).devices.A.days['2026-11-04']).toEqual([1655, 7, 0, 12, 0, 0, 0])
+  })
+
+  it('an old copy merged with a new one keeps the new seconds', () => {
+    const old = { v: 1, devices: { A: { days: { '2026-11-04': [100, 0, 0, 5] }, before: [0, 0, 0, 0], upto: '' } } }
+    const fresh = { v: 1, devices: { A: { days: { '2026-11-04': [100, 0, 0, 5, 300, 60, 120] }, before: [0, 0, 0, 0, 0, 0, 0], upto: '' } } }
+    const m = mergeLogs(parseLog(JSON.stringify(old)), parseLog(JSON.stringify(fresh)), NOW)
+    expect(m.devices.A.days['2026-11-04']).toEqual([100, 0, 0, 5, 300, 60, 120])
   })
 })
