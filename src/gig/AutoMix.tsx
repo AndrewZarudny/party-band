@@ -98,8 +98,8 @@ export function AutoMix({ mix, onMix }: Props) {
           </button>
         )}
         {before && busy === null && (
-          <button className="btn small" onClick={undo}>
-            Undo
+          <button className="btn small" onClick={undo} title="Put the faders and the polish back as they were before">
+            Undo auto-mix
           </button>
         )}
         {last && (
