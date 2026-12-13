@@ -16,6 +16,7 @@ import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoo
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
+import { BpmField } from '../gig/BpmField'
 import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
 import '../gig/gig.css'
@@ -371,7 +372,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   </label>
                 )}
                 <label className="gig-num">
-                  <input type="number" min={40} max={240} value={lp.bpm} disabled={hasLoop} onChange={(ev) => setLoopPrefs({ bpm: Math.max(40, Math.min(240, Number(ev.target.value) || 90)) })} />
+                  <BpmField value={lp.bpm} disabled={hasLoop} onChange={(bpm) => setLoopPrefs({ bpm })} />
                   BPM
                 </label>
                 <button className="btn small" disabled={hasLoop} onClick={tap}>
