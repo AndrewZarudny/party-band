@@ -9,6 +9,7 @@ import { fretHit } from '../questions'
 import { midiAt, NOTE_NAMES } from '../notes'
 import type { QuizItem } from '../quiz'
 import { playNotes, stopNotes } from './sound'
+import { ChordText } from '../../components/ChordName'
 
 export interface QuizAnswer {
   item: QuizItem
@@ -70,7 +71,7 @@ export function Quiz({ title, items, onDone, onQuit }: { title: string; items: Q
       {result !== null && (
         <div className={`th-feedback ${result ? 'ok' : 'miss'}`} role="status">
           <p>
-            <b>{result ? 'Right.' : 'Not quite.'}</b> {item.q.why}
+            <b>{result ? 'Right.' : 'Not quite.'}</b> <ChordText text={item.q.why} />
           </p>
           <button className="ls-btn primary" onClick={next} autoFocus>
             {i + 1 >= items.length ? 'See result' : 'Next'}
@@ -125,7 +126,7 @@ function ChoiceView({ q, result, onAnswer }: { q: ChoiceQ; result: boolean | nul
             <li key={o}>
               <button className={`th-option${state}`} onClick={() => choose(n)} disabled={result !== null}>
                 <span className="th-key ls-num">{n + 1}</span>
-                {o}
+                {q.chordOptions ? <ChordText text={o} bare noStrum /> : o}
               </button>
             </li>
           )

@@ -8,6 +8,7 @@ import { SoloGuide } from './SoloGuide'
 import { SongProgress } from '../components/SongProgress'
 import { songSegments } from '../music/songForm'
 import { lyricTimeline } from '../music/lyrics'
+import { ChordList } from '../components/ChordName'
 
 const memberKey = (code: string) => `session-member:${code}`
 
@@ -216,7 +217,8 @@ export function ParticipantView({ code }: { code: string }) {
               <i key={b} className={state.running && !t.countIn && b <= t.beatInChord ? 'on' : ''} />
             ))}
           </div>
-          {!state.running && !t.ended && <p className="hint p-wait">Waiting for {state.hostName} to start · {state.chords.join(' → ')}</p>}
+          {!state.running && !t.ended && <p className="hint p-wait">Waiting for {state.hostName} to start · <ChordList symbols={state.chords} />
+            </p>}
           {t.ended && <p className="p-ended">🏁 That's the end of {state.songTitle?.split(' – ')[0] ?? 'the song'}. Nice one!</p>}
           {!t.soloist && !soloComing && state.songTitle && <div className="p-solo">Everyone plays the song</div>}
           {soloComing ? (

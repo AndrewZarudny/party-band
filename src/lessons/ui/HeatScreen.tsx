@@ -6,6 +6,7 @@ import { READY_EVENTS, chordRows, decayed, heatBucket, heatEvents, heatReady, no
 import { FB_H, FB_W, fbNoteX, fbStringY } from '../fx/fretGeom'
 import { Fretboard } from '../../components/Fretboard'
 import './heat.css'
+import { ChordName } from '../../components/ChordName'
 
 const TYPE_NAME = { notes: 'Notes', chords: 'Chords', rhythm: 'Rhythm' } as const
 
@@ -142,7 +143,10 @@ export function HeatScreen({ progress, onDrill, onBack }: { progress: Progress; 
               <ul className="hm-chips">
                 {chords.map((r) => (
                   <li key={r.symbol} className={`hm-chip h${heatBucket(r.rate)}`} aria-label={`${r.symbol}: ${Math.round(r.rate * 100)}% slips`}>
-                    <b>{r.symbol}</b> <span className="ls-num">{Math.round(r.rate * 100)}%</span>
+                    <b>
+                      <ChordName symbol={r.symbol} />
+                    </b>{' '}
+                    <span className="ls-num">{Math.round(r.rate * 100)}%</span>
                   </li>
                 ))}
               </ul>

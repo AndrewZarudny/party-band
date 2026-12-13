@@ -26,6 +26,7 @@ import { JamIdeas } from './JamIdeas'
 import { GENRES, tracksFor, withTrack } from '../tracks'
 import './play.css'
 import './listen.css'
+import { ChordName } from '../../components/ChordName'
 
 type Overlay = 'paused' | 'disconnected' | 'error' | 'listened' | null
 
@@ -749,7 +750,7 @@ export function PlayScreen({
         <p className="lp-chord-hint" aria-live="off">
           {chordHint.spots.length ? (
             <>
-              The band is on <b>{chordHint.chord}</b>. Land on{' '}
+              The band is on <b><ChordName symbol={chordHint.chord} /></b>. Land on{' '}
               {chordHint.spots.map((s, i) => (
                 <span key={s.name}>
                   {i > 0 && (i === chordHint.spots.length - 1 ? ' or ' : ', ')}
@@ -760,7 +761,7 @@ export function PlayScreen({
             </>
           ) : (
             <>
-              The band is on <b>{chordHint.chord}</b>. None of its notes are in your notes for this jam, so play the ones you have and listen for what fits.
+              The band is on <b><ChordName symbol={chordHint.chord} /></b>. None of its notes are in your notes for this jam, so play the ones you have and listen for what fits.
             </>
           )}
         </p>

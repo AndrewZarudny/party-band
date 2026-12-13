@@ -31,6 +31,7 @@ import { GENRES, tracksFor, trackChords, withTrack } from '../tracks'
 import type { GenreId } from '../tracks'
 import './timing.css'
 import { describeTuning, setSongTuning, tuningLabel } from '../../music/tunings'
+import { ChordText } from '../../components/ChordName'
 
 /** Improv lessons: the box on the fretboard, home notes marked. */
 function BoxPreview({ lesson }: { lesson: Lesson }) {
@@ -256,7 +257,9 @@ export function LessonIntro({
             {whereLabel(lesson.id)}
           </p>
           <h2 className="ls-display">{lesson.title}</h2>
-          <p className="ls-goal">{lesson.goal}</p>
+          <p className="ls-goal">
+            <ChordText text={lesson.goal} />
+          </p>
           {rec && rec.plays > 0 && (
             <p className="ls-best">
               <StarPips stars={rec.stars} /> <span className="ls-num">{rec.best}%</span> · best chain <span className="ls-num">{rec.bestChain}</span>
@@ -274,7 +277,9 @@ export function LessonIntro({
           {habit && <p className="ls-note ls-habit">{habit.text}</p>}
         </div>
         <div className="ls-intro-dino">
-          {lesson.tips[0] && <p className="ls-bubble">{lesson.tips[0]}</p>}
+          {lesson.tips[0] && <p className="ls-bubble">
+              <ChordText text={lesson.tips[0]} />
+            </p>}
           <Dino stage={stage} mood="idle" size={110} cosmetics={progress.cosmetics} />
           <span className="ls-sr">{DINO_STAGES[stage]?.name}</span>
         </div>
@@ -434,7 +439,9 @@ export function LessonIntro({
       {lesson.tips.length > 1 && (
         <ul className="ls-tips">
           {lesson.tips.slice(1).map((t) => (
-            <li key={t}>{t}</li>
+            <li key={t}>
+              <ChordText text={t} />
+            </li>
           ))}
         </ul>
       )}

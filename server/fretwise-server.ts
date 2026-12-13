@@ -191,7 +191,7 @@ How to write the idea:
 - "tone" is the name of one tone the player has (a built-in or one of their favourites).
 - 4 to 7 steps. Each step has a short "head" ("Track 2, the bass.") and a "text" of one to three sentences.
 - Pad keys go in brackets too: [5], [Z].
-- In "text", mark chords and notes to play as **Am7**, keys to press as [Q] or [5] or [Space], and app controls as _Click_ or _Bars_. No other markup.
+- In "text", mark chords and notes to play as **Am7**, keys to press as [Q] or [5] or [Space], and app controls as _Click_ or _Bars_. No other markup. Bold one chord at a time (**C** · **G** · **Am**); for single notes, bass lines and melodies say "note" or "notes" in the same sentence (the note **E**, the notes **E G A**), so the app can tell a note from a chord and show chord shapes only on chords.
 - "mood": one sentence on the feel and the key. "tip": one practical sentence, or an empty string.
 - Plain, friendly words, no hype, no emoji.`
 
