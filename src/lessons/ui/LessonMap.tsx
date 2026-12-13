@@ -431,6 +431,15 @@ export function LessonMap({
         </div>
       )}
 
+      <div className="sk-entry">
+        <p>
+          <b>Music theory</b> <span className="ls-muted">· a learning path: notes, intervals, keys, chords, ambient color</span>
+        </p>
+        <button className="ls-btn small" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'theory' }))}>
+          Open
+        </button>
+      </div>
+
       {currentLesson && !quietContinue && (
         <div className="ls-continue">
           <div>
