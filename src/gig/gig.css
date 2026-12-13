@@ -23,6 +23,10 @@
 .gig .seg button:disabled { opacity: 0.5; cursor: default; }
 .gig .btn.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .gig-num { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
+.gig-bpm { display: inline-flex; align-items: stretch; }
+.gig-bpm input { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.gig-bpm select { width: 28px; padding: 0 2px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-left: none; border-radius: 0 6px 6px 0; font: inherit; cursor: pointer; }
+.gig-bpm select:disabled { cursor: default; opacity: 0.5; }
 .gig-num input { width: 56px; padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .gig-check { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 0.9rem; }
 .gig-play { min-width: 140px; }
