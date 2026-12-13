@@ -196,7 +196,57 @@ export const XMAS_IDEAS: GigIdea[] = [
   },
 ]
 
-export const ideasFor = (theme: ThemeId): GigIdea[] => (theme === 'xmas' ? XMAS_IDEAS : BUILT_IN_IDEAS)
+export const SCIFI_IDEAS: GigIdea[] = [
+  {
+    title: 'Night drive in D minor',
+    mood: 'A retro synth groove at 120 BPM, like the end titles of an 80s space film.',
+    tone: 'Ambient',
+    bars: 2,
+    bpm: 120,
+    steps: [
+      { head: 'Set up.', text: '_Ambient_ tone, _Bars_, _2_ bars, _120_ BPM, _Click_ on. The arp and bass pads are two bars at 120 BPM, so they sit right on the loop.' },
+      { head: 'The engine.', text: "On the first click of a bar press [7] (pulse bass), then [6] (synth arp) on the next bar's first click. Both go D for a bar, then Bb." },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and play one long strum per bar: **Dm** · **Bb**. Let them ring into the delay.' },
+      { head: 'Track 2, the beat.', text: 'Tick _Record pads into loops_. Press [W], tap [1] (kick) on every beat and [2] (snare) on 2 and 4. Untick it after.' },
+      { head: 'Now play.', text: 'Untick _Click_. Play slow, high notes in D minor pentatonic (10th position: D F G A C) and bend into them. Hit [4] (laser) at the end of a phrase now and then.' },
+      { head: 'The ending.', text: 'Stop the bass and arp with [7] and [6], let one **Dm** ring, then [Space] to stop the loops.' },
+    ],
+    tip: 'Pull the Loops fader down a little under the arp: the arp carries the drive, your chords are the colour.',
+  },
+  {
+    title: 'Drifting through space',
+    mood: 'No beat at all: a slow, vast soundscape on a low D, eerie and calm.',
+    tone: 'Ambient',
+    bars: 4,
+    bpm: 70,
+    steps: [
+      { head: 'Set up.', text: '_Ambient_ tone, _Bars_, _4_ bars, _70_ BPM, _Click_ on.' },
+      { head: 'The void.', text: 'Press [8] (space drone) and [5] (analog pad). Both hold D minor and keep going.' },
+      { head: 'Track 1, the open D.', text: 'Press [Q] and let the open **D** string ring once per bar, with the open **A** string under it.' },
+      { head: 'Track 2, the signal.', text: 'Press [W] and play harmonics at the 12th and 7th frets on the D, G and B strings, one every few beats.' },
+      { head: 'Now play.', text: 'Untick _Click_. Play slow melodies with only these notes: **D E F A C**, long notes and slides. Hit [4] (laser) once or twice at most: rare is spooky.' },
+      { head: 'Contact.', text: 'With 12 pads showing, tap [C] (radio beeps) in a quiet gap and bring in [Z] (space choir) for the last minute. End on [V] (robot voice).' },
+    ],
+    tip: 'Turn the pad and the drone down with their pad sliders, so your guitar sits on top of them.',
+  },
+  {
+    title: 'Countdown to launch',
+    mood: 'A build from quiet to huge in D minor: a sweep, a drop, then the full engine.',
+    tone: 'Clean',
+    bars: 2,
+    bpm: 120,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _2_ bars, _120_ BPM, _Click_ on, and show _12_ pads.' },
+      { head: 'Track 1, a pulse.', text: 'Press [Q] and pick eighth notes on the open **D** string for the whole loop, palm-muted.' },
+      { head: 'Track 2, the riff.', text: 'Press [W] and play **D F G A**, then **Bb A G F**, one note per beat on the A and D strings.' },
+      { head: 'The countdown.', text: 'Untick _Click_. Press [X] (computer bleeps) and play the riff along. Strike [B] (warp sweep) four beats before the top of the loop.' },
+      { head: 'Launch.', text: 'On the one: hit [N] (ship landing), start [7] (pulse bass) and [6] (synth arp), and play big **Dm** · **Bb** · **C** · **Dm** chords over it all.' },
+      { head: 'Back to orbit.', text: 'Stop the pads, _Mute_ Track 2, and fade out on the pulse alone.' },
+    ],
+  },
+]
+
+export const ideasFor = (theme: ThemeId): GigIdea[] => (theme === 'xmas' ? XMAS_IDEAS : theme === 'scifi' ? SCIFI_IDEAS : BUILT_IN_IDEAS)
 
 // ---- Ideas written by Claude, kept in this browser ---------------------------------------------------
 

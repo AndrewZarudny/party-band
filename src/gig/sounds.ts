@@ -7,7 +7,7 @@ import type { DrumPiece } from '../audio/sampler/types'
 import { PACK, packBuffer } from './vocalPack'
 import { BEATS } from './beatPatterns'
 
-export type SoundGroup = 'Ambient' | 'Christmas' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
+export type SoundGroup = 'Ambient' | 'Christmas' | 'Sci-fi' | 'Vocals' | 'FX' | 'Drums' | 'Vocal pack'
 
 export interface SoundDef {
   id: string
@@ -55,6 +55,17 @@ export const SOUNDS: SoundDef[] = [
   { id: 'xmas:chimes', name: 'Church bells', group: 'Christmas', desc: 'church bells, ding dong, C and G' },
   { id: 'xmas:choir', name: 'Carol choir', group: 'Christmas', loops: true, desc: 'carol choir singing aah on C major' },
   { id: 'xmas:snow', name: 'Snowfall', group: 'Christmas', loops: true, desc: 'twinkling C major sparkle over a winter wind' },
+  { id: 'sci:pad', name: 'Analog pad', group: 'Sci-fi', loops: true, desc: 'warm detuned analog synth pad, Dm9, slowly breathing, D minor' },
+  { id: 'sci:arp', name: 'Synth arp', group: 'Sci-fi', loops: true, desc: 'plucky analog arpeggio in sixteenths, Dm then Bb, ping-pong echo, two bars at 120 BPM' },
+  { id: 'sci:bass', name: 'Pulse bass', group: 'Sci-fi', loops: true, desc: 'driving eighth-note synth bass, D then Bb, two bars at 120 BPM' },
+  { id: 'sci:drone', name: 'Space drone', group: 'Sci-fi', loops: true, desc: 'deep low D drone with a slow rumble, dark and vast' },
+  { id: 'sci:choir', name: 'Space choir', group: 'Sci-fi', loops: true, desc: 'distant choir oh on D minor, huge reverb, eerie' },
+  { id: 'sci:data', name: 'Computer bleeps', group: 'Sci-fi', loops: true, desc: 'soft computer bleeps and chatter, D minor, two bars at 120 BPM' },
+  { id: 'sci:laser', name: 'Laser zap', group: 'Sci-fi', desc: 'FM laser zap diving down, left to right' },
+  { id: 'sci:beeps', name: 'Radio beeps', group: 'Sci-fi', desc: 'telemetry beeps from a far probe, with static' },
+  { id: 'sci:robot', name: 'Robot voice', group: 'Sci-fi', desc: 'metallic robot singing ah into oh on D' },
+  { id: 'sci:sweep', name: 'Warp sweep', group: 'Sci-fi', desc: 'resonant synth sweep rising into warp, build up' },
+  { id: 'sci:impact', name: 'Ship landing', group: 'Sci-fi', desc: 'sub boom and a metal clang, a big hit for a drop' },
   { id: 'vox:choir', name: 'Choir aah', group: 'Vocals', loops: true, desc: 'choir aah on A minor, wide hall' },
   { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true, desc: 'soft vocal ooh on A, airy' },
   { id: 'vox:stab', name: 'Vox stab', group: 'Vocals', desc: 'short sung stab, punchy' },
@@ -131,6 +142,7 @@ const SYNONYMS: string[][] = [
   ['breath', 'breathe', 'breathing', 'inhale', 'exhale', 'sigh'],
   ['whisper', 'whispers', 'whispering', 'whispered'],
   ['xmas', 'christmas', 'santa', 'festive', 'holiday'],
+  ['scifi', 'sci-fi', 'space', 'synth', 'synthwave', 'retro', 'robot', 'alien', 'cosmic'],
   ['vox', 'vocal', 'vocals', 'voice', 'voices', 'sung', 'singing', 'sings'],
   ['choir', 'choirs', 'choral', 'chorus', 'chant'],
   ['chop', 'chops', 'chopped', 'stutter'],
@@ -251,7 +263,7 @@ export function searchSounds(query: string, group: SoundFilter, favs: string[] =
 }
 
 /** Handy words to search by, for the browser's quick picks. */
-export const QUICK_SEARCHES = ['choir', 'ooh', 'aah', 'hum', 'breath', 'whisper', 'chop', 'riser', 'ho ho ho', 'calm', 'dreamy', 'dark', 'heavenly', 'festive', 'female', 'male', 'loop']
+export const QUICK_SEARCHES = ['choir', 'ooh', 'aah', 'hum', 'breath', 'whisper', 'chop', 'riser', 'ho ho ho', 'calm', 'dreamy', 'dark', 'heavenly', 'festive', 'space', 'female', 'male', 'loop']
 
 export const soundName = (id: string) => SOUNDS.find((s) => s.id === id)?.name ?? id
 
@@ -614,8 +626,364 @@ const XMAS: Record<string, (rate: number) => Promise<AudioBuffer>> = {
   }),
 }
 
+// ---- Sci-fi: analog synths, lasers, beeps and a space choir (all in D minor, rhythmic ones at 120 BPM) -------
+
+/**
+ * A rhythmic loop: renders `sec` plus a `tail` for echoes and reverb, then adds the tail back over the start,
+ * the way the loop would sound going round: notes keep their attack on the one, and the echoes carry over.
+ */
+async function renderWrap(sec: number, tail: number, rate: number, build: (ctx: OfflineAudioContext, sec: number) => void): Promise<AudioBuffer> {
+  const ctx = new OfflineAudioContext(2, Math.ceil((sec + tail) * rate), rate)
+  build(ctx, sec)
+  const full = await ctx.startRendering()
+  const n = Math.round(sec * rate)
+  const out = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: rate })
+  for (let c = 0; c < 2; c++) {
+    const src = full.getChannelData(c)
+    const dst = out.getChannelData(c)
+    dst.set(src.subarray(0, n))
+    for (let i = n; i < src.length; i++) dst[i % n] += src[i]
+  }
+  return normalise(out, -10)
+}
+
+/** A ping-pong echo (left, right, left...) into `out`; returns its input. */
+function pingPong(c: BaseAudioContext, out: AudioNode, time: number, feedback: number, mix: number): AudioNode {
+  const input = c.createGain()
+  const merge = c.createChannelMerger(2)
+  const dl = c.createDelay(2)
+  const dr = c.createDelay(2)
+  dl.delayTime.value = time
+  dr.delayTime.value = time
+  const fl = c.createGain()
+  const fr = c.createGain()
+  fl.gain.value = feedback
+  fr.gain.value = feedback
+  const tone = c.createBiquadFilter()
+  tone.frequency.value = 3500
+  const wet = c.createGain()
+  wet.gain.value = mix
+  input.connect(out)
+  input.connect(tone).connect(dl)
+  dl.connect(fl).connect(dr)
+  dr.connect(fr).connect(dl)
+  dl.connect(merge, 0, 0)
+  dr.connect(merge, 0, 1)
+  merge.connect(wet).connect(out)
+  return input
+}
+
+/** One analog-style synth note: two detuned saws through a lowpass whose cutoff snaps open and closes. */
+function synthNote(c: BaseAudioContext, out: AudioNode, m: number, at: number, dur: number, o: { amp?: number; cut?: number; env?: number; q?: number; type?: OscillatorType; pan?: number } = {}) {
+  const lp = c.createBiquadFilter()
+  lp.Q.value = o.q ?? 6
+  const cut = o.cut ?? 500
+  lp.frequency.setValueAtTime(cut + (o.env ?? 3000), at)
+  lp.frequency.exponentialRampToValueAtTime(cut, at + Math.min(dur, 0.18))
+  const g = c.createGain()
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(o.amp ?? 0.3, at + 0.004)
+  g.gain.setTargetAtTime(0, at + dur, 0.03)
+  const p = c.createStereoPanner()
+  p.pan.value = o.pan ?? 0
+  lp.connect(g).connect(p).connect(out)
+  for (const d of [-8, 8]) {
+    const osc = c.createOscillator()
+    osc.type = o.type ?? 'sawtooth'
+    osc.frequency.value = midiHz(m)
+    osc.detune.value = d
+    osc.connect(lp)
+    osc.start(at)
+    osc.stop(at + dur + 0.3)
+  }
+}
+
+const BEAT = 0.5 // 120 BPM
+
+const SCIFI: Record<string, (rate: number) => Promise<AudioBuffer>> = {
+  // Dm9 (D3 A3 C4 E4 F4) on pairs of detuned saws, a slow filter breathing in a big hall.
+  'sci:pad': (rate) => renderLoop(12, 3, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.7, 4.5, 0.4)
+    const lp = c.createBiquadFilter()
+    lp.Q.value = 2
+    lp.frequency.value = 1000
+    const lfo = c.createOscillator()
+    lfo.frequency.value = 1 / 7.5
+    const depth = c.createGain()
+    depth.gain.value = 550
+    lfo.connect(depth).connect(lp.frequency)
+    lfo.start(0)
+    lp.connect(bus)
+    ;[50, 57, 60, 64, 65].forEach((m, k) => {
+      const g = c.createGain()
+      g.gain.setValueAtTime(0, 0)
+      g.gain.linearRampToValueAtTime(0.06, 1.5)
+      const p = c.createStereoPanner()
+      p.pan.value = (k % 2 ? 1 : -1) * 0.25 * k
+      g.connect(p).connect(lp)
+      for (const d of [-9, 0, 9]) {
+        const o = c.createOscillator()
+        o.type = 'sawtooth'
+        o.frequency.value = midiHz(m)
+        o.detune.value = d + (Math.random() - 0.5) * 3
+        o.connect(g)
+        o.start(0)
+        o.stop(t + 0.1)
+      }
+    })
+  }),
+  // Two bars of sixteenths: Dm then Bb, a plucky analog arp with a ping-pong echo.
+  'sci:arp': (rate) => renderWrap(4, 3, rate, (c, sec) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 2, 0.5)
+    const echo = pingPong(c, bus, BEAT * 0.75, 0.4, 0.45)
+    const bars = [
+      [62, 69, 65, 69, 74, 69, 65, 69],
+      [58, 65, 62, 65, 70, 65, 62, 65],
+    ]
+    const step = BEAT / 4
+    for (let i = 0; i * step < sec - 1e-6; i++) {
+      const bar = bars[Math.floor(i / 16) % 2]
+      const m = bar[i % 8]
+      synthNote(c, echo, m, i * step, step * 0.6, { amp: i % 4 === 0 ? 0.32 : 0.24, cut: 700, env: 3800, q: 7 })
+    }
+  }),
+  // A driving eighth-note bass: D for a bar, then Bb, with the filter snapping on every note.
+  'sci:bass': (rate) => renderWrap(4, 0.5, rate, (c, sec) => {
+    const bus = c.createGain()
+    bus.connect(c.destination)
+    const step = BEAT / 2
+    for (let i = 0; i * step < sec - 1e-6; i++) {
+      const root = i < 8 ? 38 : 34
+      const m = i % 4 === 3 ? root + 12 : root
+      synthNote(c, bus, m, i * step, step * 0.8, { amp: 0.4, cut: 180, env: 1400, q: 8 })
+    }
+  }),
+  // Low D sines that beat slowly against each other, under a deep rumble.
+  'sci:drone': (rate) => renderLoop(12, 3, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 5, 0.25)
+    ;[
+      [26, -4, -0.3],
+      [38, 3, 0.3],
+      [45, 0, 0],
+      [50, -6, -0.5],
+      [50, 6, 0.5],
+    ].forEach(([m, d, pan], k) => {
+      const o = c.createOscillator()
+      o.type = k > 2 ? 'triangle' : 'sine'
+      o.frequency.value = midiHz(m)
+      o.detune.value = d
+      const g = c.createGain()
+      g.gain.value = k > 2 ? 0.05 : 0.18
+      const p = c.createStereoPanner()
+      p.pan.value = pan
+      o.connect(g).connect(p).connect(bus)
+      o.start(0)
+      o.stop(t + 0.1)
+    })
+    const n = noise(c, t + 0.1)
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 160
+    lp.Q.value = 3
+    const lfo = c.createOscillator()
+    lfo.frequency.value = 1 / 6
+    const depth = c.createGain()
+    depth.gain.value = 70
+    lfo.connect(depth).connect(lp.frequency)
+    lfo.start(0)
+    const ng = c.createGain()
+    ng.gain.value = 0.25
+    n.connect(lp).connect(ng).connect(bus)
+    n.start(0)
+  }),
+  // A distant choir singing "oh" on D minor (D3 A3 D4 F4), drifting in a huge space.
+  'sci:choir': (rate) => renderLoop(10, 3, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 1.1, 6, 0.55)
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 220
+    hp.connect(bus)
+    voices(c, [50, 57, 62, 65], 3, 'o', 0, t + 0.5, hp, { attack: 0.8, release: 0.01 })
+  }),
+  // Computer chatter: soft high bleeps in D minor pentatonic on a sixteenth grid, two bars at 120 BPM.
+  'sci:data': (rate) => renderWrap(4, 2, rate, (c, sec) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.35, 1.6, 0.8)
+    const echo = pingPong(c, bus, BEAT * 0.5, 0.3, 0.35)
+    const notes = [86, 89, 91, 93, 96, 98]
+    const step = BEAT / 4
+    // A fixed pattern so the loop is the same every time.
+    const hits = [0, 3, 5, 6, 10, 13, 14, 16, 19, 22, 24, 26, 27, 30]
+    hits.forEach((i, k) => {
+      if (i * step >= sec) return
+      const o = c.createOscillator()
+      o.type = k % 3 ? 'sine' : 'square'
+      o.frequency.value = midiHz(notes[(k * 5 + (k >> 1)) % notes.length])
+      const g = c.createGain()
+      const at = i * step
+      g.gain.setValueAtTime(0, at)
+      g.gain.linearRampToValueAtTime(k % 3 ? 0.12 : 0.04, at + 0.003)
+      g.gain.setTargetAtTime(0, at + 0.05, 0.015)
+      const p = c.createStereoPanner()
+      p.pan.value = ((k * 7) % 5) / 2.5 - 0.8
+      o.connect(g).connect(p).connect(echo)
+      o.start(at)
+      o.stop(at + 0.2)
+    })
+  }),
+  // A laser: an FM zap diving from high to low, bouncing left to right.
+  'sci:laser': (rate) => render(1.4, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.35, 1.2, 0.8)
+    const o = c.createOscillator()
+    o.type = 'sawtooth'
+    o.frequency.setValueAtTime(3200, 0)
+    o.frequency.exponentialRampToValueAtTime(90, 0.42)
+    const mod = c.createOscillator()
+    mod.frequency.setValueAtTime(1800, 0)
+    mod.frequency.exponentialRampToValueAtTime(40, 0.42)
+    const md = c.createGain()
+    md.gain.value = 900
+    mod.connect(md).connect(o.frequency)
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 6000
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.5, 0)
+    g.gain.exponentialRampToValueAtTime(0.001, 0.45)
+    const p = c.createStereoPanner()
+    p.pan.setValueAtTime(-0.6, 0)
+    p.pan.linearRampToValueAtTime(0.6, 0.4)
+    o.connect(lp).connect(g).connect(p).connect(bus)
+    for (const x of [o, mod]) {
+      x.start(0)
+      x.stop(0.5)
+    }
+  }),
+  // Radio telemetry: a short run of sine beeps, as from a probe far away, with a crackle of static.
+  'sci:beeps': (rate) => render(2.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.3, 1.4, 0.7)
+    const bp = c.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1800
+    bp.Q.value = 0.8
+    bp.connect(bus)
+    const seq: [number, number, number][] = [
+      [0, 1760, 0.08],
+      [0.12, 1760, 0.08],
+      [0.3, 2349, 0.2],
+      [0.62, 1568, 0.06],
+      [0.72, 1568, 0.06],
+      [0.82, 2093, 0.3],
+    ]
+    for (const [at, f, d] of seq) {
+      const o = c.createOscillator()
+      o.frequency.value = f
+      const g = c.createGain()
+      g.gain.setValueAtTime(0, at)
+      g.gain.linearRampToValueAtTime(0.35, at + 0.004)
+      g.gain.setValueAtTime(0.35, at + d)
+      g.gain.linearRampToValueAtTime(0, at + d + 0.01)
+      o.connect(g).connect(bp)
+      o.start(at)
+      o.stop(at + d + 0.05)
+    }
+    const n = noise(c, 1.3)
+    const ng = c.createGain()
+    ng.gain.setValueAtTime(0.06, 0)
+    ng.gain.linearRampToValueAtTime(0, 1.3)
+    n.connect(ng).connect(bp)
+    n.start(0)
+  }),
+  // A robot singing "ah" into "oh" on D, ring-modulated so it sounds made of metal.
+  'sci:robot': (rate) => render(2.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.35, 1.6, 0.6)
+    const ring = c.createGain()
+    ring.gain.value = 0
+    const car = c.createOscillator()
+    car.frequency.value = 73.4 // D2: the ring stays in tune
+    car.connect(ring.gain)
+    car.start(0)
+    const dry = c.createGain()
+    dry.gain.value = 0.35
+    const vox = c.createGain()
+    vox.connect(ring).connect(bus)
+    vox.connect(dry).connect(bus)
+    voices(c, [62], 1, 'o', 0.02, 1.7, vox, { attack: 0.03, release: 0.3, glide: 'a', tight: true })
+  }),
+  // A warp: a resonant filter sweeping up a saw chord and noise, then a short whoosh away.
+  'sci:sweep': (rate) => render(4.8, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 2.2, 0.6)
+    const lp = c.createBiquadFilter()
+    lp.Q.value = 12
+    lp.frequency.setValueAtTime(150, 0)
+    lp.frequency.exponentialRampToValueAtTime(7000, 3.6)
+    lp.frequency.exponentialRampToValueAtTime(300, 4.2)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, 0)
+    g.gain.exponentialRampToValueAtTime(0.5, 3.6)
+    g.gain.exponentialRampToValueAtTime(0.001, 4.3)
+    lp.connect(g).connect(bus)
+    for (const m of [38, 50, 57, 62]) {
+      const o = c.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.value = midiHz(m)
+      o.detune.setValueAtTime(0, 0)
+      o.detune.linearRampToValueAtTime(1200, 4)
+      o.connect(lp)
+      o.start(0)
+      o.stop(4.4)
+    }
+    const n = noise(c, 4.4)
+    const ng = c.createGain()
+    ng.gain.value = 0.2
+    n.connect(ng).connect(lp)
+    n.start(0)
+  }),
+  // A ship landing: a sub boom, a metallic clang of inharmonic partials, and a long dark tail.
+  'sci:impact': (rate) => render(5, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.7, 4, 0.3)
+    const o = c.createOscillator()
+    o.frequency.setValueAtTime(110, 0)
+    o.frequency.exponentialRampToValueAtTime(32, 0.6)
+    const g = c.createGain()
+    g.gain.setValueAtTime(1, 0)
+    g.gain.exponentialRampToValueAtTime(0.001, 2)
+    o.connect(g).connect(bus)
+    o.start(0)
+    o.stop(2.1)
+    ;[147, 311, 523, 787, 1103, 1597].forEach((f, k) => {
+      const p = c.createOscillator()
+      p.frequency.value = f
+      const pg = c.createGain()
+      pg.gain.setValueAtTime(0.12 / (k + 1), 0)
+      pg.gain.exponentialRampToValueAtTime(0.0005, 1.2 + k * 0.25)
+      const pan = c.createStereoPanner()
+      pan.pan.value = (k % 2 ? 1 : -1) * 0.4
+      p.connect(pg).connect(pan).connect(bus)
+      p.start(0)
+      p.stop(3)
+    })
+    const n = noise(c, 0.4)
+    const lp = c.createBiquadFilter()
+    lp.frequency.value = 2500
+    const ng = c.createGain()
+    ng.gain.setValueAtTime(0.5, 0)
+    ng.gain.exponentialRampToValueAtTime(0.001, 0.35)
+    n.connect(lp).connect(ng).connect(bus)
+    n.start(0)
+  }),
+}
+
 const MAKERS: Record<string, (rate: number, ctx: BaseAudioContext) => Promise<AudioBuffer | null>> = {
   ...XMAS,
+  ...SCIFI,
   // A minor: A3 C4 E4, three voices each, a long hall.
   'vox:choir': (rate) => renderLoop(8, 2, rate, (c, t) => {
     const bus = c.createGain()

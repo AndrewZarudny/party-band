@@ -1,12 +1,22 @@
-// Christmas effects for the Gig tab: a full-window canvas drawn by a worker (fx/fxWorker.ts) on an
-// OffscreenCanvas, so drawing never runs on the main thread. This side only tells the worker the window size,
+// Theme effects for the Gig tab: a full-window canvas drawn by a worker on an OffscreenCanvas, so drawing never
+// runs on the main thread. Christmas (fx/fxWorker.ts) snows over the panels; Ambient (fx/auroraWorker.ts) and
+// Sci-fi (fx/spaceWorker.ts) draw a sky behind them. This side only tells the worker the window size,
 // where the lights hang (under the app's top bar) and the music's level, ten times a second.
 import { useEffect, useRef } from 'react'
 import { engine } from '../audio/engine'
 import { gigBus } from './bus'
 import { report } from '../diag/clientLog'
+import type { ThemeId } from './themes'
 
-export function GigFx() {
+// Each worker named in full, so the bundler finds it.
+const makeWorker = (scene: ThemeId) =>
+  scene === 'xmas'
+    ? new Worker(new URL('./fx/fxWorker.ts', import.meta.url), { type: 'module' })
+    : scene === 'scifi'
+      ? new Worker(new URL('./fx/spaceWorker.ts', import.meta.url), { type: 'module' })
+      : new Worker(new URL('./fx/auroraWorker.ts', import.meta.url), { type: 'module' })
+
+export function GigFx({ scene }: { scene: ThemeId }) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -15,16 +25,16 @@ export function GigFx() {
     // in development, and the effect runs again after the effects are switched off and on).
     const cv = document.createElement('canvas')
     if (!host || !('transferControlToOffscreen' in cv)) {
-      report('gig-fx', 'no OffscreenCanvas in this browser: no snow')
+      report('gig-fx', `no OffscreenCanvas in this browser: no ${scene} effects`)
       return
     }
-    cv.className = 'gig-fx'
+    cv.className = scene === 'xmas' ? 'gig-fx' : 'gig-fx behind'
     host.appendChild(cv)
-    const worker = new Worker(new URL('./fx/fxWorker.ts', import.meta.url), { type: 'module' })
+    const worker = makeWorker(scene)
     worker.onerror = (e) => report('gig-fx', `worker failed: ${e.message || 'no message'} ${e.filename ?? ''}:${e.lineno ?? ''}`)
     worker.onmessageerror = () => report('gig-fx', 'worker message error')
     worker.onmessage = (e: MessageEvent<{ type: string; n?: number; err?: string }>) => {
-      if (e.data?.type === 'drawn') report('gig-fx', `drawing: ${e.data.n} frames in the first 2 s`)
+      if (e.data?.type === 'drawn') report('gig-fx', `${scene}: drawing ${e.data.n} frames in the first 2 s`)
       else if (e.data?.type === 'error') report('gig-fx', `worker error: ${e.data.err}`)
     }
     const off = cv.transferControlToOffscreen()
@@ -94,7 +104,7 @@ export function GigFx() {
       worker.terminate()
       cv.remove()
     }
-  }, [])
+  }, [scene])
 
   return <div ref={ref} aria-hidden="true" />
 }

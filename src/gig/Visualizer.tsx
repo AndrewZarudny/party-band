@@ -5,7 +5,7 @@
 //    orange where it's well over the goal and blue where it's well under, with one line of advice.
 //  - Bars: the whole mix as spectrum bars with falling peaks.
 //  - Scope: the mix's waveform on a glowing phosphor screen.
-//  - Flow: a slow, swirling feedback picture around a ring that breathes with the sound (snow for Christmas).
+//  - Flow: a slow, swirling feedback picture around a ring that breathes with the sound (snow for Christmas, a star warp for Sci-fi, warm motes for Ambient).
 // Every mode shows where the loop is (the line along the bottom) and the beat in the bar (four dots).
 // Drawn on a 2D canvas at 30 frames a second, only while it's on screen and the window is visible; the analysers
 // run in the browser's audio engine, so the audio itself does no extra work.
@@ -32,11 +32,13 @@ interface Palette {
   pads: string
   bars: [string, string, string]
   ring: string[]
-  snow: boolean
+  /** What drifts through the Flow picture: snow (Christmas), a warp of stars (Sci-fi) or warm motes (Ambient). */
+  particles: 'snow' | 'stars' | 'motes'
 }
 const PALETTES: Record<ThemeId, Palette> = {
-  ambient: { bg: '#090c13', guitar: '#f2b84b', loops: '#35d0c0', pads: '#a07cf0', bars: ['#1aa89c', '#7d6cf0', '#f2b84b'], ring: ['#35d0c0', '#7d6cf0', '#f2b84b', '#5aa7f0'], snow: false },
-  xmas: { bg: '#0c090b', guitar: '#ffd166', loops: '#ef4444', pads: '#22c55e', bars: ['#16a34a', '#ef4444', '#ffd166'], ring: ['#ef4444', '#22c55e', '#ffd166', '#f8fafc'], snow: true },
+  ambient: { bg: '#090c13', guitar: '#f2b84b', loops: '#35d0c0', pads: '#a07cf0', bars: ['#1aa89c', '#7d6cf0', '#f2b84b'], ring: ['#35d0c0', '#7d6cf0', '#f2b84b', '#5aa7f0'], particles: 'motes' },
+  xmas: { bg: '#0c090b', guitar: '#ffd166', loops: '#ef4444', pads: '#22c55e', bars: ['#16a34a', '#ef4444', '#ffd166'], ring: ['#ef4444', '#22c55e', '#ffd166', '#f8fafc'], particles: 'snow' },
+  scifi: { bg: '#05060f', guitar: '#ff5cd6', loops: '#22e4ff', pads: '#a3ff5c', bars: ['#22e4ff', '#8b5cff', '#ff5cd6'], ring: ['#22e4ff', '#ff5cd6', '#8b5cff', '#e0f7ff'], particles: 'stars' },
 }
 
 function loadMode(): Mode {
@@ -425,7 +427,7 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
       }
       g!.globalAlpha = 1
       g!.globalCompositeOperation = 'source-over'
-      if (pal.snow)
+      if (pal.particles === 'snow')
         for (const f of flakes) {
           f.y += f.v * (1 + bass * 2)
           f.x += Math.sin(now / 1500 + f.p) * 0.0006
@@ -438,6 +440,47 @@ export function Visualizer({ theme, lp }: { theme: ThemeId; lp: GigLoopView }) {
           g!.arc(f.x * W, f.y * H, f.r * dpr, 0, 6.283)
           g!.fill()
         }
+      else if (pal.particles === 'stars') {
+        // A warp: each star flies out from the middle along its angle (x), faster as it nears the edge and
+        // with the bass, drawn as a short streak.
+        const reach = Math.hypot(W, H) / 2
+        g!.lineCap = 'round'
+        for (const f of flakes) {
+          const d0 = f.y
+          f.y *= 1 + (0.012 + f.v * 4) * (1 + bass * 4)
+          f.y += 0.0008
+          if (f.y > 1) {
+            f.y = 0.02 + Math.random() * 0.08
+            f.x = Math.random()
+          }
+          const a = f.x * 6.283
+          const c = Math.cos(a) * 1.25
+          const sn = Math.sin(a)
+          g!.strokeStyle = `rgba(220,240,255,${Math.min(1, 0.15 + f.y * 1.4)})`
+          g!.lineWidth = (0.5 + f.y * f.r) * dpr
+          g!.beginPath()
+          g!.moveTo(W / 2 + c * d0 * reach, H / 2 + sn * d0 * reach)
+          g!.lineTo(W / 2 + c * f.y * reach, H / 2 + sn * f.y * reach)
+          g!.stroke()
+        }
+      } else {
+        // Warm motes rising slowly, like dust in a sunbeam; they glow brighter with the music.
+        g!.globalCompositeOperation = 'lighter'
+        for (const f of flakes) {
+          f.y -= f.v * 0.35 * (1 + bass)
+          f.x += Math.sin(now / 2400 + f.p) * 0.0005
+          if (f.y < -0.02) {
+            f.y = 1.02
+            f.x = Math.random()
+          }
+          const tw = 0.5 + 0.5 * Math.sin(now / 900 + f.p * 3)
+          g!.fillStyle = `rgba(255,214,150,${(0.12 + 0.25 * tw) * (0.6 + 0.6 * pulse)})`
+          g!.beginPath()
+          g!.arc(f.x * W, f.y * H, (f.r + 0.6) * dpr, 0, 6.283)
+          g!.fill()
+        }
+        g!.globalCompositeOperation = 'source-over'
+      }
     }
 
     function drawClock(pal: Palette, clock: ReturnType<typeof clockAt>, pulse: number) {
