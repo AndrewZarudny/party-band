@@ -163,6 +163,7 @@
 .gig-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
 /* Ambient and Sci-fi draw a sky behind the panels: the page is its own layer and the sky sits at its back. */
 .gig-fx.behind { z-index: -1; }
+.gig-fx.soft { image-rendering: auto; }
 .gig.theme-xmas.fx { padding-top: 64px; }
 .gig.theme-xmas.fx .gig-card { position: relative; }
 .gig.theme-xmas.fx .gig-card::before {
