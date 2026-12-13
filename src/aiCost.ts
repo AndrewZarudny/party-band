@@ -12,8 +12,8 @@ export interface AiStatus {
   ai: boolean
   /** 'claude-code': Opus on the player's Claude subscription, no per-call cost. */
   via?: 'claude-code' | 'api' | null
-  estimates: { 'song-search': number; 'original-tone': number; 'song-setup'?: number; 'lyrics-arrange'?: number }
-  models: { 'song-search': string; 'original-tone': string; 'song-setup'?: string; 'lyrics-arrange'?: string }
+  estimates: { 'song-search': number; 'original-tone': number; 'song-setup'?: number; 'lyrics-arrange'?: number; 'gig-idea'?: number }
+  models: { 'song-search': string; 'original-tone': string; 'song-setup'?: string; 'lyrics-arrange'?: string; 'gig-idea'?: string }
   monthUsd: number
 }
 

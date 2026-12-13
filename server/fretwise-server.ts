@@ -62,6 +62,7 @@ const MODELS: Record<Feature, ModelId> = {
   'song-setup': 'claude-haiku-5-5',
   'lyrics-arrange': 'claude-haiku-5-5',
   coach: 'claude-opus-5-5',
+  'gig-idea': 'claude-sonnet-5-5',
 }
 const CoachSchema = z.object({ message: z.string(), next: z.string() })
 
@@ -168,6 +169,67 @@ async function coachNote(facts: unknown) {
     cacheKey: createHash('sha1').update(user).digest('hex'),
   })
   return { message: data.message, next: data.next, cost }
+}
+
+// ---- Ideas for a live looping set (Gig tab) --------------------------------------------------------------
+
+const GIG_IDEA_SYSTEM = `You write one idea for a solo live looping set inside Fretwise, a guitar practice app. The player is an adult beginner on electric guitar who likes chilled, ambient music and plays alone with a 4-track looper, 8 sample pads and an amp simulator.
+
+You get the set as JSON: the tone now selected, the player's favourite tones, the looper (Free or Bars mode, bars, BPM, loop length, which of the 4 tracks hold layers and which are muted), the 8 pads (key 1-8, sound name, one-shot or loop, pitch in semitones), the titles of the ideas already shown, and maybe a wish in the player's own words.
+
+The app, so your steps match it:
+- Tracks are pressed with Q W E R (Track 1-4): first press records, the next press closes the loop (or it closes by itself in Bars mode). Pressing a playing track overdubs on it. Each track has Undo, Mute and Clear and a volume fader.
+- Space plays or stops all loops. In Bars mode four clicks count in. "Click" is the metronome checkbox. "Record pads into loops" makes pad hits go into the loop being recorded.
+- Pads 1-8 are played with the number keys. Their default sounds: 1 kick, 2 snare, 3 hi-hat, 4 rim, 5 warm pad (loop, A minor), 6 vocal ooh (loop, A), 7 glass bell, 8 rain texture (loop). Trust the pads list you are given over these defaults. Pad sounds in A are in A minor unless pitched; a pitch of +3 puts them in C, -5 in E, +2 in B, -2 in G.
+- Built-in tones: Clean, Jazz clean, Acoustic-ish, Blues crunch, Classic rock, Lead, Modern metal, Ambient. The player may also have their own tones (favourites).
+- Faders: Track 1-4, Loops, Pads, Click; they move with the mouse wheel.
+
+How to write the idea:
+- If loops are already recorded, build on them: keep the same key and tempo the set implies, and say what to add on the free tracks, which pads to bring in, what to mute, how to build and how to end. Set "bars" and "bpm" to the current values then.
+- If nothing is recorded yet, start a new set; choose bars (1, 2, 4 or 8) and bpm (55-100 suits chilled music).
+- Make it different from the ideas already shown: another key, mode, chord colour, groove or way of building. Stay in reach of a beginner: open chords, simple sevenths and sus chords, pentatonic and simple scales, harmonics, volume swells.
+- "tone" is the name of one tone the player has (a built-in or one of their favourites).
+- 4 to 7 steps. Each step has a short "head" ("Track 2, the bass.") and a "text" of one to three sentences.
+- In "text", mark chords and notes to play as **Am7**, keys to press as [Q] or [5] or [Space], and app controls as _Click_ or _Bars_. No other markup.
+- "mood": one sentence on the feel and the key. "tip": one practical sentence, or an empty string.
+- Plain, friendly words, no hype, no emoji.`
+
+const GigIdeaSchema = z.object({
+  title: z.string(),
+  mood: z.string(),
+  tone: z.string(),
+  bars: z.number(),
+  bpm: z.number(),
+  steps: z.array(z.object({ head: z.string(), text: z.string() })),
+  tip: z.string(),
+})
+
+async function gigIdea(set: unknown) {
+  if (!aiVia()) return { error: 'Install Claude Code on this computer and sign in (AI teacher at the top) to get new ideas.' }
+  const user = `The set right now:\n${JSON.stringify(set).slice(0, 8000)}\n\nWrite the next idea.`
+  const { data, cost } = await runJson({
+    feature: 'gig-idea',
+    model: MODELS['gig-idea'],
+    system: GIG_IDEA_SYSTEM,
+    user,
+    schema: GigIdeaSchema,
+    searchDomains: [],
+    maxSearches: 0,
+    cacheKey: createHash('sha1').update(user).digest('hex'),
+  })
+  const bars = [1, 2, 4, 8].includes(Math.round(data.bars)) ? Math.round(data.bars) : 4
+  return {
+    idea: {
+      title: data.title.slice(0, 80),
+      mood: data.mood.slice(0, 240),
+      tone: data.tone.slice(0, 40),
+      bars,
+      bpm: clamp(Math.round(data.bpm), 40, 200),
+      steps: data.steps.slice(0, 8).map((s) => ({ head: s.head.slice(0, 60), text: s.text.slice(0, 500) })),
+      tip: data.tip.slice(0, 240),
+    },
+    cost,
+  }
 }
 
 const ALLOWED_MODELS: ModelId[] = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
@@ -733,6 +795,19 @@ export function fretwiseServer(): Plugin {
           json(res, 200, await originalTone(JSON.parse(await readBody(req))))
         } catch (err) {
           json(res, 500, { error: String(err) })
+        }
+      })
+
+      server.middlewares.use('/api/gig-idea', async (req, res) => {
+        if (req.method !== 'POST') return json(res, 405, { error: 'POST only' })
+        try {
+          const { set } = JSON.parse(await readBody(req)) as { set?: unknown }
+          if (!set || typeof set !== 'object') return json(res, 400, { error: 'No set' })
+          const r = await gigIdea(set)
+          json(res, 'error' in r ? 503 : 200, r)
+        } catch (err) {
+          const msg = aiError(err)
+          json(res, msg === SIGN_IN ? 503 : 500, { error: msg })
         }
       })
 

@@ -1,0 +1,173 @@
+// Ideas for a set on the Gig tab: six ready-made ones, then new ones written by Claude from the set that's going on.
+// Step text uses a tiny markup the card renders: **chord or action**, [5] for a key to press, _a control's name_.
+
+export interface IdeaStep {
+  head: string
+  text: string
+}
+
+export interface GigIdea {
+  title: string
+  /** One line on the mood and the key. */
+  mood: string
+  tone: string
+  bars: number
+  bpm: number
+  steps: IdeaStep[]
+  tip?: string
+  /** Written by Claude for this set (not one of the built-in ideas). */
+  ai?: boolean
+}
+
+export const BUILT_IN_IDEAS: GigIdea[] = [
+  {
+    title: 'Your first loop: A minor drift',
+    mood: 'Slow and warm, in A minor like the pads.',
+    tone: 'Ambient',
+    bars: 4,
+    bpm: 70,
+    steps: [
+      { head: 'Set up.', text: 'Tap the _Ambient_ tone (delay and reverb). In the looper pick _Bars_, _4_ bars, _70_ BPM and tick _Click_. Optional: press _Record the set_ to keep the whole thing.' },
+      { head: 'A bed to play on.', text: 'Press [5]: the warm pad starts and keeps going (press again to stop). Everything below is in A minor, like the pad.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q]; four clicks count you in. One slow strum per bar, let it ring: **Am** · **Fmaj7** · **C** · **G**.' },
+      { head: 'Track 2, movement.', text: "Press [W] (it waits for the top of the loop) and pick the chords as slow arpeggios, or tap [8] once for rain if you'd rather leave space." },
+      { head: 'Track 3, sparkle.', text: 'Untick _Click_. Press [E] and play a few high notes or harmonics (12th fret, G B and high E strings), lots of space between them.' },
+      { head: 'Now play.', text: 'Improvise slowly over it in A minor pentatonic (5th position). Strike [7] (bell) on a bar\'s first beat, bring in [6] (vocal ooh) for a lift, _Mute_ Track 1 to let it breathe. To end: [Space] stops the loops, then stop the pads and let the bell ring out.' },
+    ],
+    tip: 'Press a playing track to overdub more on it; Undo takes off the last overdub. A mistake on a whole track: Clear it and record again.',
+  },
+  {
+    title: 'Open-string drone',
+    mood: 'One chord that never changes, in A. Very calm, good for a slow start.',
+    tone: 'Ambient',
+    bars: 2,
+    bpm: 60,
+    steps: [
+      { head: 'Set up.', text: '_Ambient_ tone, _Bars_, _2_ bars, _60_ BPM, _Click_ on.' },
+      { head: 'Track 1, the drone.', text: 'Press [Q] and let the open **A** string ring for the whole loop, with the open **E** on top. Pick once, then just listen.' },
+      { head: 'Track 2, the colour.', text: 'Press [W] and play **Asus2** (x02200) once per bar, softly, with your thumb.' },
+      { head: 'Add the air.', text: 'Press [8] for rain and [5] for the warm pad. Untick _Click_.' },
+      { head: 'Track 3, a melody that moves slowly.', text: 'Press [E] and play just the notes **A C D E G** on the B and high E strings, one note every two beats.' },
+      { head: 'Now play.', text: 'Play long notes over the drone, bend into them slowly. Fade out by pulling the _Loops_ fader down with the mouse wheel.' },
+    ],
+  },
+  {
+    title: 'C major sunrise',
+    mood: 'Brighter and hopeful, in C major. The A minor pad turns into lush sixth chords over it.',
+    tone: 'Clean',
+    bars: 4,
+    bpm: 80,
+    steps: [
+      { head: 'Set up.', text: '_Clean_ tone, _Bars_, _4_ bars, _80_ BPM, _Click_ on.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q] and strum two slow strums per bar: **C** · **Em** · **Am** · **F**.' },
+      { head: 'Track 2, the bass.', text: 'Press [W] and play the root of each chord on the low E and A strings, one long note per bar: **C** · **E** · **A** · **F**.' },
+      { head: 'The pad.', text: 'Press [5]. Over C it sounds like C6, over F like Fmaj9: that is the warm, open sound.' },
+      { head: 'Track 3, the hook.', text: 'Untick _Click_. Press [E] and play a short four-note phrase from the C major scale, the same one each bar (try **E D C G**).' },
+      { head: 'Now play.', text: 'Switch to the _Ambient_ tone and play over it in C major pentatonic. Hit [7] (bell) when the loop comes back to **C**.' },
+    ],
+  },
+  {
+    title: 'Heartbeat groove',
+    mood: 'A soft pulse under jazzy minor chords, in A minor. A little more movement.',
+    tone: 'Jazz clean',
+    bars: 2,
+    bpm: 84,
+    steps: [
+      { head: 'Set up.', text: '_Jazz clean_ tone, _Bars_, _2_ bars, _84_ BPM, _Click_ on, and tick _Record pads into loops_.' },
+      { head: 'Track 1, the beat.', text: 'Press [Q] and tap [1] (kick) on beats 1 and 3, [4] (rim) on beats 2 and 4. Keep it simple; it loops.' },
+      { head: 'Track 2, the chords.', text: 'Untick _Record pads into loops_. Press [W] and play **Am7** for a bar, then **Dm7** for a bar, short and muted, on beats 2 and 4.' },
+      { head: 'Track 3, a bass line.', text: 'Press [E] and walk **A** · **C** · **D** · **E** on the low strings, one note per beat.' },
+      { head: 'Air.', text: 'Untick _Click_, press [5] and bring the _Pads_ fader down to about −10 dB so the pad sits under the groove.' },
+      { head: 'Now play.', text: 'Improvise in A minor pentatonic with short phrases and gaps. _Mute_ Track 1 for a breakdown, unmute it to come back in.' },
+    ],
+  },
+  {
+    title: 'Floating on Fmaj7',
+    mood: 'Dreamy and weightless: two chords in F lydian, the bright cousin of major.',
+    tone: 'Ambient',
+    bars: 4,
+    bpm: 66,
+    steps: [
+      { head: 'Set up.', text: '_Ambient_ tone, _Bars_, _4_ bars, _66_ BPM, _Click_ on.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q]: **Fmaj7** for two bars, **G/F** (G chord over a low F) for two bars. One strum each, let them ring.' },
+      { head: 'Track 2, the swells.', text: 'Press [W], turn the guitar volume down, pick a high **E** and **B**, and roll the volume up so the notes fade in.' },
+      { head: 'Pads.', text: 'Press [6] (vocal ooh) and [8] (rain). Untick _Click_.' },
+      { head: 'Track 3, the floating note.', text: 'Press [E] and play the **B** note (high E string, 7th fret) over and over, slowly. It is the note that makes lydian sound like floating.' },
+      { head: 'Now play.', text: 'Play the C major scale starting on F. Lean on **B** and **E**. Tap [7] (bell) now and then, and end with [Space] and the rain still going.' },
+    ],
+  },
+  {
+    title: 'Call and answer with the choir',
+    mood: 'A longer, singing loop in A minor. You play a phrase, the vocal pad answers.',
+    tone: 'Ambient',
+    bars: 8,
+    bpm: 72,
+    steps: [
+      { head: 'Set up.', text: '_Ambient_ tone, _Bars_, _8_ bars, _72_ BPM, _Click_ on.' },
+      { head: 'Track 1, the chords.', text: 'Press [Q], one chord every two bars: **Am** · **Em** · **F** · **C**.' },
+      { head: 'Track 2, the melody.', text: 'Untick _Click_. Press [W] and play a slow melody on the B string, one phrase per chord, leaving the second bar of each pair empty.' },
+      { head: 'Track 3, the harmony.', text: 'Press [E] and play the same melody again, three frets higher on the same string (or on the high E string). Two voices.' },
+      { head: 'The answer.', text: 'Fill the empty bars with [6] (vocal ooh) and [7] (bell): your guitar calls, they answer.' },
+      { head: 'Now play.', text: 'Mute Tracks 2 and 3 and improvise new calls over the chords. Unmute them for the last time round and stop with [Space].' },
+    ],
+  },
+]
+
+// ---- Ideas written by Claude, kept in this browser ---------------------------------------------------
+
+const KEY = 'gig-ideas'
+const MAX_SAVED = 30
+
+export function loadSavedIdeas(): GigIdea[] {
+  try {
+    const arr = JSON.parse(localStorage.getItem(KEY) ?? '[]') as GigIdea[]
+    return Array.isArray(arr) ? arr.filter((i) => i && typeof i.title === 'string' && Array.isArray(i.steps)).map((i) => ({ ...i, ai: true })) : []
+  } catch {
+    return []
+  }
+}
+
+export function saveIdeas(ideas: GigIdea[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(ideas.slice(-MAX_SAVED)))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** The set as the idea writer sees it: settings, what's on the tracks and pads, and the tone. */
+export interface SetSummary {
+  tone: string | null
+  favoriteTones: string[]
+  looper: { mode: string; bars: number; bpm: number; loopSeconds: number; tracks: { track: number; layers: number; muted: boolean }[] }
+  pads: { key: number; name: string; mode: string; pitch: number; playing: boolean }[]
+  ideasSoFar: string[]
+  wish?: string
+}
+
+export async function fetchIdea(summary: SetSummary): Promise<{ idea?: GigIdea; error?: string }> {
+  try {
+    const r = await fetch('/api/gig-idea', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ set: summary }) })
+    const o = (await r.json()) as { idea?: GigIdea; error?: string }
+    if (!r.ok || !o.idea) return { error: o.error ?? `The idea writer answered ${r.status}.` }
+    return { idea: { ...o.idea, ai: true } }
+  } catch {
+    return { error: "Couldn't reach the app's server for a new idea." }
+  }
+}
+
+export type Token = { t: 'text' | 'b' | 'i' | 'kbd'; s: string }
+
+/** Splits step text into plain text, **bold**, _italic_ and [key] parts. */
+export function tokens(text: string): Token[] {
+  const out: Token[] = []
+  const re = /\*\*([^*]+)\*\*|_([^_]+)_|\[([^\]]{1,8})\]/g
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) out.push({ t: 'text', s: text.slice(last, m.index) })
+    out.push(m[1] ? { t: 'b', s: m[1] } : m[2] ? { t: 'i', s: m[2] } : { t: 'kbd', s: m[3] })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) out.push({ t: 'text', s: text.slice(last) })
+  return out
+}
