@@ -2,7 +2,7 @@
 // which ready-made ideas the ideas card shows. Ideas written by Claude follow the theme too.
 import { soundName } from './sounds'
 
-export type ThemeId = 'ambient' | 'xmas'
+export type ThemeId = 'ambient' | 'xmas' | 'scifi'
 
 export interface PadPreset {
   name: string
@@ -74,6 +74,31 @@ export const THEMES: GigTheme[] = [
       pad('fx:riser', 'shot', 0.8),
       pad('fx:impact', 'shot', 0.8),
       pad('drum:hatOpen', 'shot', 0.8),
+    ],
+  },
+  {
+    id: 'scifi',
+    name: 'Sci-fi',
+    blurb: 'Deep space: analog synths, arps, lasers and a distant choir, in D minor at 120 BPM.',
+    brief:
+      'A sci-fi soundtrack set: deep space, retro analog synths (think 80s film scores and synthwave), pulsing arpeggios and bass at 120 BPM, vast drones, eerie choirs and the odd laser or radio beep. D minor (Dm, Bb, C, Am, Gm), the Dorian and natural minor feel; long delays and reverb on the guitar.',
+    pads: [
+      pad('drum:kick'),
+      pad('drum:snare'),
+      pad('beat:scifi-pulse', 'loop', 0.8),
+      pad('sci:laser', 'shot', 0.8),
+      pad('sci:pad', 'loop', 0.8),
+      pad('sci:arp', 'loop', 0.7),
+      pad('sci:bass', 'loop', 0.8),
+      pad('sci:drone', 'loop', 0.7),
+      pad('sci:choir', 'loop', 0.7),
+      pad('sci:data', 'loop', 0.6),
+      pad('sci:beeps', 'shot', 0.5),
+      pad('sci:robot', 'shot', 0.8),
+      pad('sci:sweep', 'shot', 0.8),
+      pad('sci:impact', 'shot', 0.8),
+      pad('fx:subdrop', 'shot', 0.8),
+      pad('drum:crash', 'shot', 0.8),
     ],
   },
 ]

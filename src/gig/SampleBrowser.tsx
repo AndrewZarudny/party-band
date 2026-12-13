@@ -12,7 +12,7 @@ import { deleteSample, isSampleId, refreshSamples, searchSamples, useSamples } f
 import type { SavedSample } from './samples'
 
 type Group = SoundFilter | 'My loops'
-const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Vocal pack', 'Vocals', 'Ambient', 'Christmas', 'FX', 'Drums']
+const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Vocal pack', 'Vocals', 'Ambient', 'Christmas', 'Sci-fi', 'FX', 'Drums']
 
 interface Item {
   id: string

@@ -26,6 +26,7 @@ import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
 import { BeatBar } from '../gig/BeatBar'
 import { stopBeat, toggleBeat, warmBeat } from '../gig/beats'
+import type { ThemeId } from '../gig/themes'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
@@ -187,6 +188,10 @@ const isTyping = (t: EventTarget | null) => {
   return el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName)
 }
 
+
+const THEME_ICON: Record<ThemeId, string> = { ambient: '☾ ', xmas: '🎄 ', scifi: '🚀 ' }
+const FX_LABEL: Record<ThemeId, string> = { ambient: '✧ Aurora', xmas: '❄ Snow and lights', scifi: '✦ Stars and grid' }
+
 export function GigMode({ onConnect }: { onConnect: () => void }) {
   const e = useEngineState()
   const level = useLevel()
@@ -306,32 +311,31 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
 
   return (
     <div className={`gig theme-${pads.theme} ${fx ? 'fx' : ''}`}>
-      {pads.theme === 'xmas' && fx && <GigFx />}
+      <div className="gig-sky" aria-hidden="true" />
+      {fx && <GigFx scene={pads.theme} />}
       {/* ---- Theme: picks the pad sounds and the ideas ---- */}
       <div className="gig-theme" role="radiogroup" aria-label="Gig theme">
         <span className="gig-label">Theme</span>
         {THEMES.map((t) => (
           <button key={t.id} role="radio" aria-checked={pads.theme === t.id} className={`btn small gig-theme-btn ${pads.theme === t.id ? 'on' : ''}`} title={t.blurb} onClick={() => setTheme(t.id)}>
-            {t.id === 'xmas' ? '🎄 ' : ''}
+            {THEME_ICON[t.id]}
             {t.name}
           </button>
         ))}
-        {pads.theme === 'xmas' && (
-          <button
-            className={`btn small gig-fx-btn ${fx ? 'on' : ''}`}
-            title="Falling snow and twinkling lights. They run on the graphics chip, not in the way of the audio."
-            onClick={() => {
-              setFx(!fx)
-              try {
-                localStorage.setItem('gig-fx', fx ? 'off' : 'on')
-              } catch {
-                /* storage unavailable */
-              }
-            }}
-          >
-            ❄ Snow and lights: {fx ? 'on' : 'off'}
-          </button>
-        )}
+        <button
+          className={`btn small gig-fx-btn ${fx ? 'on' : ''}`}
+          title={`${FX_LABEL[pads.theme]}. They run on the graphics chip, not in the way of the audio.`}
+          onClick={() => {
+            setFx(!fx)
+            try {
+              localStorage.setItem('gig-fx', fx ? 'off' : 'on')
+            } catch {
+              /* storage unavailable */
+            }
+          }}
+        >
+          {FX_LABEL[pads.theme]}: {fx ? 'on' : 'off'}
+        </button>
         <span className="hint">{THEMES.find((t) => t.id === pads.theme)?.blurb} Pad sounds and ideas follow the theme; your own recorded pads stay.</span>
       </div>
 

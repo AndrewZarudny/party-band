@@ -161,6 +161,8 @@
 
 /* Christmas effects (GigFx): one canvas over the window, drawn by a worker; snow settled on the panels. */
 .gig-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+/* Ambient and Sci-fi draw a sky behind the panels: the page is its own layer and the sky sits at its back. */
+.gig-fx.behind { z-index: -1; }
 .gig.theme-xmas.fx { padding-top: 64px; }
 .gig.theme-xmas.fx .gig-card { position: relative; }
 .gig.theme-xmas.fx .gig-card::before {
@@ -250,3 +252,63 @@
 .gig-beat-vol { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
 .gig-beat-vol input { width: 90px; }
 .gig-beat .hint { margin: 0; }
+
+/* ---- Theme looks: each theme recolours the whole tab (panels, lines, accents, pads) and has a sky behind it.
+   The sky is a still gradient; the moving effect (GigFx) draws over it and has its own off switch. ---- */
+.gig { position: relative; z-index: 0; color-scheme: dark; color: var(--text); }
+.gig-sky { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+
+/* Ambient: night sea and aurora. Soft teal and violet, rounded, calm. */
+.gig.theme-ambient {
+  --bg: #0b131b; --bg-rgb: 11 19 27;
+  --panel: rgb(14 24 34 / 0.8); --panel-rgb: 14 24 34; --panel-2: rgb(20 34 46 / 0.85);
+  --line: rgb(110 170 190 / 0.28); --text: #dbe9ee; --text-rgb: 219 233 238; --muted: #8fb0ba;
+  --accent: #5fd6c4; --accent-rgb: 95 214 196; --on-accent: #04211d;
+  --next: #9d8cff; --next-rgb: 157 140 255;
+}
+.gig.theme-ambient .gig-sky { background: radial-gradient(120% 70% at 50% 0%, #123047 0%, #0b1722 45%, #070c12 100%); }
+.gig.theme-ambient .gig-card { border-radius: 18px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(160 230 230 / 0.06); }
+.gig.theme-ambient h3 { color: #9fd8d0; letter-spacing: 0.12em; font-weight: 500; }
+.gig.theme-ambient .gig-pad { border-radius: 16px; background: linear-gradient(160deg, rgb(30 52 66 / 0.9), rgb(12 22 31 / 0.9)); }
+.gig.theme-ambient .gig-pad.hot { background: linear-gradient(160deg, #7be3d2, #5fa8e0); box-shadow: 0 0 24px rgb(95 214 196 / 0.5); }
+.gig.theme-ambient .gig-theme-btn.on { background: linear-gradient(135deg, rgb(95 214 196 / 0.3), rgb(157 140 255 / 0.3)); color: #e6fbf7; }
+
+/* Christmas: a deep winter night behind the snow, warm gold accents, holly reds and greens. */
+.gig.theme-xmas {
+  --bg: #120d10; --bg-rgb: 18 13 16;
+  --panel: rgb(30 20 24 / 0.86); --panel-rgb: 30 20 24; --panel-2: rgb(40 26 30 / 0.88);
+  --line: rgb(200 160 110 / 0.28); --accent: #e3b65e; --accent-rgb: 227 182 94; --on-accent: #241605;
+  --next: #3f9a62; --next-rgb: 63 154 98;
+}
+.gig.theme-xmas .gig-sky { background: radial-gradient(120% 70% at 50% 0%, #1b2440 0%, #120f1f 50%, #0b080d 100%); }
+.gig.theme-xmas h3 { color: #f0d6a8; }
+
+/* Sci-fi: deep space and a neon HUD. Cyan lines, magenta hits, square corners with bracket marks. */
+.gig.theme-scifi {
+  --bg: #05060f; --bg-rgb: 5 6 15;
+  --panel: rgb(8 12 28 / 0.78); --panel-rgb: 8 12 28; --panel-2: rgb(12 18 40 / 0.85);
+  --line: rgb(34 228 255 / 0.3); --text: #d8f6ff; --text-rgb: 216 246 255; --muted: #7fa6c4;
+  --accent: #22e4ff; --accent-rgb: 34 228 255; --on-accent: #001018;
+  --next: #ff5cd6; --next-rgb: 255 92 214; --oxblood: #ff3d6e; --oxblood-rgb: 255 61 110;
+}
+.gig.theme-scifi .gig-sky { background: radial-gradient(90% 60% at 60% 30%, #1a1040 0%, #0a0a22 45%, #030409 100%); }
+.gig.theme-scifi .gig-card { position: relative; border-radius: 4px; box-shadow: 0 0 0 1px rgb(34 228 255 / 0.08), 0 0 22px rgb(34 228 255 / 0.07), inset 0 0 30px rgb(34 228 255 / 0.04); }
+.gig.theme-scifi .gig-card::after {
+  content: ''; position: absolute; inset: -1px; pointer-events: none; border-radius: 4px;
+  background:
+    linear-gradient(#22e4ff, #22e4ff) top left / 14px 2px, linear-gradient(#22e4ff, #22e4ff) top left / 2px 14px,
+    linear-gradient(#22e4ff, #22e4ff) top right / 14px 2px, linear-gradient(#22e4ff, #22e4ff) top right / 2px 14px,
+    linear-gradient(#22e4ff, #22e4ff) bottom left / 14px 2px, linear-gradient(#22e4ff, #22e4ff) bottom left / 2px 14px,
+    linear-gradient(#22e4ff, #22e4ff) bottom right / 14px 2px, linear-gradient(#22e4ff, #22e4ff) bottom right / 2px 14px;
+  background-repeat: no-repeat; opacity: 0.7;
+}
+.gig.theme-scifi h3 { color: #22e4ff; font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.18em; text-shadow: 0 0 8px rgb(34 228 255 / 0.6); }
+.gig.theme-scifi .gig-label { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
+.gig.theme-scifi .gig-pad, .gig.theme-scifi .gig-track { border-radius: 4px; }
+.gig.theme-scifi .gig-pad { background: linear-gradient(160deg, rgb(16 24 54 / 0.92), rgb(6 8 20 / 0.92)); box-shadow: inset 0 0 12px rgb(34 228 255 / 0.08); }
+.gig.theme-scifi .gig-pad:hover { border-color: rgb(34 228 255 / 0.6); }
+.gig.theme-scifi .gig-pad.hot { background: #ff5cd6; border-color: #ff5cd6; color: #1a0016; box-shadow: 0 0 26px rgb(255 92 214 / 0.65); }
+.gig.theme-scifi .gig-pad.hot .gig-pad-mode { color: #1a0016; }
+.gig.theme-scifi .gig-theme-btn.on { background: linear-gradient(135deg, rgb(34 228 255 / 0.25), rgb(255 92 214 / 0.25)); color: #e8fbff; border-color: #22e4ff; box-shadow: 0 0 12px rgb(34 228 255 / 0.35); }
+.gig.theme-scifi .btn.on { box-shadow: 0 0 12px rgb(34 228 255 / 0.4); }
+@media (prefers-reduced-motion: reduce) { .gig .gig-pad.hot { box-shadow: none; } }
