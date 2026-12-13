@@ -15,6 +15,7 @@ import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoo
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
+import { GigFretboard } from '../gig/GigFretboard'
 import { BpmField } from '../gig/BpmField'
 import { SampleBrowser } from '../gig/SampleBrowser'
 import { AutoMix } from '../gig/AutoMixPanel'
@@ -200,6 +201,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       return { loops: 1, pads: 1 }
     }
   })
+  const [ideaText, setIdeaText] = useState('')
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
       return localStorage.getItem('gig-guide') !== 'closed'
@@ -541,7 +543,11 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 /* storage unavailable */
               }
             }}
+            onIdea={setIdeaText}
           />
+
+          {/* ---- A fretboard to peek at, folded by default ---- */}
+          <GigFretboard ideaText={ideaText} />
 
           {/* ---- Pads ---- */}
           <section className="gig-card gig-o4">

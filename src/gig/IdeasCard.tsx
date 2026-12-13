@@ -1,6 +1,6 @@
 // The Gig tab's ideas card: ready-made recipes for a set, Prev/Next through them, and after the last one
 // Next asks Claude for a new idea built on the set that's going on (tone, loops, pads, tempo).
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { TonePreset } from '../audio/presets'
 import { applyTone } from '../audio/presets'
 import { costTag, useAiStatus } from '../aiCost'
@@ -58,9 +58,11 @@ interface Props {
   presetId: string | null | undefined
   open: boolean
   onOpen: (open: boolean) => void
+  /** The current idea's title and mood, whenever it changes (the fretboard reads its key). */
+  onIdea?: (text: string) => void
 }
 
-export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites, presetId, open, onOpen }: Props) {
+export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites, presetId, open, onOpen, onIdea }: Props) {
   const [saved, setSaved] = useState<GigIdea[]>(loadSavedIdeas)
   const ideas = [...ideasFor(theme), ...saved.filter((i) => (i.theme ?? 'ambient') === theme)]
   const [at, setAtState] = useState(() => Math.min(readAt(theme), ideas.length - 1))
@@ -69,6 +71,8 @@ export function IdeasCard({ theme, lp, pads, count, looping, presets, favorites,
   const [wish, setWish] = useState('')
   const ai = useAiStatus()
   const idea = ideas[Math.min(at, ideas.length - 1)]
+  const ideaText = `${idea.title}. ${idea.mood}`
+  useEffect(() => onIdea?.(ideaText), [ideaText, onIdea])
   const last = at >= ideas.length - 1
   const hasLoops = lp.tracks.some((t) => t.layers > 0)
 
