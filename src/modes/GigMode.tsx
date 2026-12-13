@@ -16,6 +16,7 @@ import { TRACKS, canUndoTrim, clearAll, clearTrack, gigLoop, selectTrack, setLoo
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
+import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
 import '../gig/gig.css'
 
@@ -191,6 +192,14 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       return true
     }
   })
+  // Christmas effects (snow, lights): on unless switched off; this browser only.
+  const [fx, setFx] = useState(() => {
+    try {
+      return localStorage.getItem('gig-fx') !== 'off'
+    } catch {
+      return true
+    }
+  })
   const meters = useTrackMeters(lp)
   const now = useAudioNow()
   const taps = useRef<number[]>([])
@@ -253,6 +262,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
 
   return (
     <div className={`gig theme-${pads.theme}`}>
+      {pads.theme === 'xmas' && fx && <GigFx />}
       {/* ---- Theme: picks the pad sounds and the ideas ---- */}
       <div className="gig-theme" role="radiogroup" aria-label="Gig theme">
         <span className="gig-label">Theme</span>
@@ -262,6 +272,22 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             {t.name}
           </button>
         ))}
+        {pads.theme === 'xmas' && (
+          <button
+            className={`btn small gig-fx-btn ${fx ? 'on' : ''}`}
+            title="Falling snow and twinkling lights. They run on the graphics chip, not in the way of the audio."
+            onClick={() => {
+              setFx(!fx)
+              try {
+                localStorage.setItem('gig-fx', fx ? 'off' : 'on')
+              } catch {
+                /* storage unavailable */
+              }
+            }}
+          >
+            ❄ Snow and lights: {fx ? 'on' : 'off'}
+          </button>
+        )}
         <span className="hint">{THEMES.find((t) => t.id === pads.theme)?.blurb} Pad sounds and ideas follow the theme; your own recorded pads stay.</span>
       </div>
 

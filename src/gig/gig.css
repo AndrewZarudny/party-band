@@ -153,3 +153,41 @@
 .gig.theme-xmas .gig-theme-btn.on { border-color: #c8423b; color: #f0d6a8; background: linear-gradient(135deg, rgb(200 66 59 / 0.35), rgb(46 125 80 / 0.35)); }
 .gig.theme-xmas .gig-pad.looping { border-color: #3f9a62; }
 .gig.theme-xmas .gig-pad.hot { border-color: #d8544a; }
+
+/* Christmas effects (GigFx): GPU-only animations (transform and opacity), off with the Effects switch or reduced motion. */
+.gig-lights { position: relative; height: 26px; margin: -4px 4px 0; pointer-events: none; }
+.gig-lights-row { position: absolute; inset: 0; display: flex; justify-content: space-between; will-change: opacity; animation: gig-twinkle ease-in-out infinite alternate; }
+.gig-lights-row.r0 { animation-duration: 1.7s; }
+.gig-lights-row.r1 { animation-duration: 2.3s; animation-delay: -0.8s; }
+.gig-lights-row.r2 { animation-duration: 1.9s; animation-delay: -1.5s; }
+.gig-lights-row.r3 { animation-duration: 2.7s; animation-delay: -0.4s; }
+.gig-bulb.off { visibility: hidden; }
+.gig-lights::before { z-index: -1; content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 14px; border-top: 2px solid rgb(60 90 60 / 0.8); border-radius: 50% / 100% 100% 0 0; transform: scaleY(-1); }
+.gig-bulb { position: relative; width: 9px; height: 13px; margin-top: 6px; border-radius: 50% 50% 45% 45%; background: var(--bulb); box-shadow: 0 0 10px 2px var(--bulb); }
+.gig-bulb::before { content: ''; position: absolute; top: -4px; left: 2px; width: 5px; height: 4px; background: #555; border-radius: 1px; }
+@keyframes gig-twinkle { from { opacity: 1; } to { opacity: 0.3; } }
+.gig-snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+.gig-snow-layer { position: absolute; left: -40px; right: -40px; will-change: transform; animation-timing-function: linear; animation-iteration-count: infinite; }
+.gig-snow-layer.l1 {
+  animation-name: gig-fall1;
+  --tile: 180px; top: calc(-1 * var(--tile)); height: calc(100% + var(--tile)); animation-duration: 9s; opacity: 0.4;
+  background-image: radial-gradient(circle at 12% 18%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 63% 41%, #fff 0 1px, transparent 1.8px), radial-gradient(circle at 35% 77%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 88% 66%, #fff 0 1px, transparent 1.8px);
+  background-size: var(--tile) var(--tile);
+}
+.gig-snow-layer.l2 {
+  animation-name: gig-fall2;
+  --tile: 260px; top: calc(-1 * var(--tile)); height: calc(100% + var(--tile)); animation-duration: 11s; opacity: 0.55;
+  background-image: radial-gradient(circle at 22% 30%, #fff 0 2px, transparent 3px), radial-gradient(circle at 74% 12%, #fff 0 1.6px, transparent 2.6px), radial-gradient(circle at 51% 83%, #fff 0 2px, transparent 3px);
+  background-size: var(--tile) var(--tile);
+}
+.gig-snow-layer.l3 {
+  animation-name: gig-fall3;
+  --tile: 380px; top: calc(-1 * var(--tile)); height: calc(100% + var(--tile)); animation-duration: 14s; opacity: 0.65;
+  background-image: radial-gradient(circle at 30% 40%, #fff 0 3px, transparent 4.5px), radial-gradient(circle at 80% 75%, #fff 0 2.6px, transparent 4px);
+  background-size: var(--tile) var(--tile);
+}
+@keyframes gig-fall1 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(20px, 180px, 0); } }
+@keyframes gig-fall2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-30px, 260px, 0); } }
+@keyframes gig-fall3 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(40px, 380px, 0); } }
+@media (prefers-reduced-motion: reduce) { .gig-snow { display: none; } .gig-lights-row { animation: none; } }
+.gig-fx-btn.on { color: #f0d6a8; }
