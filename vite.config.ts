@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
     // straight from modules during render, and the compiler would cache those reads forever.
     plugins: [react(), alphaTab(), fretwiseServer()],
     server: {
-      open: true,
+      // The Mac launcher opens its own window. (Vite's CLI reads `--open false` as a page called "false".)
+      open: !process.env.FRETWISE_NO_OPEN,
       // Listen on the Wi-Fi too, so bandmates can join a live session from their phones.
       host: true,
       // Never serve secrets or local data to other devices (.env.local holds the API key).
