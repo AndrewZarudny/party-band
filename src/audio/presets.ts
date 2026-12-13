@@ -46,6 +46,35 @@ function storePresets(p: TonePreset[]) {
   emit()
 }
 
+// ---- Favourite tones (starred), by preset id: built-in and saved alike --------------------
+
+const FAV_KEY = 'tone-favorites'
+export function loadFavorites(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as unknown
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+export const isFavorite = (id: string) => loadFavorites().includes(id)
+/** Stars or unstars a tone; the newest star goes last. */
+export function toggleFavorite(id: string) {
+  const list = loadFavorites()
+  const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify(next))
+  } catch {
+    /* storage unavailable */
+  }
+  emit()
+}
+/** The starred tones that still exist, in the order they were starred. */
+export const favoritePresets = (): TonePreset[] =>
+  loadFavorites()
+    .map((id) => findPreset(id))
+    .filter((p): p is TonePreset => !!p)
+
 export const allPresets = () => [...loadPresets(), ...BUILT_IN]
 export const findPreset = (id?: string) => (id ? allPresets().find((p) => p.id === id) : undefined)
 
@@ -70,6 +99,7 @@ export function savePreset(name: string, id?: string): TonePreset {
 }
 
 export function deletePreset(id: string) {
+  if (isFavorite(id)) toggleFavorite(id)
   storePresets(loadPresets().filter((p) => p.id !== id))
   if (current.presetId === id) current.presetId = undefined
 }

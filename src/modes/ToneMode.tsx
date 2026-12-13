@@ -3,7 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { engine } from '../audio/engine'
 import { useEngineState, useLevel } from '../audio/hooks'
 import type { GearRef, TonePreset } from '../audio/presets'
-import { BUILT_IN, applyTone, currentSetup, deletePreset, importGearFile, loadPresets, onSetup, savePreset, setGear } from '../audio/presets'
+import { BUILT_IN, applyTone, currentSetup, deletePreset, favoritePresets, importGearFile, isFavorite, loadPresets, onSetup, savePreset, setGear, toggleFavorite } from '../audio/presets'
 import type { AmpModel, Block, Tone } from '../audio/tone'
 import { AMP_MODELS, isOn, modelOf, withBlock } from '../audio/tone'
 import type { CaptureEntry } from '../music/library'
@@ -186,6 +186,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
     void applyTone(p).catch((err) => setError(String(err)))
   }
   const box = BOXES.find((b) => b.id === sel)!
+  const favs = favoritePresets()
 
   return (
     <div className="tone-mode">
@@ -209,13 +210,29 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
       </div>
 
       <section className="tm-section">
+        {favs.length > 0 && (
+          <>
+            <h3>★ Favorites</h3>
+            <div className="presets tm-favs">
+              {favs.map((p) => (
+                <span key={p.id} className={`preset-chip ${p.id === setup.presetId ? 'on' : ''}`}>
+                  <button onClick={() => pick(p)}>{p.name}</button>
+                  <Star id={p.id} />
+                </span>
+              ))}
+            </div>
+          </>
+        )}
         <h3>Start from</h3>
         <div className="tm-cards">
           {BUILT_IN.map((p) => (
-            <button key={p.id} className={`tm-card amp-${modelOf(p.settings)} ${p.id === setup.presetId ? 'on' : ''}`} onClick={() => pick(p)}>
-              <b>{p.name}</b>
-              <small>{chainOf(p.settings).join(' → ')}</small>
-            </button>
+            <div key={p.id} className={`tm-card amp-${modelOf(p.settings)} ${p.id === setup.presetId ? 'on' : ''}`}>
+              <button className="tm-card-pick" onClick={() => pick(p)}>
+                <b>{p.name}</b>
+                <small>{chainOf(p.settings).join(' → ')}</small>
+              </button>
+              <Star id={p.id} />
+            </div>
           ))}
         </div>
         {presets.length > 0 && (
@@ -228,6 +245,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
                     {p.name}
                     {p.capture ? ' ●' : ''}
                   </button>
+                  <Star id={p.id} />
                   <button className="x" title="Delete this tone" onClick={() => deletePreset(p.id)}>
                     ×
                   </button>
@@ -309,6 +327,25 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
         {saved && <p className="hint">{saved}</p>}
       </section>
     </div>
+  )
+}
+
+/** A star to add a tone to Favorites, or take it off. */
+function Star({ id }: { id: string }) {
+  const on = isFavorite(id)
+  return (
+    <button
+      className={`tm-star ${on ? 'on' : ''}`}
+      title={on ? 'Remove from favorites' : 'Add to favorites'}
+      aria-label={on ? 'Remove from favorites' : 'Add to favorites'}
+      aria-pressed={on}
+      onClick={(ev) => {
+        ev.stopPropagation()
+        toggleFavorite(id)
+      }}
+    >
+      {on ? '★' : '☆'}
+    </button>
   )
 }
 
