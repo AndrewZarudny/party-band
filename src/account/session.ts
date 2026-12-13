@@ -33,6 +33,7 @@ export interface SyncState {
   refusedRec?: Record<string, true> // "store/id" the account wouldn't take
   recRev?: number // counts pulls that wrote records here (other tabs watch it to know their copy is old)
   firstMerge?: true
+  keysV?: number // which keys and stores this browser has sent once (see KEYS_VERSION)
   legacy?: true // moved over from the Lessons-only build
 }
 

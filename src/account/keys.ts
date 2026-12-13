@@ -19,6 +19,10 @@ export const SYNC_KEYS = [
   'practice-log',
   'practice-goal',
   'skills-stats',
+  'jam-history',
+  'gig-pads',
+  'gig-mix',
+  'gig-looper',
 ]
 
 // Read fresh from storage on every use, so a newer account copy is merged in place without a page reload.
@@ -26,7 +30,12 @@ export const LIVE_KEYS = ['practice-log']
 export const isLiveKey = (k: string): boolean => LIVE_KEYS.includes(k)
 
 // One key per song or song part.
-export const SYNC_PREFIXES = ['conv:', 'song-tone:', 'tone:', 'original-tone:', 'song-levels:']
+export const SYNC_PREFIXES = ['conv:', 'song-tone:', 'tone:', 'original-tone:', 'song-levels:', 'song-runs:']
+
+// Keys and stores that joined the account later: a browser signed in before then sends what it already has, once.
+export const LATER_KEYS = ['jam-history', 'gig-pads', 'gig-mix', 'gig-looper']
+export const LATER_PREFIXES = ['song-runs:']
+export const KEYS_VERSION = 2
 
 // Never sent to the server (the server refuses them too).
 export const FORBIDDEN = ['fretwise-account', 'fretwise-sync', 'lessons-account', 't3k-tokens']

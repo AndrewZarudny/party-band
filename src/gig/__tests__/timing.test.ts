@@ -50,3 +50,23 @@ describe('24-bit WAV', () => {
     expect(h.getUint32(40, true)).toBe(600)
   })
 })
+
+describe('pad sounds as WAV', () => {
+  it('a stereo sound comes back the same to 24-bit precision', async () => {
+    const { encodeWav24, decodeWav } = await import('../timing')
+    const l = Float32Array.from({ length: 480 }, (_, i) => Math.sin(i / 7) * 0.8)
+    const r = Float32Array.from({ length: 480 }, (_, i) => Math.cos(i / 5) * -0.5)
+    const back = decodeWav(encodeWav24([l, r], 44100))!
+    expect(back.rate).toBe(44100)
+    expect(back.data).toHaveLength(2)
+    for (let i = 0; i < 480; i++) {
+      expect(Math.abs(back.data[0][i] - l[i])).toBeLessThan(1e-6)
+      expect(Math.abs(back.data[1][i] - r[i])).toBeLessThan(1e-6)
+    }
+  })
+
+  it('refuses something that is not a WAV', async () => {
+    const { decodeWav } = await import('../timing')
+    expect(decodeWav(new ArrayBuffer(100))).toBeNull()
+  })
+})

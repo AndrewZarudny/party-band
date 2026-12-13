@@ -48,7 +48,7 @@ const TMP_GRACE_MS = 60 * 60 * 1000 // a half-uploaded file nobody wrote to for 
 // Unreferenced content is kept this long, for a client that uploaded it and hasn't sent the record yet.
 const GC_GRACE_MS = process.env.ACCOUNTS_GC_GRACE_MS ? Math.max(0, Number(process.env.ACCOUNTS_GC_GRACE_MS) || 0) : 10 * 60 * 1000
 
-const STORES = ['songs', 'captures', 'recordings'] as const
+const STORES = ['songs', 'captures', 'recordings', 'pads'] as const
 type StoreName = (typeof STORES)[number]
 // Per-browser plumbing and third-party secrets never go to the server.
 const FORBIDDEN = new Set(['fretwise-account', 'fretwise-sync', 'lessons-account', 't3k-tokens'])
@@ -112,7 +112,7 @@ const recCost = (id: string, meta: Record<string, unknown> | null) => id.length 
 
 // Null-prototype maps, so ids and keys like "__proto__" stay plain entries.
 const dict = <T>(o?: Record<string, T> | null): Record<string, T> => Object.assign(Object.create(null) as Record<string, T>, o ?? {})
-const emptyIndex = (): UserIndex => ({ v: 1, rev: 0, kv: dict(), records: { songs: dict(), captures: dict(), recordings: dict() } })
+const emptyIndex = (): UserIndex => ({ v: 1, rev: 0, kv: dict(), records: { songs: dict(), captures: dict(), recordings: dict(), pads: dict() } })
 
 function userDir(id: string) {
   if (!ID_RE.test(id)) throw new Error('Bad user id')
@@ -342,7 +342,12 @@ function readIndex(id: string): UserIndex | null {
         v: 1,
         rev: typeof raw.rev === 'number' ? raw.rev : 0,
         kv: dict(raw.kv),
-        records: { songs: dict(raw.records?.songs), captures: dict(raw.records?.captures), recordings: dict(raw.records?.recordings) },
+        records: {
+          songs: dict(raw.records?.songs),
+          captures: dict(raw.records?.captures),
+          recordings: dict(raw.records?.recordings),
+          pads: dict(raw.records?.pads),
+        },
       }
     }
   } catch {

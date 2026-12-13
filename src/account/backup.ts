@@ -1,6 +1,6 @@
 // Snapshots of this browser's data, taken before a sign-in or sign-out could replace it, so nothing is lost.
 // No UI yet; in development they are on window.fretwiseBackup.
-import type { AnyEntry, CaptureEntry, RecordStore, RecordingEntry, SongEntry } from '../music/library'
+import type { AnyEntry, CaptureEntry, PadEntry, RecordStore, RecordingEntry, SongEntry } from '../music/library'
 import { rawGet, rawGetAll, rawKeys, rawPut } from '../music/library'
 import { noteRecord } from './notify'
 import { presentSyncedKeys } from './keys'
@@ -17,10 +17,10 @@ export interface Snapshot {
   label: string
   sig?: string // what was in it, to skip taking the same snapshot twice
   kv: Record<string, string>
-  records: { songs: SongEntry[]; captures: CaptureEntry[]; recordings: RecordingEntry[] }
+  records: { songs: SongEntry[]; captures: CaptureEntry[]; recordings: RecordingEntry[]; pads?: PadEntry[] } // pads: newer snapshots
 }
 
-const STORES: RecordStore[] = ['songs', 'captures', 'recordings']
+const STORES: RecordStore[] = ['songs', 'captures', 'recordings', 'pads']
 
 // Label and fingerprint of each snapshot, so keeping and pruning never loads the snapshots themselves.
 const INFO = 'info'
@@ -74,7 +74,7 @@ const isProtected = (label: string) => PROTECTED.some((p) => label.startsWith(p)
 async function signature(s: Snapshot): Promise<string> {
   const parts: unknown[] = [Object.entries(s.kv).sort()]
   for (const store of STORES)
-    for (const e of s.records[store] as AnyEntry[]) {
+    for (const e of (s.records[store] ?? []) as AnyEntry[]) {
       const meta: Record<string, unknown> = { ...e }
       delete meta.data
       parts.push([store, e.id, e.data.byteLength, JSON.stringify(meta)])
@@ -96,7 +96,7 @@ async function save(s: Snapshot): Promise<void> {
   }
 }
 
-const emptyRecords = (): Snapshot['records'] => ({ songs: [], captures: [], recordings: [] })
+const emptyRecords = (): Snapshot['records'] => ({ songs: [], captures: [], recordings: [], pads: [] })
 
 function readKv(keys: string[]): Record<string, string> {
   const kv: Record<string, string> = {}
@@ -113,6 +113,7 @@ export async function snapshotAll(label: string): Promise<void> {
   records.songs = (await rawGetAll('songs')) as SongEntry[]
   records.captures = (await rawGetAll('captures')) as CaptureEntry[]
   records.recordings = (await rawGetAll('recordings')) as RecordingEntry[]
+  records.pads = (await rawGetAll('pads')) as PadEntry[]
   await save({ id: Date.now(), label, kv: readKv(presentSyncedKeys()), records })
 }
 
@@ -124,7 +125,7 @@ export async function snapshotSome(label: string, keys: string[], sids: string[]
     const store = sid.slice(0, i) as RecordStore
     if (!STORES.includes(store)) continue
     const e = await rawGet(store, sid.slice(i + 1))
-    if (e) (records[store] as AnyEntry[]).push(e)
+    if (e) ((records[store] ??= []) as AnyEntry[]).push(e)
   }
   await save({ id: Date.now(), label, kv: readKv(keys), records })
 }
@@ -144,7 +145,7 @@ export async function listBackups(): Promise<{ id: number; label: string; keys: 
       id: s.id,
       label: s.label,
       keys: Object.keys(s.kv).length,
-      records: s.records.songs.length + s.records.captures.length + s.records.recordings.length,
+      records: s.records.songs.length + s.records.captures.length + s.records.recordings.length + (s.records.pads?.length ?? 0),
     }))
 }
 
@@ -154,7 +155,7 @@ export async function restoreBackup(id: number): Promise<void> {
   if (!s) throw new Error('No such backup')
   for (const [k, v] of Object.entries(s.kv)) localStorage.setItem(k, v)
   for (const store of STORES) {
-    for (const e of s.records[store] as AnyEntry[]) {
+    for (const e of (s.records[store] ?? []) as AnyEntry[]) {
       await rawPut(store, e)
       noteRecord(store, e.id)
     }

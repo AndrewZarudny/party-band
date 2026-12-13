@@ -1,6 +1,6 @@
 // A tiny registry, so the song library can say "this record changed" without importing the sync code.
 
-export type RecordStore = 'songs' | 'captures' | 'recordings'
+export type RecordStore = 'songs' | 'captures' | 'recordings' | 'pads'
 
 const listeners: ((store: RecordStore, id: string) => void)[] = []
 
