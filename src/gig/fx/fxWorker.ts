@@ -309,7 +309,17 @@ function drawLights(t: number) {
   c.restore()
 }
 
+let frames = 0
+let firstAt = 0
+let told = false
 function frame(now: number) {
+  // Tell the page once how fast it's drawing (for the client log).
+  frames++
+  firstAt ||= now
+  if (!told && now - firstAt > 2000) {
+    told = true
+    ;(self as unknown as Worker).postMessage({ type: 'drawn', n: frames })
+  }
   if (!ctx || paused) {
     running = false
     return
@@ -347,11 +357,16 @@ function resize(w: number, h: number, dpr: number) {
   layout()
 }
 
+self.onerror = (e) => {
+  ;(self as unknown as Worker).postMessage({ type: 'error', err: String((e as ErrorEvent).message ?? e) })
+}
+
 self.onmessage = (e: MessageEvent<Msg>) => {
   const m = e.data
   if (m.type === 'init') {
     canvas = m.canvas
     ctx = canvas.getContext('2d')
+    if (!ctx) (self as unknown as Worker).postMessage({ type: 'error', err: 'no 2d context on the OffscreenCanvas' })
     still = m.still
     resize(m.w, m.h, m.dpr)
     if (!running) schedule()

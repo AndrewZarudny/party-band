@@ -3,6 +3,7 @@
 // dedication. The audio ships with the app in public/samples/vocals, so it works offline; the list with
 // sources, tags, moods and keys is vocalPack.json (credits: public/samples/vocals/CREDITS.md).
 import pack from './vocalPack.json'
+import { report } from '../diag/clientLog'
 
 export type PackCategory = 'Choir' | 'Ooh & aah' | 'Hum' | 'Chant' | 'Phrase' | 'Drone' | 'Breath' | 'Whisper' | 'Chop' | 'FX' | 'Christmas'
 
@@ -36,9 +37,21 @@ export function packBuffer(ctx: BaseAudioContext, id: string): Promise<AudioBuff
   if (!p) {
     p = (async () => {
       const r = await fetch(`${import.meta.env.BASE_URL}samples/vocals/${s.file}`)
-      if (!r.ok) return null
-      return ctx.decodeAudioData(await r.arrayBuffer())
-    })().catch(() => null)
+      if (!r.ok) {
+        report('vocal', `${s.file}: HTTP ${r.status}`)
+        return null
+      }
+      const bytes = await r.arrayBuffer()
+      try {
+        return await ctx.decodeAudioData(bytes)
+      } catch (err) {
+        report('vocal', `${s.file}: ${bytes.byteLength} bytes, ${r.headers.get('content-type')}, decode failed: ${String(err)}`)
+        return null
+      }
+    })().catch((err) => {
+      report('vocal', `${s.file}: ${String(err)}`)
+      return null
+    })
     p.then((b) => b || cache.delete(key))
     cache.set(key, p)
   }
