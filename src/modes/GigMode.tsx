@@ -252,281 +252,287 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       </header>
       {rec.error && <p className="hint gig-err">{rec.error}</p>}
 
-      {/* ---- First loop guide ---- */}
-      <details
-        className="gig-card gig-guide"
-        open={guideOpen}
-        onToggle={(ev) => {
-          const o = (ev.target as HTMLDetailsElement).open
-          setGuideOpen(o)
-          try {
-            localStorage.setItem('gig-guide', o ? 'open' : 'closed')
-          } catch {
-            /* storage unavailable */
-          }
-        }}
-      >
-        <summary>
-          <h3 style={{ display: 'inline' }}>Your first loop, step by step</h3>
-        </summary>
-        <ol>
-          <li>
-            <b>Set up.</b> Tap the <i>Ambient</i> tone (delay and reverb). In the looper pick <i>Bars</i>, <i>4</i> bars, <i>70</i> BPM and tick <i>Click</i>. Optional: press{' '}
-            <i>Record the set</i> to keep the whole thing.
-          </li>
-          <li>
-            <b>A bed to play on.</b> Press <kbd>5</kbd>: the warm pad starts and keeps going (press again to stop). Everything below is in A minor, like the pad.
-          </li>
-          <li>
-            <b>Track 1, the chords.</b> Press <kbd>Q</kbd>; four clicks count you in. One slow strum per bar, let it ring: <b>Am</b> · <b>Fmaj7</b> · <b>C</b> · <b>G</b>.
-          </li>
-          <li>
-            <b>Track 2, movement.</b> Press <kbd>W</kbd> (it waits for the top of the loop) and pick the chords as slow arpeggios, or tap <kbd>8</kbd> once for rain if you'd rather
-            leave space.
-          </li>
-          <li>
-            <b>Track 3, sparkle.</b> Untick <i>Click</i>. Press <kbd>E</kbd> and play a few high notes or harmonics (12th fret, G B and high E strings), lots of space between them.
-          </li>
-          <li>
-            <b>Now play.</b> Improvise slowly over it in A minor pentatonic (5th position) with the Ambient tone. Strike <kbd>7</kbd> (bell) on a bar's first beat, bring in{' '}
-            <kbd>6</kbd> (vocal ooh) for a lift, <i>Mute</i> Track 1 to let it breathe. To end: <kbd>Space</kbd> stops the loops, then stop the pads and let the bell ring out.
-          </li>
-        </ol>
-        <p className="hint">Press a playing track to overdub more on it; Undo takes off the last overdub. A mistake on a whole track: Clear it and record again.</p>
-      </details>
-
-      {/* ---- Tones ---- */}
-      <section className="gig-card">
-        <div className="gig-head">
-          <h3>Tone</h3>
-          <button className="btn small ghost" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'tone' }))}>
-            Edit in Tone builder
-          </button>
-        </div>
-        <div className="gig-tones">
-          {presets.map((p) => (
-            <button key={p.id} className={`gig-tone ${setup.presetId === p.id ? 'on' : ''}`} onClick={() => void applyTone(p)}>
-              {favs.some((f) => f.id === p.id) ? '★ ' : ''}
-              {p.name}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ---- Looper ---- */}
-      <section className="gig-card">
-        <div className="gig-head">
-          <h3>Looper</h3>
-          <LoopClock lp={lp} now={now} />
-          <div className="gig-transport">
-            <div className="seg" role="group" aria-label="Loop length">
-              <button className={lp.mode === 'free' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'free' })} title="Press to start, press again to close the loop">
-                Free
-              </button>
-              <button className={lp.mode === 'bars' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'bars' })} title="A count-in, then exactly this many bars">
-                Bars
+      {/* Wide screens (over 1920 px): the looper and tones on the left, pads and the guide on the right. */}
+      <div className="gig-cols">
+        <div className="gig-col">
+          {/* ---- Tones ---- */}
+          <section className="gig-card gig-o2">
+            <div className="gig-head">
+              <h3>Tone</h3>
+              <button className="btn small ghost" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'tone' }))}>
+                Edit in Tone builder
               </button>
             </div>
-            {lp.mode === 'bars' && (
-              <label className="gig-num">
-                <input type="number" min={1} max={16} value={lp.bars} disabled={hasLoop} onChange={(ev) => setLoopPrefs({ bars: Math.max(1, Math.min(16, Number(ev.target.value) || 1)) })} />
-                bars
-              </label>
+            <div className="gig-tones">
+              {presets.map((p) => (
+                <button key={p.id} className={`gig-tone ${setup.presetId === p.id ? 'on' : ''}`} onClick={() => void applyTone(p)}>
+                  {favs.some((f) => f.id === p.id) ? '★ ' : ''}
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* ---- Looper ---- */}
+          <section className="gig-card gig-o3">
+            <div className="gig-head">
+              <h3>Looper</h3>
+              <LoopClock lp={lp} now={now} />
+              <div className="gig-transport">
+                <div className="seg" role="group" aria-label="Loop length">
+                  <button className={lp.mode === 'free' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'free' })} title="Press to start, press again to close the loop">
+                    Free
+                  </button>
+                  <button className={lp.mode === 'bars' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'bars' })} title="A count-in, then exactly this many bars">
+                    Bars
+                  </button>
+                </div>
+                {lp.mode === 'bars' && (
+                  <label className="gig-num">
+                    <input type="number" min={1} max={16} value={lp.bars} disabled={hasLoop} onChange={(ev) => setLoopPrefs({ bars: Math.max(1, Math.min(16, Number(ev.target.value) || 1)) })} />
+                    bars
+                  </label>
+                )}
+                <label className="gig-num">
+                  <input type="number" min={40} max={240} value={lp.bpm} disabled={hasLoop} onChange={(ev) => setLoopPrefs({ bpm: Math.max(40, Math.min(240, Number(ev.target.value) || 90)) })} />
+                  BPM
+                </label>
+                <button className="btn small" disabled={hasLoop} onClick={tap}>
+                  Tap
+                </button>
+                <label className="gig-check">
+                  <input type="checkbox" checked={lp.click} onChange={(ev) => setLoopPrefs({ click: ev.target.checked })} />
+                  Click (metronome)
+                </label>
+                <button className="btn gig-play" data-pedal="next" disabled={!lp.loopSec} onClick={togglePlay}>
+                  {lp.playing ? '■ Stop all' : '▶ Play all'} <kbd>Space</kbd>
+                </button>
+                <button className="btn small ghost" disabled={!hasLoop} onClick={clearAll}>
+                  Clear all
+                </button>
+              </div>
+            </div>
+            {lp.error && <p className="hint gig-err">{lp.error}</p>}
+            {meters.silent.some(Boolean) && (
+              <p className="hint gig-err">
+                A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst),
+                then clear the track and record again.
+              </p>
             )}
-            <label className="gig-num">
-              <input type="number" min={40} max={240} value={lp.bpm} disabled={hasLoop} onChange={(ev) => setLoopPrefs({ bpm: Math.max(40, Math.min(240, Number(ev.target.value) || 90)) })} />
-              BPM
-            </label>
-            <button className="btn small" disabled={hasLoop} onClick={tap}>
-              Tap
-            </button>
-            <label className="gig-check">
-              <input type="checkbox" checked={lp.click} onChange={(ev) => setLoopPrefs({ click: ev.target.checked })} />
-              Click (metronome)
-            </label>
-            <button className="btn gig-play" data-pedal="next" disabled={!lp.loopSec} onClick={togglePlay}>
-              {lp.playing ? '■ Stop all' : '▶ Play all'} <kbd>Space</kbd>
-            </button>
-            <button className="btn small ghost" disabled={!hasLoop} onClick={clearAll}>
-              Clear all
-            </button>
-          </div>
-        </div>
-        {lp.error && <p className="hint gig-err">{lp.error}</p>}
-        {meters.silent.some(Boolean) && (
-          <p className="hint gig-err">
-            A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst),
-            then clear the track and record again.
-          </p>
-        )}
-        <p className="hint gig-help">
-          {!hasLoop
-            ? lp.mode === 'free'
-              ? 'Press a track (or Q W E R), play guitar or pads, then press it again to close the loop. That length is the loop for every track.'
-              : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
-            : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
-        </p>
-        <div className="gig-tracks">
-          {lp.tracks.map((t, i) => {
-            const color = TRACK_COLORS[i]
-            const active = t.state === 'playing' || t.state === 'overdubbing' || (t.state === 'recording' && !t.armed)
-            return (
-              <div key={i} className={`gig-track ${t.state} ${t.armed ? 'armed' : ''} ${lp.selected === i ? 'sel' : ''} ${t.muted ? 'muted' : ''}`} style={{ ['--trk' as string]: color }} onClick={() => selectTrack(i)}>
-                <div className="gig-track-top">
-                  <span className="gig-track-name">Track {i + 1}</span>
-                  <kbd>{TRACK_KEYS[i].toUpperCase()}</kbd>
-                </div>
-                <button
-                  className="gig-main"
-                  data-pedal={lp.selected === i ? 'go' : undefined}
-                  disabled={!e.running && t.state === 'idle'}
-                  onClick={(ev) => {
-                    ev.stopPropagation()
-                    void trackMain(i)
-                  }}
-                >
-                  <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
-                  <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
-                </button>
-                <div className="gig-track-meter" aria-label={`Track ${i + 1} level`}>
-                  <div style={{ width: `${Math.min(1, Math.sqrt(meters.peaks[i])) * 100}%` }} />
-                </div>
-                <div className={`gig-track-info ${meters.silent[i] ? 'warn' : ''}`}>
-                  {meters.silent[i] ? 'Silent: nothing was recorded' : t.layers ? `${t.layers} layer${t.layers > 1 ? 's' : ''}` : '\u00a0'}
-                </div>
-                <div className="gig-track-row">
-                  <button className="btn small" disabled={t.layers < 2} onClick={() => undoTrack(i)} title="Take off the last overdub">
-                    Undo
-                  </button>
-                  <button className={`btn small ${t.muted ? 'on' : ''}`} disabled={!t.layers} onClick={() => setTrackMix(i, { muted: !t.muted })}>
-                    {t.muted ? 'Unmute' : 'Mute'}
-                  </button>
-                  <button className="btn small ghost" disabled={t.state === 'idle'} onClick={() => clearTrack(i)}>
-                    Clear
-                  </button>
-                </div>
-                <input className="gig-vol" type="range" min={0} max={1.5} step={0.01} value={t.volume} onChange={(ev) => setTrackMix(i, { volume: Number(ev.target.value) })} aria-label={`Track ${i + 1} volume`} />
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ---- Pads ---- */}
-      <section className="gig-card">
-        <div className="gig-head">
-          <h3>Pads</h3>
-          <div className="gig-transport">
-            <label className="gig-check" title="Pad hits are recorded into the loop you're recording or overdubbing, like the guitar">
-              <input type="checkbox" checked={lp.loopPads} onChange={(ev) => setLoopPrefs({ loopPads: ev.target.checked })} />
-              Record pads into loops
-            </label>
-            <button className="btn small" disabled={!pads.looping.some(Boolean)} onClick={stopPads}>
-              Stop loops
-            </button>
-            <button className={`btn small ${editing !== null ? 'on' : ''}`} onClick={() => setEditing(editing === null ? 0 : null)}>
-              {editing !== null ? 'Done' : 'Edit pads'}
-            </button>
-          </div>
-        </div>
-        {pads.error && <p className="hint gig-err">{pads.error}</p>}
-        <div className={`gig-pads ${editing !== null ? 'editing' : ''}`}>
-          {pads.pads.map((p, i) => {
-            const empty = isEmpty(p)
-            return (
-              <button
-                key={i}
-                className={`gig-pad ${pads.hot[i] ? 'hot' : ''} ${pads.looping[i] ? 'looping' : ''} ${empty ? 'empty' : ''} ${editing === i ? 'sel' : ''} ${pads.recording === i ? 'rec' : ''}`}
-                onPointerDown={(ev) => {
-                  if (editing !== null) return setEditing(i)
-                  ev.preventDefault()
-                  void hitPad(i)
-                }}
-                onKeyDown={(ev) => ev.key === 'Enter' && (editing !== null ? setEditing(i) : void hitPad(i))}
-              >
-                <kbd>{PAD_KEYS[i]}</kbd>
-                <span className="gig-pad-name">{p.name}</span>
-                <span className="gig-pad-mode">{empty ? '' : p.mode === 'loop' ? '⟳ loop' : 'one shot'}</span>
-              </button>
-            )
-          })}
-        </div>
-        {editing !== null && ed && (
-          <div className="gig-pad-edit">
-            <div className="gig-edit-row">
-              <label>
-                Name{' '}
-                <input value={ed.name} maxLength={24} onChange={(ev) => setPad(editing, { name: ev.target.value })} />
-              </label>
-              <div className="seg" role="group" aria-label="Pad plays">
-                <button className={ed.mode === 'shot' ? 'on' : ''} onClick={() => setPad(editing, { mode: 'shot' })}>
-                  One shot
-                </button>
-                <button className={ed.mode === 'loop' ? 'on' : ''} onClick={() => setPad(editing, { mode: 'loop' })}>
-                  Loop
-                </button>
-              </div>
-              <label className="gig-edit-vol">
-                Volume <input type="range" min={0} max={1.5} step={0.01} value={ed.vol} onChange={(ev) => setPad(editing, { vol: Number(ev.target.value) })} />
-              </label>
-            </div>
-            <div className="gig-edit-row">
-              <button className={`btn ${pads.recording === editing ? 'gig-rec on' : ''}`} onClick={() => void recordPad(editing)}>
-                {pads.recording === editing ? `■ Stop (${pads.recSec.toFixed(1)} s)` : '● Record from guitar'}
-              </button>
-              <button className="btn" onClick={() => fileIn.current?.click()}>
-                Load a sound file…
-              </button>
-              <input
-                ref={fileIn}
-                type="file"
-                accept="audio/*"
-                hidden
-                onChange={(ev) => {
-                  const f = ev.target.files?.[0]
-                  if (f) void loadPadFile(editing, f)
-                  ev.target.value = ''
-                }}
-              />
-              <button className="btn small ghost" onClick={() => clearPad(editing)}>
-                Empty the pad
-              </button>
-            </div>
-            {GROUPS.map((g) => (
-              <div key={g} className="gig-edit-row">
-                <span className="gig-label gig-group">{g}</span>
-                {SOUNDS.filter((x) => x.group === g).map((x) => (
-                  <button key={x.id} className={`btn small ${ed.sound === x.id ? 'on' : ''}`} onClick={() => setPadSound(editing, x.id)}>
-                    {x.name}
-                  </button>
-                ))}
-              </div>
-            ))}
-            <div className="gig-edit-row">
-              <label className="gig-edit-vol">
-                Pitch <input type="range" min={-12} max={12} step={1} value={ed.pitch ?? 0} onChange={(ev) => setPad(editing, { pitch: Number(ev.target.value) })} />
-                <span className="gig-label">{(ed.pitch ?? 0) > 0 ? `+${ed.pitch}` : (ed.pitch ?? 0)} semitones</span>
-              </label>
-              <span className="hint">Pads, drones and vocals are in A minor: move them to your song's key (C is +3, E is −5 or +7, G is −2).</span>
-            </div>
-            <p className="hint">
-              Record from guitar: press, play one sound (a body hit, a chord, a riff), press Stop. The silence before it is cut off so it plays the moment you hit the pad. Your sounds stay in this browser.
+            <p className="hint gig-help">
+              {!hasLoop
+                ? lp.mode === 'free'
+                  ? 'Press a track (or Q W E R), play guitar or pads, then press it again to close the loop. That length is the loop for every track.'
+                  : `Press a track: four clicks count you in, then it records ${lp.bars} bar${lp.bars > 1 ? 's' : ''} at ${lp.bpm} BPM.`
+                : `Loop: ${lp.loopSec.toFixed(2)} s. New takes start at the top of the loop. Press a playing track to overdub on it.`}
             </p>
-          </div>
-        )}
-      </section>
+            <div className="gig-tracks">
+              {lp.tracks.map((t, i) => {
+                const color = TRACK_COLORS[i]
+                const active = t.state === 'playing' || t.state === 'overdubbing' || (t.state === 'recording' && !t.armed)
+                return (
+                  <div key={i} className={`gig-track ${t.state} ${t.armed ? 'armed' : ''} ${lp.selected === i ? 'sel' : ''} ${t.muted ? 'muted' : ''}`} style={{ ['--trk' as string]: color }} onClick={() => selectTrack(i)}>
+                    <div className="gig-track-top">
+                      <span className="gig-track-name">Track {i + 1}</span>
+                      <kbd>{TRACK_KEYS[i].toUpperCase()}</kbd>
+                    </div>
+                    <button
+                      className="gig-main"
+                      data-pedal={lp.selected === i ? 'go' : undefined}
+                      disabled={!e.running && t.state === 'idle'}
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        void trackMain(i)
+                      }}
+                    >
+                      <Ring pos={t.state === 'recording' ? 0 : t.pos} color={color} active={active} />
+                      <span className="gig-main-label">{lp.countIn !== null && t.state === 'recording' && i === firstIdx ? lp.countIn : trackLabel(t, i === firstIdx, lp.mode === 'free')}</span>
+                    </button>
+                    <div className="gig-track-meter" aria-label={`Track ${i + 1} level`}>
+                      <div style={{ width: `${Math.min(1, Math.sqrt(meters.peaks[i])) * 100}%` }} />
+                    </div>
+                    <div className={`gig-track-info ${meters.silent[i] ? 'warn' : ''}`}>
+                      {meters.silent[i] ? 'Silent: nothing was recorded' : t.layers ? `${t.layers} layer${t.layers > 1 ? 's' : ''}` : '\u00a0'}
+                    </div>
+                    <div className="gig-track-row">
+                      <button className="btn small" disabled={t.layers < 2} onClick={() => undoTrack(i)} title="Take off the last overdub">
+                        Undo
+                      </button>
+                      <button className={`btn small ${t.muted ? 'on' : ''}`} disabled={!t.layers} onClick={() => setTrackMix(i, { muted: !t.muted })}>
+                        {t.muted ? 'Unmute' : 'Mute'}
+                      </button>
+                      <button className="btn small ghost" disabled={t.state === 'idle'} onClick={() => clearTrack(i)}>
+                        Clear
+                      </button>
+                    </div>
+                    <input className="gig-vol" type="range" min={0} max={1.5} step={0.01} value={t.volume} onChange={(ev) => setTrackMix(i, { volume: Number(ev.target.value) })} aria-label={`Track ${i + 1} volume`} />
+                  </div>
+                )
+              })}
+            </div>
+          </section>
 
-      {/* ---- Mix ---- */}
-      <section className="gig-card gig-mix">
-        <h3>Mix</h3>
-        <label>
-          Loops <input type="range" min={0} max={1.5} step={0.01} value={mix.loops} onChange={(ev) => changeMix('loops', Number(ev.target.value))} />
-        </label>
-        <label>
-          Pads <input type="range" min={0} max={1.5} step={0.01} value={mix.pads} onChange={(ev) => changeMix('pads', Number(ev.target.value))} />
-        </label>
-        <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · Esc stop everything · ← → pick the pedal's track.</span>
-      </section>
+          {/* ---- Mix ---- */}
+          <section className="gig-card gig-mix gig-o5">
+            <h3>Mix</h3>
+            <label>
+              Loops <input type="range" min={0} max={1.5} step={0.01} value={mix.loops} onChange={(ev) => changeMix('loops', Number(ev.target.value))} />
+            </label>
+            <label>
+              Pads <input type="range" min={0} max={1.5} step={0.01} value={mix.pads} onChange={(ev) => changeMix('pads', Number(ev.target.value))} />
+            </label>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads · Space play/stop · Esc stop everything · ← → pick the pedal's track.</span>
+          </section>
+        </div>
+        <div className="gig-col">
+          {/* ---- First loop guide ---- */}
+          <details
+            className="gig-card gig-guide gig-o1"
+            open={guideOpen}
+            onToggle={(ev) => {
+              const o = (ev.target as HTMLDetailsElement).open
+              setGuideOpen(o)
+              try {
+                localStorage.setItem('gig-guide', o ? 'open' : 'closed')
+              } catch {
+                /* storage unavailable */
+              }
+            }}
+          >
+            <summary>
+              <h3 style={{ display: 'inline' }}>Your first loop, step by step</h3>
+            </summary>
+            <ol>
+              <li>
+                <b>Set up.</b> Tap the <i>Ambient</i> tone (delay and reverb). In the looper pick <i>Bars</i>, <i>4</i> bars, <i>70</i> BPM and tick <i>Click</i>. Optional: press{' '}
+                <i>Record the set</i> to keep the whole thing.
+              </li>
+              <li>
+                <b>A bed to play on.</b> Press <kbd>5</kbd>: the warm pad starts and keeps going (press again to stop). Everything below is in A minor, like the pad.
+              </li>
+              <li>
+                <b>Track 1, the chords.</b> Press <kbd>Q</kbd>; four clicks count you in. One slow strum per bar, let it ring: <b>Am</b> · <b>Fmaj7</b> · <b>C</b> · <b>G</b>.
+              </li>
+              <li>
+                <b>Track 2, movement.</b> Press <kbd>W</kbd> (it waits for the top of the loop) and pick the chords as slow arpeggios, or tap <kbd>8</kbd> once for rain if you'd rather
+                leave space.
+              </li>
+              <li>
+                <b>Track 3, sparkle.</b> Untick <i>Click</i>. Press <kbd>E</kbd> and play a few high notes or harmonics (12th fret, G B and high E strings), lots of space between them.
+              </li>
+              <li>
+                <b>Now play.</b> Improvise slowly over it in A minor pentatonic (5th position) with the Ambient tone. Strike <kbd>7</kbd> (bell) on a bar's first beat, bring in{' '}
+                <kbd>6</kbd> (vocal ooh) for a lift, <i>Mute</i> Track 1 to let it breathe. To end: <kbd>Space</kbd> stops the loops, then stop the pads and let the bell ring out.
+              </li>
+            </ol>
+            <p className="hint">Press a playing track to overdub more on it; Undo takes off the last overdub. A mistake on a whole track: Clear it and record again.</p>
+          </details>
+
+          {/* ---- Pads ---- */}
+          <section className="gig-card gig-o4">
+            <div className="gig-head">
+              <h3>Pads</h3>
+              <div className="gig-transport">
+                <label className="gig-check" title="Pad hits are recorded into the loop you're recording or overdubbing, like the guitar">
+                  <input type="checkbox" checked={lp.loopPads} onChange={(ev) => setLoopPrefs({ loopPads: ev.target.checked })} />
+                  Record pads into loops
+                </label>
+                <button className="btn small" disabled={!pads.looping.some(Boolean)} onClick={stopPads}>
+                  Stop loops
+                </button>
+                <button className={`btn small ${editing !== null ? 'on' : ''}`} onClick={() => setEditing(editing === null ? 0 : null)}>
+                  {editing !== null ? 'Done' : 'Edit pads'}
+                </button>
+              </div>
+            </div>
+            {pads.error && <p className="hint gig-err">{pads.error}</p>}
+            <div className={`gig-pads ${editing !== null ? 'editing' : ''}`}>
+              {pads.pads.map((p, i) => {
+                const empty = isEmpty(p)
+                return (
+                  <button
+                    key={i}
+                    className={`gig-pad ${pads.hot[i] ? 'hot' : ''} ${pads.looping[i] ? 'looping' : ''} ${empty ? 'empty' : ''} ${editing === i ? 'sel' : ''} ${pads.recording === i ? 'rec' : ''}`}
+                    onPointerDown={(ev) => {
+                      if (editing !== null) return setEditing(i)
+                      ev.preventDefault()
+                      void hitPad(i)
+                    }}
+                    onKeyDown={(ev) => ev.key === 'Enter' && (editing !== null ? setEditing(i) : void hitPad(i))}
+                  >
+                    <kbd>{PAD_KEYS[i]}</kbd>
+                    <span className="gig-pad-name">{p.name}</span>
+                    <span className="gig-pad-mode">{empty ? '' : p.mode === 'loop' ? '⟳ loop' : 'one shot'}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {editing !== null && ed && (
+              <div className="gig-pad-edit">
+                <div className="gig-edit-row">
+                  <label>
+                    Name{' '}
+                    <input value={ed.name} maxLength={24} onChange={(ev) => setPad(editing, { name: ev.target.value })} />
+                  </label>
+                  <div className="seg" role="group" aria-label="Pad plays">
+                    <button className={ed.mode === 'shot' ? 'on' : ''} onClick={() => setPad(editing, { mode: 'shot' })}>
+                      One shot
+                    </button>
+                    <button className={ed.mode === 'loop' ? 'on' : ''} onClick={() => setPad(editing, { mode: 'loop' })}>
+                      Loop
+                    </button>
+                  </div>
+                  <label className="gig-edit-vol">
+                    Volume <input type="range" min={0} max={1.5} step={0.01} value={ed.vol} onChange={(ev) => setPad(editing, { vol: Number(ev.target.value) })} />
+                  </label>
+                </div>
+                <div className="gig-edit-row">
+                  <button className={`btn ${pads.recording === editing ? 'gig-rec on' : ''}`} onClick={() => void recordPad(editing)}>
+                    {pads.recording === editing ? `■ Stop (${pads.recSec.toFixed(1)} s)` : '● Record from guitar'}
+                  </button>
+                  <button className="btn" onClick={() => fileIn.current?.click()}>
+                    Load a sound file…
+                  </button>
+                  <input
+                    ref={fileIn}
+                    type="file"
+                    accept="audio/*"
+                    hidden
+                    onChange={(ev) => {
+                      const f = ev.target.files?.[0]
+                      if (f) void loadPadFile(editing, f)
+                      ev.target.value = ''
+                    }}
+                  />
+                  <button className="btn small ghost" onClick={() => clearPad(editing)}>
+                    Empty the pad
+                  </button>
+                </div>
+                {GROUPS.map((g) => (
+                  <div key={g} className="gig-edit-row">
+                    <span className="gig-label gig-group">{g}</span>
+                    {SOUNDS.filter((x) => x.group === g).map((x) => (
+                      <button key={x.id} className={`btn small ${ed.sound === x.id ? 'on' : ''}`} onClick={() => setPadSound(editing, x.id)}>
+                        {x.name}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+                <div className="gig-edit-row">
+                  <label className="gig-edit-vol">
+                    Pitch <input type="range" min={-12} max={12} step={1} value={ed.pitch ?? 0} onChange={(ev) => setPad(editing, { pitch: Number(ev.target.value) })} />
+                    <span className="gig-label">{(ed.pitch ?? 0) > 0 ? `+${ed.pitch}` : (ed.pitch ?? 0)} semitones</span>
+                  </label>
+                  <span className="hint">Pads, drones and vocals are in A minor: move them to your song's key (C is +3, E is −5 or +7, G is −2).</span>
+                </div>
+                <p className="hint">
+                  Record from guitar: press, play one sound (a body hit, a chord, a riff), press Stop. The silence before it is cut off so it plays the moment you hit the pad. Your sounds stay in this browser.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
       <p className="hint gig-foot">{PADS} pads · {TRACKS} tracks · loops up to 90 s · set recording as 24-bit / 48 kHz WAV</p>
     </div>
   )
