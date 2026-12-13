@@ -291,7 +291,29 @@
   --accent: #22e4ff; --accent-rgb: 34 228 255; --on-accent: #001018;
   --next: #ff5cd6; --next-rgb: 255 92 214; --oxblood: #ff3d6e; --oxblood-rgb: 255 61 110;
 }
-.gig.theme-scifi .gig-sky { background: radial-gradient(90% 60% at 60% 30%, #1a1040 0%, #0a0a22 45%, #030409 100%); }
+/* The sky: a nebula in still gradients, a ringed planet top right, and the horizon's glow. Nothing here moves
+   but the planet's slow bob, which the graphics chip does on its own. */
+.gig.theme-scifi .gig-sky {
+  background:
+    radial-gradient(60% 8% at 50% 70%, rgb(255 92 214 / 0.28), transparent 70%),
+    radial-gradient(35% 30% at 32% 32%, rgb(120 60 220 / 0.32), transparent 70%),
+    radial-gradient(28% 24% at 62% 24%, rgb(240 70 200 / 0.18), transparent 70%),
+    radial-gradient(32% 30% at 74% 50%, rgb(30 160 255 / 0.18), transparent 70%),
+    radial-gradient(90% 60% at 60% 30%, #170e38 0%, #0a0a22 45%, #030409 100%);
+}
+.gig.theme-scifi .gig-sky::before, .gig.theme-scifi .gig-sky::after { content: ''; position: absolute; animation: gig-planet 12s ease-in-out infinite alternate; }
+.gig.theme-scifi .gig-sky::before {
+  right: 2.5vw; top: 30vh; width: 9vmin; height: 9vmin; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #9fe8ff 0%, #5a5cd8 45%, #1a0f3a 100%);
+  box-shadow: 0 0 40px rgb(90 92 216 / 0.35);
+}
+.gig.theme-scifi .gig-sky::after {
+  right: calc(2.5vw - 6vmin); top: calc(30vh + 3.2vmin); width: 21vmin; height: 2.6vmin; border-radius: 50%;
+  border: 0.9vmin solid rgb(160 220 255 / 0.35); border-top-color: transparent; transform: rotate(-20deg);
+  box-shadow: 0 0 0 0.25vmin rgb(255 150 230 / 0.35);
+}
+@keyframes gig-planet { to { translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .gig.theme-scifi .gig-sky::before, .gig.theme-scifi .gig-sky::after { animation: none; } }
 .gig.theme-scifi .gig-card { position: relative; border-radius: 4px; box-shadow: 0 0 0 1px rgb(34 228 255 / 0.08), 0 0 22px rgb(34 228 255 / 0.07), inset 0 0 30px rgb(34 228 255 / 0.04); }
 .gig.theme-scifi .gig-card::after {
   content: ''; position: absolute; inset: -1px; pointer-events: none; border-radius: 4px;
