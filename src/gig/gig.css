@@ -186,7 +186,7 @@
 .gig-browser-groups { display: flex; gap: 6px; flex-wrap: wrap; }
 .gig-browser-n { margin-left: 6px; opacity: 0.6; font-size: 0.85em; }
 .gig-browser-list { overflow-y: auto; min-height: 120px; display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
-.gig-browser-row { display: grid; grid-template-columns: 34px minmax(120px, 0.9fr) minmax(0, 1.6fr) auto auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.gig-browser-row { display: grid; grid-template-columns: 34px 26px minmax(120px, 0.9fr) minmax(0, 1.6fr) auto auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
 .gig-browser-row:hover { background: rgb(var(--text-rgb) / 0.05); }
 .gig-browser-row.sel { background: rgb(var(--accent-rgb) / 0.12); border-color: rgb(var(--accent-rgb) / 0.45); }
 .gig-browser-play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; font-size: 0.75rem; }
@@ -202,3 +202,6 @@
 .gig-automix-row { display: flex; align-items: center; gap: 10px; }
 .gig-automix .hint { margin: 0; max-width: 520px; }
 .gig-automix-polish { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9em; }
+.gig-browser-star { width: 26px; height: 26px; border: none; background: none; color: var(--muted); font-size: 1.15rem; line-height: 1; cursor: pointer; padding: 0; }
+.gig-browser-star:hover { color: var(--accent); }
+.gig-browser-star.on { color: #f2c14e; text-shadow: 0 0 8px rgb(242 193 78 / 0.5); }

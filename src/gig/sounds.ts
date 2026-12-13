@@ -47,6 +47,14 @@ export const SOUNDS: SoundDef[] = [
   { id: 'vox:ooh', name: 'Vox ooh', group: 'Vocals', loops: true, desc: 'soft vocal ooh on A, airy' },
   { id: 'vox:stab', name: 'Vox stab', group: 'Vocals', desc: 'short sung stab, punchy' },
   { id: 'vox:hum', name: 'Low hum', group: 'Vocals', loops: true, desc: 'low hummed A, warm bed' },
+  { id: 'vox:solo', name: 'Solo aah', group: 'Vocals', loops: true, desc: 'one female voice singing aah on E, gentle vibrato, A minor' },
+  { id: 'vox:angel', name: 'Angel ee', group: 'Vocals', loops: true, desc: 'high airy soprano ee on A, ethereal' },
+  { id: 'vox:monk', name: 'Monk chant', group: 'Vocals', loops: true, desc: 'deep male oh chant on A and E, cathedral' },
+  { id: 'vox:oohmaj', name: 'Ooh major', group: 'Vocals', loops: true, desc: 'warm ooh choir on C major, happy' },
+  { id: 'vox:breath', name: 'Breathy air', group: 'Vocals', loops: true, desc: 'whispered breath texture, no pitch' },
+  { id: 'vox:phrase', name: 'Vocal phrase', group: 'Vocals', desc: 'short sung ooh melody E D C A, A minor' },
+  { id: 'vox:swell', name: 'Choir swell', group: 'Vocals', desc: 'choir rising from nothing to full, into a new section' },
+  { id: 'vox:chop', name: 'Vocal chops', group: 'Vocals', desc: 'one bar of chopped ah stutters at 120 BPM, A minor' },
   { id: 'fx:riser', name: 'Riser', group: 'FX', desc: 'noise and pitch rising, build up' },
   { id: 'fx:down', name: 'Downlifter', group: 'FX', desc: 'falling sweep after a drop' },
   { id: 'fx:impact', name: 'Impact', group: 'FX', desc: 'big boom hit for a drop' },
@@ -58,13 +66,18 @@ export const SOUNDS: SoundDef[] = [
 ]
 
 /** Sounds whose name, group or description holds every word typed. */
-export function searchSounds(query: string, group: 'All' | SoundGroup) {
+export type SoundFilter = 'All' | 'Favorites' | SoundGroup
+
+/** Sounds whose name, group or description holds every word typed; starred ones first. */
+export function searchSounds(query: string, group: SoundFilter, favs: string[] = []) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return SOUNDS.filter((s) => {
-    if (group !== 'All' && s.group !== group) return false
+  const found = SOUNDS.filter((s) => {
+    if (group === 'Favorites' ? !favs.includes(s.id) : group !== 'All' && s.group !== group) return false
     const hay = `${s.name} ${s.group} ${s.desc ?? ''} ${s.loops ? 'loop bed' : 'one shot hit'}`.toLowerCase()
     return words.every((w) => hay.includes(w))
   })
+  const star = (id: string) => (favs.includes(id) ? 0 : 1)
+  return found.sort((a, b) => star(a.id) - star(b.id))
 }
 
 export const soundName = (id: string) => SOUNDS.find((s) => s.id === id)?.name ?? id
@@ -177,7 +190,7 @@ const VOWELS: Record<string, [number, number, number][]> = {
  * A group of voices singing a vowel: each a band-limited sawtooth (the glottis) with its own detune, vibrato
  * and onset, plus a little breath, through the vowel's formant filters. `glide` morphs from another vowel.
  */
-function voices(ctx: OfflineAudioContext, notes: number[], perNote: number, vowel: string, start: number, dur: number, out: AudioNode, opts: { attack?: number; release?: number; glide?: string } = {}) {
+function voices(ctx: OfflineAudioContext, notes: number[], perNote: number, vowel: string, start: number, dur: number, out: AudioNode, opts: { attack?: number; release?: number; glide?: string; tight?: boolean } = {}) {
   const attack = opts.attack ?? 0.25
   const release = opts.release ?? 0.5
   const bus = ctx.createGain()
@@ -204,7 +217,7 @@ function voices(ctx: OfflineAudioContext, notes: number[], perNote: number, vowe
       vib.frequency.value = 4.8 + Math.random() * 1.2
       const vibAmt = ctx.createGain()
       vibAmt.gain.value = 0
-      const t0 = start + Math.random() * 0.06
+      const t0 = start + (opts.tight ? 0 : Math.random() * 0.06)
       // Vibrato grows in after the onset, as singers do.
       vibAmt.gain.setValueAtTime(0, t0)
       vibAmt.gain.linearRampToValueAtTime(14 + Math.random() * 8, t0 + Math.min(0.8, dur * 0.5))
@@ -445,6 +458,91 @@ const MAKERS: Record<string, (rate: number, ctx: BaseAudioContext) => Promise<Au
     const bus = c.createGain()
     withVerb(c, bus, 0.35, 1.4, 0.7)
     voices(c, [64, 69, 72], 2, 'a', 0, 0.45, bus, { attack: 0.02, release: 0.18, glide: 'e' })
+  }),
+  // A single female voice: E5 on "aah", a long hall.
+  'vox:solo': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.55, 3, 0.5)
+    voices(c, [76], 1, 'a', 0, t + 0.5, bus, { attack: 0.6, release: 0.01 })
+  }),
+  // High and airy: A5 and E6 on "ee", very wet.
+  'vox:angel': (rate) => renderLoop(10, 2.5, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 1, 4.5, 0.7)
+    voices(c, [81, 88], 2, 'e', 0, t + 0.5, bus, { attack: 1, release: 0.01 })
+  }),
+  // Low men's voices on "oh": A2 and E3, in a cathedral-sized room.
+  'vox:monk': (rate) => renderLoop(10, 2.5, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.7, 4.5, 0.3)
+    voices(c, [45, 52, 57], 3, 'o', 0, t + 0.5, bus, { attack: 0.8, release: 0.01 })
+  }),
+  // C major: C4 E4 G4 C5 on "ooh".
+  'vox:oohmaj': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 2.8)
+    voices(c, [60, 64, 67, 72], 2, 'u', 0, t + 0.5, bus, { attack: 0.5, release: 0.01 })
+  }),
+  // Breath with no pitch: noise through slowly moving vowel formants.
+  'vox:breath': (rate) => renderLoop(8, 2, rate, (c, t) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.6, 3, 0.6)
+    const n = noise(c, t + 0.1)
+    const hp = c.createBiquadFilter()
+    hp.type = 'highpass'
+    hp.frequency.value = 300
+    n.connect(hp)
+    VOWELS.a.forEach(([f, bw, db], k) => {
+      const bp = c.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.Q.value = (f / bw) * 0.6
+      bp.frequency.value = f
+      const lfo = c.createOscillator()
+      lfo.frequency.value = 0.11 + k * 0.05
+      const d = c.createGain()
+      d.gain.value = f * 0.25
+      lfo.connect(d).connect(bp.frequency)
+      lfo.start(0)
+      const g = c.createGain()
+      g.gain.value = Math.pow(10, db / 20) * 0.6
+      hp.connect(bp).connect(g).connect(bus)
+    })
+    n.start(0)
+  }),
+  // A short sung line on "ooh": E5 D5 C5 A4, each note gliding into the next.
+  'vox:phrase': (rate) => render(4.6, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 2.6, 0.5)
+    ;[76, 74, 72, 69].forEach((m, k) => voices(c, [m], 1, 'u', k * 0.55, k === 3 ? 1.6 : 0.62, bus, { attack: 0.06, release: k === 3 ? 0.7 : 0.08, glide: k ? 'o' : undefined }))
+  }),
+  // The A minor choir from silence to full over three seconds, then cut: a lift into the next section.
+  'vox:swell': (rate) => render(4.2, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.5, 2, 0.5)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, 0)
+    g.gain.exponentialRampToValueAtTime(1, 3)
+    g.gain.setValueAtTime(1, 3.05)
+    g.gain.linearRampToValueAtTime(0, 3.25)
+    g.connect(bus)
+    voices(c, [57, 60, 64, 69], 2, 'a', 0, 3.3, g, { attack: 0.2, release: 0.05 })
+  }),
+  // One bar at 120 BPM: short "ah" chops on A, C and E in a sixteenth-note rhythm.
+  'vox:chop': (rate) => render(2.4, rate, (c) => {
+    const bus = c.createGain()
+    withVerb(c, bus, 0.25, 1.2, 0.6)
+    const step = 0.125
+    const hits: [number, number][] = [
+      [0, 69],
+      [2, 69],
+      [3, 72],
+      [6, 76],
+      [8, 69],
+      [10, 72],
+      [11, 72],
+      [14, 76],
+    ]
+    for (const [i, m] of hits) voices(c, [m], 1, 'a', i * step, 0.11, bus, { attack: 0.005, release: 0.04, tight: true })
   }),
   'vox:hum': (rate) => renderLoop(8, 2, rate, (c, t) => {
     const bus = c.createGain()
