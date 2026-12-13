@@ -181,6 +181,9 @@
 .gig-modal { width: min(760px, 100%); max-height: 84vh; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 20px 60px rgb(0 0 0 / 0.5); }
 .gig-browser-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .gig-browser-head h3 { margin: 0; font-size: 1rem; color: var(--text); text-transform: none; letter-spacing: 0; }
+.gig-browser-vol { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.85em; color: var(--muted, #8a8f98); }
+.gig-browser-vol input { width: 90px; }
+.gig-browser-vol span { min-width: 3.2em; font-variant-numeric: tabular-nums; }
 .gig-browser-search { padding: 10px 12px; font: inherit; font-size: 1rem; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
 .gig-browser-search:focus { outline: none; border-color: var(--accent); }
 .gig-browser-groups { display: flex; gap: 6px; flex-wrap: wrap; }

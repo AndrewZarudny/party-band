@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchSounds } from './sounds'
 import type { SoundFilter } from './sounds'
 import { toggleFav, useSoundFavs } from './soundFavs'
-import { PAD_KEYS, loadPadFile, onPreview, previewSound, setPadSound, stopPreview } from './pads'
+import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPadSound, setPreviewVolume, stopPreview } from './pads'
 import type { PadMeta } from './pads'
 
 const GROUPS: SoundFilter[] = ['All', 'Favorites', 'Ambient', 'Christmas', 'Vocals', 'FX', 'Drums']
@@ -24,6 +24,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
 
   const box = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
+  const [pvol, setPvol] = useState(getPreviewVolume)
   useEffect(() => onPreview(setPlaying), [])
   // A key pressed with the focus outside the popup (after clicking a row, say) still belongs to it: Esc closes,
   // anything else goes back to the search box. Never to the pads or the looper behind.
@@ -91,6 +92,23 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
           <h3>
             Pad <kbd>{PAD_KEYS[pad].toUpperCase()}</kbd> · now: {meta.name}
           </h3>
+          <label className="gig-browser-vol" title="How loud previews play (half by default)">
+            Preview
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(pvol * 100)}
+              onChange={(e) => {
+                const v = Number(e.target.value) / 100
+                setPvol(v)
+                setPreviewVolume(v)
+              }}
+              aria-label="Preview volume"
+            />
+            <span>{Math.round(pvol * 100)}%</span>
+          </label>
           <button className="btn small ghost" onClick={onClose} aria-label="Close">
             ✕
           </button>
