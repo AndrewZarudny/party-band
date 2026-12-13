@@ -3,8 +3,7 @@
 // once per hit, or loops until hit again (starting on the next beat when a bars loop runs).
 import { useSyncExternalStore } from 'react'
 import { engine } from '../audio/engine'
-import { bankFor } from '../audio/sampler/bank'
-import type { DrumPiece } from '../audio/sampler/types'
+import { SOUNDS, soundBuffer, soundName } from './sounds'
 import { gigBus, makeTap, wake } from './bus'
 import { gigLoop } from './tracks'
 import { nextBoundary, trimPad } from './timing'
@@ -19,17 +18,26 @@ export interface PadMeta {
   name: string
   mode: PadMode
   vol: number // 0–1.5
-  kit?: DrumPiece // a band drum sample
+  sound?: string // a built-in sound (sounds.ts id)
   user?: boolean // a stored sound (file or guitar)
+  pitch?: number // semitones, −12…12 (to fit a vocal or riser to the song's key)
+  cleared?: boolean // emptied on purpose: no default sound comes back
 }
 
-const KIT_DEFAULT: PadMeta[] = [
-  { name: 'Kick', mode: 'shot', vol: 1, kit: 'kick' },
-  { name: 'Snare', mode: 'shot', vol: 1, kit: 'snare' },
-  { name: 'Hi-hat', mode: 'shot', vol: 0.8, kit: 'hatClosed' },
-  { name: 'Rim', mode: 'shot', vol: 0.9, kit: 'rimshot' },
+const pad = (sound: string, mode: PadMode = 'shot', vol = 1): PadMeta => ({ name: soundName(sound), mode, vol, sound })
+export const DEFAULT_PADS: PadMeta[] = [
+  pad('drum:kick'),
+  pad('drum:snare'),
+  pad('drum:hatClosed', 'shot', 0.8),
+  pad('drum:rimshot', 'shot', 0.9),
+  // Ambient: two beds to loop under the guitar, a bell to strike, a texture.
+  pad('amb:pad', 'loop', 0.8),
+  pad('vox:ooh', 'loop', 0.7),
+  pad('amb:bell', 'shot', 0.8),
+  pad('amb:texture', 'loop', 0.6),
 ]
-export const DEFAULT_PADS: PadMeta[] = Array.from({ length: PADS }, (_, i) => KIT_DEFAULT[i] ?? { name: 'Empty', mode: 'shot', vol: 1 })
+const EMPTY: PadMeta = { name: 'Empty', mode: 'shot', vol: 1, cleared: true }
+export const isEmpty = (p: PadMeta) => !p.sound && !p.user
 
 export interface PadView {
   pads: PadMeta[]
@@ -49,7 +57,19 @@ function loadMeta(): PadMeta[] {
     return DEFAULT_PADS.map((d, i) => {
       const p = o[i]
       if (!p || typeof p.name !== 'string') return d
-      return { name: p.name.slice(0, 24), mode: p.mode === 'loop' ? 'loop' : 'shot', vol: Number.isFinite(p.vol) ? Math.min(1.5, Math.max(0, p.vol)) : 1, kit: p.kit, user: !!p.user }
+      const old = p as PadMeta & { kit?: string }
+      const sound = typeof p.sound === 'string' && SOUNDS.some((x) => x.id === p.sound) ? p.sound : old.kit ? `drum:${old.kit}` : undefined
+      const meta: PadMeta = {
+        name: p.name.slice(0, 24),
+        mode: p.mode === 'loop' ? 'loop' : 'shot',
+        vol: Number.isFinite(p.vol) ? Math.min(1.5, Math.max(0, p.vol)) : 1,
+        sound,
+        user: !!p.user,
+        pitch: Number.isFinite(p.pitch) ? Math.min(12, Math.max(-12, Math.round(p.pitch!))) : 0,
+        cleared: !!p.cleared,
+      }
+      // A pad left empty from before there were vocal and FX sounds gets its new default.
+      return isEmpty(meta) && !meta.cleared ? d : meta
     })
   } catch {
     return DEFAULT_PADS
@@ -138,21 +158,12 @@ function toBuffer(ctx: AudioContext, data: Float32Array[], rate: number): AudioB
   return b
 }
 
-function kitBuffer(ctx: AudioContext, piece: DrumPiece): AudioBuffer | null {
-  const layers = bankFor(ctx).drums?.[piece]
-  if (!layers?.length) return null
-  // A firm hit: the second-loudest layer when there are several.
-  const l = layers[Math.max(0, layers.length - 2)]
-  const b = l.bufs[l.rr % l.bufs.length]
-  l.rr = (l.rr + 1) % l.bufs.length
-  return b
-}
-
 /** Load samples now (when the tab opens), so the first hit sounds. */
 export async function warmPads() {
   const b = await gigBus()
-  bankFor(b.ctx)
   await loadUserSounds(b.ctx)
+  // Make the built-in sounds now, one after another, so the first hit plays at once.
+  for (const p of view.pads) if (p.sound && !p.user) await soundBuffer(b.ctx, p.sound)
 }
 
 // ---- Playing ---------------------------------------------------------------------------------------------
@@ -190,13 +201,14 @@ export async function hitPad(i: number) {
     set({ looping: flag(view.looping, i, false) })
     return
   }
-  const buf = p.kit ? kitBuffer(ctx, p.kit) : buffers[i]
+  const buf = p.user ? buffers[i] : p.sound ? await soundBuffer(ctx, p.sound) : null
   if (!buf) {
-    if (p.kit) set({ error: 'The drum samples are still loading. Try again in a moment.' })
+    if (p.sound) set({ error: "That sound couldn't be loaded. Try again in a moment." })
     return
   }
   const src = ctx.createBufferSource()
   src.buffer = buf
+  if (p.pitch) src.playbackRate.value = Math.pow(2, p.pitch / 12)
   const g = ctx.createGain()
   g.gain.value = p.vol
   src.connect(g).connect(b.pads)
@@ -209,7 +221,7 @@ export async function hitPad(i: number) {
     stopVoice(i, at)
     voices[i] = { src, g }
     set({ looping: flag(view.looping, i, true) })
-  } else if (!p.kit) {
+  } else if (!p.sound?.startsWith('drum:')) {
     // A long sound starts again from the top when hit again; drum hits ring over each other.
     stopVoice(i, at)
     voices[i] = { src, g }
@@ -247,7 +259,7 @@ async function storeSound(i: number, data: Float32Array[], rate: number, name: s
   } catch {
     set({ error: "Couldn't save the sound in this browser: it plays until the page reloads." })
   }
-  set({ pads: view.pads.map((x, j) => (j === i ? { ...x, name, kit: undefined, user: true } : x)) })
+  set({ pads: view.pads.map((x, j) => (j === i ? { ...x, name, sound: undefined, user: true, cleared: false } : x)) })
 }
 
 /** Fills a pad from an audio file (WAV, MP3, AIFF, M4A…). */
@@ -264,18 +276,20 @@ export async function loadPadFile(i: number, file: File) {
   }
 }
 
-/** Puts a band drum back on a pad. */
-export function setPadKit(i: number, piece: DrumPiece, name: string) {
+/** Puts a built-in sound on a pad (with the play mode that suits it). */
+export function setPadSound(i: number, id: string) {
   buffers[i] = null
   void idb('readwrite', (st) => st.delete(i)).catch(() => {})
-  setPad(i, { kit: piece, user: false, name })
+  const def = SOUNDS.find((x) => x.id === id)
+  setPad(i, { sound: id, user: false, cleared: false, name: soundName(id), mode: def?.loops ? 'loop' : 'shot' })
+  void gigBus().then((b) => soundBuffer(b.ctx, id))
 }
 
 export function clearPad(i: number) {
   if (view.looping[i]) stopVoice(i, engine.ctx?.currentTime ?? 0)
   buffers[i] = null
   void idb('readwrite', (st) => st.delete(i)).catch(() => {})
-  set({ looping: flag(view.looping, i, false), pads: view.pads.map((x, j) => (j === i ? { name: 'Empty', mode: 'shot', vol: 1 } : x)) })
+  set({ looping: flag(view.looping, i, false), pads: view.pads.map((x, j) => (j === i ? EMPTY : x)) })
 }
 
 // Recording a pad from the guitar (through the amp and effects).

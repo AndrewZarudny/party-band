@@ -5,9 +5,11 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
 import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
-import type { DrumPiece } from '../audio/sampler/types'
 import { setBusLevel } from '../gig/bus'
-import { PADS, PAD_KEYS, clearPad, hitPad, loadPadFile, recordPad, setPad, setPadKit, stopPads, usePads, warmPads } from '../gig/pads'
+import { PADS, PAD_KEYS, clearPad, hitPad, isEmpty, loadPadFile, recordPad, setPad, setPadSound, stopPads, usePads, warmPads } from '../gig/pads'
+import { SOUNDS } from '../gig/sounds'
+import type { SoundGroup } from '../gig/sounds'
+import { engine } from '../audio/engine'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
 import { TRACKS, clearAll, clearTrack, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, useGigLoop, warmUp } from '../gig/tracks'
@@ -17,12 +19,7 @@ import '../gig/gig.css'
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
 const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8']
 
-const KIT: { piece: DrumPiece; name: string }[] = [
-  { piece: 'kick', name: 'Kick' },
-  { piece: 'snare', name: 'Snare' },
-  { piece: 'hatClosed', name: 'Hi-hat' },
-  { piece: 'rimshot', name: 'Rim' },
-]
+const GROUPS: SoundGroup[] = ['Ambient', 'Vocals', 'FX', 'Drums']
 
 function trackLabel(t: TrackView, first: boolean, freeMode: boolean): string {
   if (t.armed) return 'Waiting for the top'
@@ -83,6 +80,43 @@ function useTrackMeters(lp: ReturnType<typeof useGigLoop>) {
   return m
 }
 
+/** The audio clock, read about 20 times a second (for the loop timers). */
+function useAudioNow(): number {
+  const [now, setNow] = useState(0)
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(engine.ctx?.currentTime ?? 0), 50)
+    return () => window.clearInterval(id)
+  }, [])
+  return now
+}
+
+const secs = (t: number) => `${t.toFixed(1)} s`
+
+/** Where the loop is: a big running timer for the looper. */
+function LoopClock({ lp, now }: { lp: ReturnType<typeof useGigLoop>; now: number }) {
+  if (lp.countIn !== null) return <div className="gig-clock count">Count-in {lp.countIn}</div>
+  if (lp.recStart !== null) return <div className="gig-clock rec">● {secs(Math.max(0, now - lp.recStart))}</div>
+  if (!lp.loopSec || lp.origin === null) return <div className="gig-clock idle">0.0 s</div>
+  const pos = lp.playing ? (((now - lp.origin) % lp.loopSec) + lp.loopSec) % lp.loopSec : 0
+  if (lp.mode === 'bars') {
+    const b = 60 / lp.bpm
+    const beat = Math.floor(pos / b)
+    return (
+      <div className="gig-clock">
+        Bar {Math.floor(beat / 4) + 1}/{lp.bars} · Beat {(beat % 4) + 1}
+        <small>
+          {secs(pos)} / {secs(lp.loopSec)}
+        </small>
+      </div>
+    )
+  }
+  return (
+    <div className="gig-clock">
+      {secs(pos)} <small>/ {secs(lp.loopSec)}</small>
+    </div>
+  )
+}
+
 function useSetup() {
   const [, force] = useReducer((x: number) => x + 1, 0)
   useEffect(() => onSetup(force), [])
@@ -115,7 +149,15 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       return { loops: 1, pads: 1 }
     }
   })
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try {
+      return localStorage.getItem('gig-guide') !== 'closed'
+    } catch {
+      return true
+    }
+  })
   const meters = useTrackMeters(lp)
+  const now = useAudioNow()
   const taps = useRef<number[]>([])
   const fileIn = useRef<HTMLInputElement>(null)
 
@@ -210,6 +252,49 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       </header>
       {rec.error && <p className="hint gig-err">{rec.error}</p>}
 
+      {/* ---- First loop guide ---- */}
+      <details
+        className="gig-card gig-guide"
+        open={guideOpen}
+        onToggle={(ev) => {
+          const o = (ev.target as HTMLDetailsElement).open
+          setGuideOpen(o)
+          try {
+            localStorage.setItem('gig-guide', o ? 'open' : 'closed')
+          } catch {
+            /* storage unavailable */
+          }
+        }}
+      >
+        <summary>
+          <h3 style={{ display: 'inline' }}>Your first loop, step by step</h3>
+        </summary>
+        <ol>
+          <li>
+            <b>Set up.</b> Tap the <i>Ambient</i> tone (delay and reverb). In the looper pick <i>Bars</i>, <i>4</i> bars, <i>70</i> BPM and tick <i>Click</i>. Optional: press{' '}
+            <i>Record the set</i> to keep the whole thing.
+          </li>
+          <li>
+            <b>A bed to play on.</b> Press <kbd>5</kbd>: the warm pad starts and keeps going (press again to stop). Everything below is in A minor, like the pad.
+          </li>
+          <li>
+            <b>Track 1, the chords.</b> Press <kbd>Q</kbd>; four clicks count you in. One slow strum per bar, let it ring: <b>Am</b> · <b>Fmaj7</b> · <b>C</b> · <b>G</b>.
+          </li>
+          <li>
+            <b>Track 2, movement.</b> Press <kbd>W</kbd> (it waits for the top of the loop) and pick the chords as slow arpeggios, or tap <kbd>8</kbd> once for rain if you'd rather
+            leave space.
+          </li>
+          <li>
+            <b>Track 3, sparkle.</b> Untick <i>Click</i>. Press <kbd>E</kbd> and play a few high notes or harmonics (12th fret, G B and high E strings), lots of space between them.
+          </li>
+          <li>
+            <b>Now play.</b> Improvise slowly over it in A minor pentatonic (5th position) with the Ambient tone. Strike <kbd>7</kbd> (bell) on a bar's first beat, bring in{' '}
+            <kbd>6</kbd> (vocal ooh) for a lift, <i>Mute</i> Track 1 to let it breathe. To end: <kbd>Space</kbd> stops the loops, then stop the pads and let the bell ring out.
+          </li>
+        </ol>
+        <p className="hint">Press a playing track to overdub more on it; Undo takes off the last overdub. A mistake on a whole track: Clear it and record again.</p>
+      </details>
+
       {/* ---- Tones ---- */}
       <section className="gig-card">
         <div className="gig-head">
@@ -232,6 +317,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       <section className="gig-card">
         <div className="gig-head">
           <h3>Looper</h3>
+          <LoopClock lp={lp} now={now} />
           <div className="gig-transport">
             <div className="seg" role="group" aria-label="Loop length">
               <button className={lp.mode === 'free' ? 'on' : ''} disabled={hasLoop} onClick={() => setLoopPrefs({ mode: 'free' })} title="Press to start, press again to close the loop">
@@ -256,7 +342,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             </button>
             <label className="gig-check">
               <input type="checkbox" checked={lp.click} onChange={(ev) => setLoopPrefs({ click: ev.target.checked })} />
-              Click
+              Click (metronome)
             </label>
             <button className="btn gig-play" data-pedal="next" disabled={!lp.loopSec} onClick={togglePlay}>
               {lp.playing ? '■ Stop all' : '▶ Play all'} <kbd>Space</kbd>
@@ -346,7 +432,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
         {pads.error && <p className="hint gig-err">{pads.error}</p>}
         <div className={`gig-pads ${editing !== null ? 'editing' : ''}`}>
           {pads.pads.map((p, i) => {
-            const empty = !p.kit && !p.user
+            const empty = isEmpty(p)
             return (
               <button
                 key={i}
@@ -402,15 +488,26 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   ev.target.value = ''
                 }}
               />
-              <span className="gig-label">or a drum:</span>
-              {KIT.map((k) => (
-                <button key={k.piece} className={`btn small ${ed.kit === k.piece ? 'on' : ''}`} onClick={() => setPadKit(editing, k.piece, k.name)}>
-                  {k.name}
-                </button>
-              ))}
               <button className="btn small ghost" onClick={() => clearPad(editing)}>
                 Empty the pad
               </button>
+            </div>
+            {GROUPS.map((g) => (
+              <div key={g} className="gig-edit-row">
+                <span className="gig-label gig-group">{g}</span>
+                {SOUNDS.filter((x) => x.group === g).map((x) => (
+                  <button key={x.id} className={`btn small ${ed.sound === x.id ? 'on' : ''}`} onClick={() => setPadSound(editing, x.id)}>
+                    {x.name}
+                  </button>
+                ))}
+              </div>
+            ))}
+            <div className="gig-edit-row">
+              <label className="gig-edit-vol">
+                Pitch <input type="range" min={-12} max={12} step={1} value={ed.pitch ?? 0} onChange={(ev) => setPad(editing, { pitch: Number(ev.target.value) })} />
+                <span className="gig-label">{(ed.pitch ?? 0) > 0 ? `+${ed.pitch}` : (ed.pitch ?? 0)} semitones</span>
+              </label>
+              <span className="hint">Pads, drones and vocals are in A minor: move them to your song's key (C is +3, E is −5 or +7, G is −2).</span>
             </div>
             <p className="hint">
               Record from guitar: press, play one sound (a body hit, a chord, a riff), press Stop. The silence before it is cut off so it plays the moment you hit the pad. Your sounds stay in this browser.

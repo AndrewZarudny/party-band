@@ -81,6 +81,8 @@ export interface GigLoopView {
   /** Audio time of a loop top (any whole number of loops from here is one too); null with no loop. */
   origin: number | null
   playing: boolean
+  /** Audio time the free first take started recording (for its running timer); null otherwise. */
+  recStart: number | null
 }
 
 const blank = (): TrackView => ({ state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
@@ -92,21 +94,21 @@ function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loo
       mode: o.mode === 'bars' ? 'bars' : 'free',
       bars: Number.isFinite(o.bars) ? Math.min(16, Math.max(1, o.bars!)) : 4,
       bpm: Number.isFinite(o.bpm) ? Math.min(240, Math.max(40, o.bpm!)) : 90,
-      click: o.click !== false,
+      click: (o as { metro?: boolean }).metro === true,
       loopPads: o.loopPads !== false,
     }
   } catch {
-    return { mode: 'free', bars: 4, bpm: 90, click: true, loopPads: true }
+    return { mode: 'free', bars: 4, bpm: 90, click: false, loopPads: true }
   }
 }
 
-let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length: TRACKS }, blank), selected: 0, countIn: null, loopSec: 0, origin: null, playing: false, ...loadPrefs() }
+let view: GigLoopView = { ready: false, error: null, tracks: Array.from({ length: TRACKS }, blank), selected: 0, countIn: null, loopSec: 0, origin: null, playing: false, recStart: null, ...loadPrefs() }
 const ls = new Set<() => void>()
 function set(p: Partial<GigLoopView>) {
   view = { ...view, ...p }
   if ('mode' in p || 'bars' in p || 'bpm' in p || 'click' in p || 'loopPads' in p) {
     try {
-      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, click: view.click, loopPads: view.loopPads }))
+      localStorage.setItem('gig-looper', JSON.stringify({ mode: view.mode, bars: view.bars, bpm: view.bpm, metro: view.click, loopPads: view.loopPads }))
     } catch {
       /* storage unavailable */
     }
@@ -209,26 +211,36 @@ function countDown(at: number) {
   }, 40)
 }
 
-// ---- The click: on the tempo's beats from the loop's top, in bars mode, while anything runs ---------------
+// ---- The click: a metronome at the tempo while ticked. With a bars loop it follows the loop's beats (silent
+// during the count-in, which clicks on its own); otherwise it keeps its own time from when it was switched on.
 
 let clickTimer: number | null = null
 let nextBeat = 0
+let grid = '' // the grid being clicked: changes reset the beat count
+let metroStart = 0 // audio time of the free metronome's first beat
 function stopClicks() {
-  if (clickTimer) window.clearInterval(clickTimer)
-  clickTimer = null
+  /* the scheduler stays; it only clicks while ticked */
 }
 function startClicks() {
-  stopClicks()
-  if (!view.click || view.mode !== 'bars' || view.origin === null) return
-  nextBeat = 0
+  const ctx = engine.ctx
+  if (ctx && !(view.mode === 'bars' && view.origin !== null)) metroStart = ctx.currentTime + 0.05
+  grid = ''
+  if (clickTimer) return
   clickTimer = window.setInterval(() => {
-    const ctx = engine.ctx
-    if (!ctx || view.origin === null || !view.playing) return
+    const c = engine.ctx
+    if (!c || c.state !== 'running' || !view.click || view.countIn !== null) return
     const b = beat()
-    const n0 = Math.ceil((ctx.currentTime - view.origin) / b)
-    if (nextBeat < n0) nextBeat = n0
-    while (view.origin + nextBeat * b < ctx.currentTime + 0.12) {
-      if (nextBeat >= 0) engine.click(view.origin + nextBeat * b, nextBeat % 4 === 0, 0.35)
+    const locked = view.mode === 'bars' && view.origin !== null && view.loopSec > 0
+    if (locked && !view.playing) return
+    const origin = locked ? view.origin! : metroStart
+    const key = `${origin}:${b}`
+    if (key !== grid) {
+      grid = key
+      nextBeat = Math.max(0, Math.ceil((c.currentTime - origin) / b))
+    }
+    while (origin + nextBeat * b < c.currentTime + 0.12) {
+      const t = origin + nextBeat * b
+      if (t >= c.currentTime - 0.01) engine.click(t, nextBeat % 4 === 0, 0.35)
       nextBeat++
     }
   }, 25)
@@ -249,14 +261,14 @@ export async function trackMain(i: number) {
       if (view.mode === 'free') {
         master = i
         armAt[i] = 0
-        set({ origin: null, playing: true })
+        set({ origin: null, playing: true, recStart: ctx.currentTime })
         send(i, { type: 'record' })
         setTrack(i, { armed: false })
         return
       }
       const b = beat()
       const at = ctx.currentTime + 0.15 + 4 * b
-      if (view.click) for (let k = 0; k < 4; k++) engine.click(at - (4 - k) * b, k === 0, 0.5)
+      for (let k = 0; k < 4; k++) engine.click(at - (4 - k) * b, k === 0, 0.5)
       const frames = Math.round(view.bars * 4 * b * ctx.sampleRate)
       const sec = frames / ctx.sampleRate
       armAt[i] = 0
@@ -279,7 +291,7 @@ export async function trackMain(i: number) {
     if (i === master && view.mode === 'free') {
       const at = ctx.currentTime
       send(i, { type: 'close', at })
-      set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate })
+      set({ origin: Math.round(at * ctx.sampleRate) / ctx.sampleRate, recStart: null })
     }
     return
   }
@@ -310,7 +322,7 @@ export function stopAll() {
     } else send(k, { type: 'stop' })
   }
   if (master >= 0) master = -1
-  set({ playing: false, countIn: null })
+  set({ playing: false, countIn: null, recStart: null })
   if (countTimer) window.clearInterval(countTimer)
   countTimer = null
   stopClicks()
@@ -337,7 +349,7 @@ export function clearTrack(i: number) {
   window.setTimeout(() => {
     if (view.tracks.every((t) => t.state === 'idle')) {
       stopClicks()
-      set({ loopSec: 0, origin: null, playing: false, countIn: null })
+      set({ loopSec: 0, origin: null, playing: false, countIn: null, recStart: null })
     }
   }, 100)
 }
@@ -363,7 +375,10 @@ export function setLoopPrefs(p: Partial<Pick<GigLoopView, 'mode' | 'bars' | 'bpm
     delete p.bpm
   }
   set(p)
-  if (p.click !== undefined) startClicks()
+  if (p.click || p.bpm !== undefined) {
+    if (p.click) void engine.ensureContext(false)
+    startClicks()
+  }
   if (p.loopPads !== undefined && padsIn && engine.ctx) padsIn.gain.setTargetAtTime(p.loopPads ? 1 : 0, engine.ctx.currentTime, 0.01)
 }
 
