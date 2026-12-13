@@ -107,3 +107,4 @@
   .gig-col { display: flex; flex-direction: column; gap: 14px; }
   .gig-col > * { order: 0; }
 }
+.gig-trim { margin: 0; color: var(--next-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
