@@ -3809,6 +3809,11 @@ code {
 .box-chorus { --pedal: #3fb3c4; }
 .box-delay { --pedal: #c8c2b2; }
 .box-reverb { --pedal: #a8323e; --pedal-ink: #fbe9ea; }
+.box-trem { --pedal: #2f6f5e; --pedal-ink: #e6f4ef; }
+.box-shimmer { --pedal: #d9d4ee; --pedal-ink: #3b3470; }
+.tm-freeze { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.tm-freeze label { display: flex; align-items: center; gap: 8px; }
+.tm-freeze .hint { flex-basis: 100%; margin: 0; }
 .box-cab { --pedal: #a07c5a; }
 
 .tm-led {

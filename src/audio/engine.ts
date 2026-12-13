@@ -1,4 +1,5 @@
 // Guitar input → amp sim → output, plus pitch detection on the dry signal.
+import { AmbientFx } from './ambient'
 import type { Tone } from './tone'
 import { AMP_MODELS, isOn, liveTone, modelOf, presetByName } from './tone'
 import { createOctaveDown } from './octave'
@@ -44,16 +45,6 @@ function softClipCurve(asym: number): Float32Array<ArrayBuffer> {
     curve[i] = Math.tanh(x * 3 + asym) - off
   }
   return curve
-}
-
-function reverbImpulse(ctx: BaseAudioContext, seconds: number, decay: number): AudioBuffer {
-  const len = Math.floor(ctx.sampleRate * seconds)
-  const buf = ctx.createBuffer(2, len, ctx.sampleRate)
-  for (let c = 0; c < 2; c++) {
-    const d = buf.getChannelData(c)
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay)
-  }
-  return buf
 }
 
 /** YIN pitch detector. Returns frequency in Hz or 0 when no clear pitch. */
@@ -229,9 +220,7 @@ export class GuitarEngine {
   private cabOut!: GainNode
   private cabBypass!: GainNode
   private master!: GainNode
-  private delay!: DelayNode
-  private delayWet!: GainNode
-  private reverbWet!: GainNode
+  private ambient: AmbientFx | null = null
   private out!: GainNode
   private wet!: GainNode // amp and effects summed, before the amp on/off gain
   private aL!: AnalyserNode
@@ -439,6 +428,14 @@ export class GuitarEngine {
   }
 
   /** The processed guitar sound (amp, cab and effects), taken before the amp on/off switch, for recording a take. */
+  /** Freeze: holds what's ringing now as an endless pad while you play over it. */
+  frozen = false
+  setFreeze(on: boolean) {
+    this.frozen = on
+    this.ambient?.setFreeze(on)
+    this.state.emit()
+  }
+
   get output(): AudioNode | null {
     return this.ctx ? this.wet : null
   }
@@ -573,9 +570,7 @@ export class GuitarEngine {
     set(this.presence.gain, t.presence)
     set(this.master.gain, Math.pow(t.level / 10, 2) * 2)
     this.applyRouting()
-    set(this.delay.delayTime, t.delayMs / 1000)
-    set(this.delayWet.gain, (t.delay / 10) * 0.55)
-    set(this.reverbWet.gain, (t.reverb / 10) * 0.9)
+    this.ambient?.set(t)
     this.state.emit()
   }
 
@@ -920,24 +915,9 @@ export class GuitarEngine {
     this.irConv = ctx.createConvolver()
     this.presence.connect(this.irIn).connect(this.irConv).connect(this.master)
 
-    // Effects: delay with filtered feedback, synthetic plate-ish reverb.
-    this.delay = ctx.createDelay(2)
-    const fb = ctx.createGain()
-    fb.gain.value = 0.35
-    const fbLp = biquad('lowpass', 2800)
-    this.delayWet = ctx.createGain()
-    this.master.connect(this.delay)
-    this.delay.connect(fbLp).connect(fb).connect(this.delay)
-    this.delay.connect(this.delayWet).connect(this.wet)
-
-    const conv = ctx.createConvolver()
-    conv.buffer = reverbImpulse(ctx, 2.4, 3)
-    this.reverbWet = ctx.createGain()
-    this.master.connect(conv).connect(this.reverbWet).connect(this.wet)
-
-    this.master.connect(this.wet)
-
-    // Chorus: a short delay swept by a slow LFO, mixed in parallel.
+    // Chorus: a short delay swept by a slow LFO, mixed in parallel, in front of the ambient effects.
+    const fxIn = ctx.createGain()
+    this.master.connect(fxIn)
     const chorusDelay = ctx.createDelay(0.05)
     chorusDelay.delayTime.value = 0.014
     const lfo = ctx.createOscillator()
@@ -948,7 +928,10 @@ export class GuitarEngine {
     lfo.start()
     this.chorusWet = ctx.createGain()
     this.chorusWet.gain.value = 0
-    this.master.connect(chorusDelay).connect(this.chorusWet).connect(this.wet)
+    this.master.connect(chorusDelay).connect(this.chorusWet).connect(fxIn)
+    // Tremolo, stereo delay, reverb, shimmer and freeze, into the wet bus.
+    this.ambient = new AmbientFx(ctx, fxIn, this.wet)
+    if (this.frozen) this.ambient.setFreeze(true)
     this.wet.connect(this.out).connect(ctx.destination)
     this.setTone(this.tone)
   }
