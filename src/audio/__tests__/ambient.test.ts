@@ -119,3 +119,13 @@ describe('freeze', () => {
     expect(rms(after, 24000, 48000)).toBeLessThan(1e-4)
   })
 })
+
+describe('hall cache', () => {
+  it('gives back the same hall for the same decay, and keeps only the last four', () => {
+    const c = { ...ctx, createBuffer: (ctx as unknown as { createBuffer: (...a: number[]) => AudioBuffer }).createBuffer } as unknown as BaseAudioContext
+    const a = hallImpulse(c, 5, 3)
+    expect(hallImpulse(c, 5, 3)).toBe(a)
+    for (const s of [6, 7, 8, 9]) hallImpulse(c, s, 3)
+    expect(hallImpulse(c, 5, 3)).not.toBe(a)
+  })
+})

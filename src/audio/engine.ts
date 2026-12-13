@@ -3,6 +3,7 @@ import { AmbientFx } from './ambient'
 import type { Tone } from './tone'
 import { AMP_MODELS, isOn, liveTone, modelOf, presetByName } from './tone'
 import { createOctaveDown } from './octave'
+import { gateThreshold, makeGate } from './gate'
 import { freqToMidiFloat } from '../music/theory'
 import { loadHearAmp, saveHearAmp } from './hearAmp'
 import type { NamEngine, NamModelInfo, NamNode } from 'neural-amp-modeler-wasm/engine'
@@ -239,6 +240,8 @@ export class GuitarEngine {
   private lastRestart = 0
   private tracker = new NoteTracker()
   private gateOpen = false
+  /** The audio-thread gate (gate.ts), once loaded; until then the refresh loop gates as before. */
+  private gateNode: AudioWorkletNode | null = null
 
   /** True while the user wants the guitar connected; drives automatic reconnection. */
   private wanted = false
@@ -514,6 +517,12 @@ export class GuitarEngine {
     this.applyAmp()
   }
 
+  private applyGate() {
+    if (!this.gateNode || !this.ctx) return
+    const p = this.gateNode.parameters.get('threshold')
+    p?.setValueAtTime(gateThreshold(isOn(this.tone, 'gate') ? this.tone.gate : 0), this.ctx.currentTime)
+  }
+
   setTone(tone: Tone) {
     this.tone = { ...tone }
     if (!this.ctx) {
@@ -523,6 +532,7 @@ export class GuitarEngine {
     // Blocks switched off on the board play as if turned all the way down.
     const t = liveTone(this.tone)
     const now = this.ctx.currentTime
+    this.applyGate()
     const set = (p: AudioParam, v: number) => p.setTargetAtTime(v, now, 0.03)
     const g = t.gain
     const model = AMP_MODELS[modelOf(t)]
@@ -853,6 +863,17 @@ export class GuitarEngine {
     this.wet = ctx.createGain()
 
     this.input.connect(this.gateGain)
+    // Swap in the audio-thread gate as soon as its worklet loads.
+    void makeGate(ctx).then((g) => {
+      if (!g || this.ctx !== ctx) return
+      this.input.disconnect(this.gateGain)
+      this.input.connect(g).connect(this.gateGain)
+      this.gateNode = g
+      this.gateOpen = true
+      this.gateGain.gain.cancelScheduledValues(ctx.currentTime)
+      this.gateGain.gain.setValueAtTime(1, ctx.currentTime)
+      this.applyGate()
+    })
     this.ampIn = ctx.createGain()
     this.namIn = ctx.createGain()
     this.namToAmp = ctx.createGain()
@@ -984,16 +1005,16 @@ export class GuitarEngine {
     this.level.emit(rms)
     this.detectOnset(this.ctx.sampleRate / k)
 
-    // Noise gate with hysteresis.
+    // Noise gate with hysteresis (only until the audio-thread gate has loaded).
     const gate = isOn(this.tone, 'gate') ? this.tone.gate : 0
-    const gateRms = gate > 0 ? 0.0006 * Math.pow(1.6, gate) : 0
+    const gateRms = this.gateNode ? 0 : gateThreshold(gate)
     if (gateRms > 0) {
       const open = this.gateOpen ? rms > gateRms * 0.6 : rms > gateRms
       if (open !== this.gateOpen) {
         this.gateOpen = open
         this.gateGain.gain.setTargetAtTime(open ? 1 : 0, this.ctx.currentTime, open ? 0.002 : 0.06)
       }
-    } else if (!this.gateOpen) {
+    } else if (!this.gateOpen && !this.gateNode) {
       this.gateOpen = true
       this.gateGain.gain.setTargetAtTime(1, this.ctx.currentTime, 0.002)
     }
