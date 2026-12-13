@@ -197,3 +197,8 @@
 .gig-browser-kind { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 .gig-browser-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
 .gig-browser-foot .hint { margin: 0; }
+/* Auto-mix (Mix panel) */
+.gig-automix { display: flex; flex-direction: column; gap: 6px; }
+.gig-automix-row { display: flex; align-items: center; gap: 10px; }
+.gig-automix .hint { margin: 0; max-width: 520px; }
+.gig-automix-polish { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9em; }

@@ -2,6 +2,7 @@
 // the guitar keeps its own path through the amp (engine.ts). A "tap" worklet copies any signal to the page in
 // blocks, for recording a pad from the guitar and for recording the whole set.
 import { engine } from '../audio/engine'
+import { NEUTRAL, loadPolish, type Polish } from './automix'
 
 const TAP = `
 class Tap extends AudioWorkletProcessor {
@@ -46,10 +47,13 @@ export interface Bus {
   mix: GainNode
   loops: GainNode
   pads: GainNode
+  /** The auto-mix polish: low cut, mud cut and guitar pocket on the loops, soft glue on loops and pads. */
+  polish: { hp: BiquadFilterNode; mud: BiquadFilterNode; pocket: BiquadFilterNode; glue: DynamicsCompressorNode; trim: GainNode }
 }
 
 let bus: Bus | null = null
 let starting: Promise<Bus> | null = null
+let meter: AnalyserNode | null = null
 let tapReady: Promise<void> | null = null
 
 export function gigBus(): Promise<Bus> {
@@ -68,10 +72,22 @@ export function gigBus(): Promise<Bus> {
     lim.ratio.value = 20
     lim.attack.value = 0.002
     lim.release.value = 0.12
-    loops.connect(mix)
+    // The auto-mix polish (neutral until Auto-mix sets it): native nodes only, so it costs almost nothing live.
+    const hp = new BiquadFilterNode(ctx, { type: 'highpass', frequency: NEUTRAL.hp, Q: 0.707 })
+    const mud = new BiquadFilterNode(ctx, { type: 'peaking', frequency: NEUTRAL.mudHz, Q: 1, gain: 0 })
+    const pocket = new BiquadFilterNode(ctx, { type: 'peaking', frequency: NEUTRAL.pocketHz, Q: 1.2, gain: 0 })
+    const glue = ctx.createDynamicsCompressor()
+    // The compressor adds its own make-up gain (Web Audio spec); `trim` takes it back out, so the glue only turns
+    // the loud moments down and never lifts the quiet ones into the limiter.
+    const trim = ctx.createGain()
+    loops.connect(hp).connect(mud).connect(pocket).connect(mix)
     pads.connect(mix)
-    mix.connect(lim).connect(ctx.destination)
-    bus = { ctx, mix, loops, pads }
+    mix.connect(glue).connect(trim).connect(lim).connect(engine.mainOut ?? ctx.destination)
+    // The master meter: what goes to the speakers (guitar, click, loops and pads), after the master volume.
+    meter = new AnalyserNode(ctx, { fftSize: 1024 })
+    engine.mainOut?.connect(meter)
+    bus = { ctx, mix, loops, pads, polish: { hp, mud, pocket, glue, trim } }
+    setPolish(loadPolish())
     ;(globalThis as Record<string, unknown>).__gigBus = bus
     return bus
   })()
@@ -99,4 +115,44 @@ export function wake() {
 export function setBusLevel(which: 'loops' | 'pads', v: number) {
   if (!bus) return
   bus[which].gain.setTargetAtTime(v, bus.ctx.currentTime, 0.02)
+}
+
+const GLUE_THRESHOLD = -22
+const GLUE_RATIO = 1.8
+
+// The make-up gain (dB) Chrome's DynamicsCompressorNode adds by itself at these glue settings (knee 12), measured
+// with an OfflineAudioContext: a −40 dBFS tone comes out 4.17 dB louder. `trim` takes it back out.
+const GLUE_MAKEUP_DB = 4.17
+
+/** Sets the auto-mix polish (null: off, everything flat). Glides over 50 ms so a change never clicks. */
+export function setPolish(p: Polish | null) {
+  if (!bus) return
+  const v = p ?? NEUTRAL
+  const t = bus.ctx.currentTime
+  const { hp, mud, pocket, glue, trim } = bus.polish
+  hp.frequency.setTargetAtTime(v.hp, t, 0.05)
+  mud.frequency.setTargetAtTime(v.mudHz, t, 0.05)
+  mud.gain.setTargetAtTime(v.mudDb, t, 0.05)
+  pocket.frequency.setTargetAtTime(v.pocketHz, t, 0.05)
+  pocket.gain.setTargetAtTime(v.pocketDb, t, 0.05)
+  // Glue: about 1-2 dB of gain reduction on a full ambient bed, slow enough to keep swells breathing.
+  const on = v.glue
+  const thr = on ? GLUE_THRESHOLD : 0
+  const ratio = on ? GLUE_RATIO : 1
+  glue.threshold.setTargetAtTime(thr, t, 0.05)
+  glue.ratio.setTargetAtTime(ratio, t, 0.05)
+  trim.gain.setTargetAtTime(on ? Math.pow(10, -GLUE_MAKEUP_DB / 20) : 1, t, 0.05)
+  glue.knee.setTargetAtTime(on ? 12 : 0, t, 0.05)
+  glue.attack.setTargetAtTime(on ? 0.03 : 0.003, t, 0.05)
+  glue.release.setTargetAtTime(on ? 0.35 : 0.25, t, 0.05)
+}
+
+const meterBuf = new Float32Array(1024)
+/** Peak level (0–1) going to the speakers right now, after the master volume. */
+export function masterPeak(): number {
+  if (!meter) return 0
+  meter.getFloatTimeDomainData(meterBuf)
+  let m = 0
+  for (let k = 0; k < meterBuf.length; k++) m = Math.max(m, Math.abs(meterBuf[k]))
+  return m
 }

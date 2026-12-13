@@ -5,7 +5,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { useEngineState, useLevel } from '../audio/hooks'
 import type { TonePreset } from '../audio/presets'
 import { BUILT_IN, applyTone, currentSetup, favoritePresets, loadPresets, onSetup } from '../audio/presets'
-import { setBusLevel } from '../gig/bus'
+import { masterPeak, setBusLevel } from '../gig/bus'
 import { PAD_KEYS, THEMES, clearPad, setPadCount, setTheme, hitPad, isEmpty, loadPadFile, recordPad, setPad, stopPads, usePads, warmPads } from '../gig/pads'
 import { soundName } from '../gig/sounds'
 import { engine } from '../audio/engine'
@@ -17,6 +17,7 @@ import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
 import { BpmField } from '../gig/BpmField'
 import { SampleBrowser } from '../gig/SampleBrowser'
+import { AutoMix } from '../gig/AutoMix'
 import { GigFx } from '../gig/GigFx'
 import { PAD_COUNTS } from '../gig/themes'
 import '../gig/gig.css'
@@ -70,7 +71,7 @@ function Ring({ pos, color, active }: { pos: number; color: string; active: bool
  * (they recorded nothing: the app wasn't getting the guitar's sound).
  */
 function useTrackMeters(lp: ReturnType<typeof useGigLoop>) {
-  const [m, setM] = useState<{ peaks: number[]; silent: boolean[] }>(() => ({ peaks: Array(TRACKS).fill(0), silent: Array(TRACKS).fill(false) }))
+  const [m, setM] = useState<{ peaks: number[]; silent: boolean[]; master: number }>(() => ({ peaks: Array(TRACKS).fill(0), silent: Array(TRACKS).fill(false), master: 0 }))
   const state = useRef(lp)
   useEffect(() => {
     state.current = lp
@@ -90,7 +91,7 @@ function useTrackMeters(lp: ReturnType<typeof useGigLoop>) {
         if (peaks[i] > 0.003) loud[i] = now
         return on && now - since[i] > wait && now - loud[i] > wait
       })
-      setM({ peaks, silent })
+      setM({ peaks, silent, master: masterPeak() })
     }, 50)
     return () => window.clearInterval(id)
   }, [])
@@ -228,15 +229,18 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const changeMix = (k: 'loops' | 'pads', v: number) => {
-    const m = { ...mix, [k]: v }
-    setMix(m)
-    setBusLevel(k, v)
-    try {
-      localStorage.setItem('gig-mix', JSON.stringify(m))
-    } catch {
-      /* storage unavailable */
-    }
+  const changeMix = (k: 'loops' | 'pads', v: number) => setMixes({ [k]: v })
+  const setMixes = (p: Partial<{ loops: number; pads: number }>) => {
+    for (const [k, v] of Object.entries(p)) setBusLevel(k as 'loops' | 'pads', v)
+    setMix((old) => {
+      const m = { ...old, ...p }
+      try {
+        localStorage.setItem('gig-mix', JSON.stringify(m))
+      } catch {
+        /* storage unavailable */
+      }
+      return m
+    })
   }
 
   // The keyboard: tracks, pads, play/stop, stop everything.
@@ -501,6 +505,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
           {/* ---- Mix ---- */}
           <section className="gig-card gig-mix gig-o5">
             <h3>Mix</h3>
+            <AutoMix mix={mix} onMix={setMixes} />
             <div className="gig-mixer">
               {lp.tracks.map((t, i) => (
                 <Fader key={i} label={`Track ${i + 1}`} value={t.volume} onChange={(v) => setTrackMix(i, { volume: v })} color={TRACK_COLORS[i]} height={120} level={meters.peaks[i]} />
@@ -508,8 +513,11 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               <Fader label="Loops" value={mix.loops} onChange={(v) => changeMix('loops', v)} height={120} />
               <Fader label="Pads" value={mix.pads} onChange={(v) => changeMix('pads', v)} height={120} />
               <Fader label="Click" value={e.metronomeLevel} onChange={(v) => engine.setMetronomeLevel(v)} min={0} max={3} def={1} height={120} format={(v) => `${Math.round(v * 100)}%`} />
+              <div className="gig-master">
+                <Fader label="Master" value={e.masterVolume} onChange={(v) => engine.setMasterVolume(v)} height={120} level={meters.master} color="var(--accent)" />
+              </div>
             </div>
-            <span className="hint">Guitar level: the amp's Master in the Tone builder. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
         <div className="gig-col">
