@@ -11,18 +11,20 @@ import { LessonsMode } from './modes/LessonsMode'
 import { ToneMode } from './modes/ToneMode'
 import { GigMode } from './modes/GigMode'
 import { TheoryMode } from './modes/TheoryMode'
+import { KidsMode } from './modes/KidsMode'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useScreenAwake } from './gig/wakeLock'
 import { AudioPanel, AudioStatus } from './components/AudioPanel'
 import { AccountMenu } from './account/ui/AccountMenu'
 import { AiTeacher } from './components/AiTeacher'
 import { LiveCoachBar } from './lessons/ui/LiveCoachBar'
+import { stopLiveCoach } from './lessons/liveCoach'
 import { ThemeToggle } from './components/ThemeToggle'
 import { ChordCard } from './components/ChordName'
 import { onOpenProgress } from './practice/progressLink'
 import { setPracticeTab } from './account/activity'
 
-type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory'
+type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory' | 'kids'
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() => {
@@ -73,10 +75,15 @@ export default function App() {
   }, [])
   // The header button already shows the active tone's name.
   const onToneLabel = useCallback(() => {}, [])
-  // The screen stays on in the Gig tab.
-  useScreenAwake(mode === 'gig')
+  // The screen stays on in the Gig tab and in Kids mode.
+  useScreenAwake(mode === 'gig' || mode === 'kids')
   // Guitar playing counts in the practice log under the tab it is played on.
   useEffect(() => setPracticeTab(mode), [mode])
+  // Kids mode takes the whole window: no tabs, account or coach for a child to wander into.
+  const kids = mode === 'kids'
+  useEffect(() => {
+    if (kids) stopLiveCoach()
+  }, [kids])
   const showSong = useCallback(() => setMode('song'), [])
   const e = useEngineState()
 
@@ -116,7 +123,7 @@ export default function App() {
   return (
     <div className="app">
       <ChordCard />
-      <header className="topbar">
+      {!kids && <header className="topbar">
         <Logo />
         <nav className="tabs">
           <button className={mode === 'song' ? 'on' : ''} onClick={() => pick('song')}>
@@ -143,6 +150,7 @@ export default function App() {
           <button className={mode === 'theory' ? 'on' : ''} onClick={() => pick('theory')}>
             Theory
           </button>
+          <button onClick={() => pick('kids')}>Kids</button>
         </nav>
         <div className="topbar-right">
           <AudioStatus onOpen={() => setPanel(true)} />
@@ -150,7 +158,7 @@ export default function App() {
           <AiTeacher />
           <AccountMenu />
         </div>
-      </header>
+      </header>}
       {e.running && e.needsResume && (
         <button className="resume-bar" onClick={() => void engine.ensureContext()}>
           🎸 Guitar reconnected. Click anywhere to turn the sound back on.
@@ -160,13 +168,13 @@ export default function App() {
         {/* Song mode stays mounted so the loaded song survives switching to Jam. */}
         <div hidden={mode !== 'song'} className="mode-wrap">
           <ErrorBoundary name="Learn a song">
-            <SongMode onToneLabel={onToneLabel} onImported={showSong} onEditTone={() => setPanel(true)} />
+            <SongMode onToneLabel={onToneLabel} onImported={showSong} onEditTone={() => setPanel(true)} suspend={kids} />
           </ErrorBoundary>
         </div>
         {/* One jam engine (clock, band, live session) serves both the Jam and Songs tabs. */}
         <div hidden={mode !== 'jam' && mode !== 'songs'} className="mode-wrap">
           <ErrorBoundary name="Jam">
-            <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons' || mode === 'theory'} />
+            <JamMode view={mode === 'songs' ? 'songs' : 'jam'} active={mode === 'jam' || mode === 'songs'} suspend={mode === 'lessons' || mode === 'theory' || kids} />
           </ErrorBoundary>
         </div>
         {mode === 'tune' && (
@@ -197,6 +205,13 @@ export default function App() {
           </ErrorBoundary>
           </div>
         )}
+        {kids && (
+          <div className="mode-wrap">
+            <ErrorBoundary name="Kids mode">
+              <KidsMode onExit={() => pick('lessons')} />
+            </ErrorBoundary>
+          </div>
+        )}
         {mode === 'lessons' && (
           <div className="mode-wrap">
             <ErrorBoundary name="Lessons">
@@ -212,9 +227,11 @@ export default function App() {
         )}
       </main>
       {/* The live coach: one conversation for the whole app, from Lessons to Learn a song and Jam. */}
-      <ErrorBoundary name="The live coach">
-        <LiveCoachBar />
-      </ErrorBoundary>
+      {!kids && (
+        <ErrorBoundary name="The live coach">
+          <LiveCoachBar />
+        </ErrorBoundary>
+      )}
       {panel && (
         <ErrorBoundary name="The audio panel">
           <AudioPanel onClose={() => setPanel(false)} t3kResult={t3kResult} onT3kDone={clearT3k} />
