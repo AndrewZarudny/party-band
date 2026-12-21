@@ -12,7 +12,7 @@ import { soundName } from '../gig/sounds'
 import { engine } from '../audio/engine'
 import { useSetRecorder, startSet, stopSet } from '../gig/recorder'
 import { clock, tapBpm } from '../gig/timing'
-import { TRACKS, canUndoTrim, clearAll, clearTrack, getTrackMix, gigLoop, selectTrack, setLoopPrefs, setTrackMix, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
+import { TRACKS, canUndoTrim, clearAll, clearTrack, getTrackMix, gigLoop, selectTrack, setLoopPrefs, setTrackMix, setTrackSource, stopAll, togglePlay, trackMain, trackPeaks, undoTrack, undoTrim, useGigLoop, warmUp } from '../gig/tracks'
 import type { TrackView } from '../gig/tracks'
 import { Fader } from '../gig/Fader'
 import { IdeasCard } from '../gig/IdeasCard'
@@ -27,6 +27,8 @@ import { PAD_COUNTS } from '../gig/themes'
 import { BeatBar } from '../gig/BeatBar'
 import { stopBeat, toggleBeat, warmBeat } from '../gig/beats'
 import type { ThemeId } from '../gig/themes'
+import { VoiceCard } from '../gig/VoiceCard'
+import { stopTake, stopTakes, toggleTake } from '../gig/voiceTakes'
 import '../gig/gig.css'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
@@ -293,10 +295,13 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
       else if (key === ' ') togglePlay()
       else if (key === 'f') engine.setFreeze(!engine.frozen)
       else if (key === 'd') void toggleBeat()
+      else if (key === 'a') void toggleTake()
       else if (key === 'escape') {
         stopAll()
         stopPads()
         stopBeat()
+        stopTakes()
+        void stopTake()
       } else if (key === 'arrowright') selectTrack(gigLoop().selected + 1)
       else if (key === 'arrowleft') selectTrack(gigLoop().selected - 1)
       else return
@@ -456,8 +461,9 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             {lp.error && <p className="hint gig-err">{lp.error}</p>}
             {meters.silent.some(Boolean) && (
               <p className="hint gig-err">
-                A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst),
-                then clear the track and record again.
+                {meters.silent.some((s, i) => s && lp.tracks[i].source === 'guitar')
+                  ? 'A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst), then clear the track and record again.'
+                  : 'A voice track is playing but it recorded silence. Check the Voice meter under the tracks moves when you sing (if not, pick another mic), then clear the track and record again.'}
               </p>
             )}
             <p className="hint gig-help">
@@ -491,11 +497,28 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                       <span className="gig-track-name">Track {i + 1}</span>
                       <kbd>{TRACK_KEYS[i].toUpperCase()}</kbd>
                     </div>
+                    <div className="seg gig-track-src" role="group" aria-label={`What track ${i + 1} records`}>
+                      {(['guitar', 'voice'] as const).map((s) => (
+                        <button
+                          key={s}
+                          className={t.source === s ? 'on' : ''}
+                          aria-pressed={t.source === s}
+                          disabled={t.state === 'recording' || t.state === 'overdubbing'}
+                          title={s === 'guitar' ? 'This track records the guitar' : 'This track records your voice from the mic'}
+                          onClick={(ev) => {
+                            ev.stopPropagation()
+                            setTrackSource(i, s)
+                          }}
+                        >
+                          {s === 'guitar' ? '🎸 Guitar' : '🎤 Voice'}
+                        </button>
+                      ))}
+                    </div>
                     <div className="gig-track-body">
                       <button
                         className="gig-main"
                         data-pedal={lp.selected === i ? 'go' : undefined}
-                        disabled={!e.running && t.state === 'idle'}
+                        disabled={!e.running && t.source === 'guitar' && t.state === 'idle'}
                         onClick={(ev) => {
                           ev.stopPropagation()
                           void trackMain(i)
@@ -589,6 +612,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 </button>
               </div>
             )}
+            <VoiceCard />
           </section>
 
           {/* ---- Mix ---- */}
@@ -609,7 +633,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
               </div>
               <Visualizer theme={pads.theme} lp={lp} />
             </div>
-            <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · D drums · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
+            <span className="hint">Guitar level: the amp's Master in the Tone builder. Master sets the speakers (guitar, click, loops, pads); set recordings are taken before it. Keys: Q W E R tracks · 1–8 pads (9–16: Z X C V B N M ,) · Space play/stop · A record voice · D drums · F freeze · Esc stop everything · ← → pick the pedal's track.</span>
           </section>
         </div>
         <div className="gig-col">

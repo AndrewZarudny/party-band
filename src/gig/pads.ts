@@ -11,7 +11,7 @@ import { MAX_PADS, PAD_COUNTS, THEMES, themeById } from './themes'
 import type { ThemeId } from './themes'
 import { decodeWav, encodeWav24, nextBoundary, trimPad } from './timing'
 import { deletePad, getPad, savePad } from '../music/library'
-import { isSampleId, sampleAudio } from './samples'
+import { isSampleId, isVoiceId, sampleAudio } from './samples'
 
 export const PADS = MAX_PADS
 export const PAD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',']
@@ -340,7 +340,7 @@ export function setPadSound(i: number, id: string) {
   void gigBus().then((b) => soundBuffer(b.ctx, id))
 }
 
-/** Puts a saved loop ("My loops") on a pad, in Loop mode. The pad gets its own copy. */
+/** Puts a saved loop ("My loops") on a pad, in Loop mode; a voice take plays once per hit. The pad gets its own copy. */
 export async function setPadSample(i: number, id: string) {
   const a = await sampleAudio(id)
   if (!a) return set({ error: "That saved loop couldn't be read." })
@@ -349,7 +349,7 @@ export async function setPadSample(i: number, id: string) {
     set({ looping: flag(view.looping, i, false) })
   }
   await storeSound(i, a.data, a.rate, a.name.slice(0, 24))
-  setPad(i, { mode: 'loop' })
+  setPad(i, { mode: isVoiceId(id) ? 'shot' : 'loop' })
   set({ error: null })
 }
 

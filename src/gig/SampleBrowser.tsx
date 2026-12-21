@@ -8,7 +8,7 @@ import type { SoundFilter } from './sounds'
 import { toggleFav, useSoundFavs } from './soundFavs'
 import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPadSample, setPadSound, setPreviewVolume, stopPreview } from './pads'
 import type { PadMeta } from './pads'
-import { deleteSample, isSampleId, refreshSamples, searchSamples, useSamples } from './samples'
+import { deleteSample, isSampleId, isVoiceId, refreshSamples, searchSamples, useSamples } from './samples'
 import type { SavedSample } from './samples'
 
 type Group = SoundFilter | 'My loops'
@@ -34,7 +34,8 @@ function findItems(query: string, group: Group, favs: string[], samples: SavedSa
             id: x.id,
             name: x.name,
             group: 'My loops',
-            loops: true,
+            loops: !isVoiceId(x.id),
+            kind: isVoiceId(x.id) ? 'Voice take' : undefined,
             desc: `${x.sec.toFixed(1)} s, saved ${new Date(x.addedAt).toLocaleDateString()}`,
           }))
       : []
