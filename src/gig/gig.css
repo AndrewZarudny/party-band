@@ -409,3 +409,17 @@
 .gig.theme-party .gig-pad.hot { background: linear-gradient(135deg, #ff3dbb, #7a3dff); color: #fff; border-color: #ffe14d; box-shadow: 0 0 28px rgb(255 61 187 / 0.6); }
 .gig.theme-party .gig-pad.looping { border-color: #3dffb5; box-shadow: 0 0 14px rgb(61 255 181 / 0.45); }
 .gig.theme-party .gig-pad.hot .gig-pad-mode { color: #fff; }
+
+/* Voice: the mic, takes over the loops, and a track's Guitar / Voice switch */
+.gig-voice { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gig-voice-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gig-voice-title { font-weight: 700; }
+.gig-voice-meter { width: 160px; }
+.gig-voice select { max-width: 240px; padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-voice-range { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.gig-voice-range input { width: 90px; }
+.gig-takes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.gig-take { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gig-take > input { width: 12em; padding: 4px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-take .hint { margin: 0; flex: 1; min-width: 5em; }
+.gig .gig-track-src button { padding: 3px 9px; font-size: 0.8rem; }
