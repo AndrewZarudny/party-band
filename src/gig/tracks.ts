@@ -10,6 +10,7 @@ import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 import { gigBus, wake } from './bus'
 import { nextBoundary } from './timing'
 import { applyTrim, autoTrim } from './trim'
+import { openMic, voiceDelayMs, voiceInput } from './voiceMic'
 
 export const TRACKS = 4
 const MAX_SEC = 90
@@ -74,7 +75,11 @@ class GigTrack extends AudioWorkletProcessor {
 registerProcessor('gig-track', GigTrack);
 `
 
+/** What a track records: the guitar through the amp, or the voice mic (voiceMic.ts). */
+export type TrackSource = 'guitar' | 'voice'
+
 export interface TrackView {
+  source: TrackSource
   state: LoopState
   layers: number
   pos: number
@@ -111,7 +116,7 @@ export interface GigLoopView {
   recStart: number | null
 }
 
-const blank = (): TrackView => ({ state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
+const blank = (): TrackView => ({ source: 'guitar', state: 'idle', layers: 0, pos: 0, muted: false, volume: 1, armed: false })
 
 function loadPrefs(): Pick<GigLoopView, 'mode' | 'bars' | 'bpm' | 'click' | 'loopPads' | 'autoTrim'> {
   try {
@@ -163,6 +168,8 @@ export const useGigLoop = () =>
 
 interface Node {
   n: AudioWorkletNode
+  guitar: GainNode // the two sources into the track: one open, the other shut
+  voice: GainNode
   g: GainNode
   a: AnalyserNode // what the track plays, before its volume (so a muted track still shows its sound)
 }
@@ -195,13 +202,18 @@ async function ensure(): Promise<Node[] | null> {
             takeWaiter[i] = null
           } else onReport(i, e.data)
         }
-        engine.output?.connect(n)
+        const guitar = b.ctx.createGain()
+        const voice = b.ctx.createGain()
+        guitar.gain.value = view.tracks[i].source === 'guitar' ? 1 : 0
+        voice.gain.value = view.tracks[i].source === 'voice' ? 1 : 0
+        engine.output?.connect(guitar).connect(n)
+        voiceInput(b.ctx).connect(voice).connect(n)
         padsIn.connect(n)
         n.connect(g).connect(b.loops)
         const a = b.ctx.createAnalyser()
         a.fftSize = 1024
         n.connect(a)
-        made.push({ n, g, a })
+        made.push({ n, guitar, voice, g, a })
       }
       nodes = made
       ;(globalThis as Record<string, unknown>).__gigNodes = made
@@ -324,7 +336,7 @@ export function undoTrim() {
 }
 export const canUndoTrim = () => !!untrimmed
 const send = (i: number, m: Record<string, unknown>) => nodes[i]?.n.port.postMessage(m)
-const roundTripMs = () => loadLatency(deviceKey())?.offsetMs ?? defaultOffsetMs()
+const roundTripMs = (i: number) => (view.tracks[i].source === 'voice' ? voiceDelayMs() : (loadLatency(deviceKey())?.offsetMs ?? defaultOffsetMs()))
 const beat = () => 60 / view.bpm
 const anyLoop = () => view.loopSec > 0 || view.tracks.some((t) => t.state !== 'idle')
 
@@ -385,7 +397,10 @@ export async function trackMain(i: number) {
   const ctx = engine.ctx
   if (!ns || !ctx) return
   set({ selected: i })
-  for (let k = 0; k < TRACKS; k++) send(k, { type: 'rt', ms: roundTripMs() })
+  // About to record the voice: the mic must be on (stopping never waits for it).
+  const before = view.tracks[i]
+  if (before.source === 'voice' && (before.state === 'idle' || before.state === 'playing') && !(await openMic())) return
+  for (let k = 0; k < TRACKS; k++) send(k, { type: 'rt', ms: roundTripMs(k) })
   const s = view.tracks[i].state
   if (s === 'idle') {
     if (!anyLoop()) {
@@ -497,6 +512,19 @@ export function setTrackMix(i: number, p: { muted?: boolean; volume?: number }) 
   setTrack(i, p)
   const ctx = engine.ctx
   if (nodes[i] && ctx) nodes[i].g.gain.setTargetAtTime(t.muted ? 0 : t.volume, ctx.currentTime, 0.015)
+}
+
+/** Switches what a track records next (not while it is recording). Layers already there stay. */
+export function setTrackSource(i: number, source: TrackSource) {
+  const t = view.tracks[i]
+  if (t.source === source || t.state === 'recording' || t.state === 'overdubbing') return
+  setTrack(i, { source })
+  const ctx = engine.ctx
+  if (nodes[i] && ctx) {
+    nodes[i].guitar.gain.setTargetAtTime(source === 'guitar' ? 1 : 0, ctx.currentTime, 0.01)
+    nodes[i].voice.gain.setTargetAtTime(source === 'voice' ? 1 : 0, ctx.currentTime, 0.01)
+  }
+  if (source === 'voice') void openMic()
 }
 
 export const selectTrack = (i: number) => set({ selected: ((i % TRACKS) + TRACKS) % TRACKS })
