@@ -131,7 +131,7 @@ const isGuitar = (t: Track) => t.staves[0]?.isStringed && !t.isPercussion && (/g
 
 let songsFolderRead = false // the project's songs folder was read on this page load
 
-export function SongMode({ onToneLabel, onImported, onEditTone }: { onToneLabel: (label: string) => void; onImported?: () => void; onEditTone: () => void }) {
+export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false }: { onToneLabel: (label: string) => void; onImported?: () => void; onEditTone: () => void; suspend?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<alphaTab.AlphaTabApi | null>(null)
@@ -849,9 +849,15 @@ export function SongMode({ onToneLabel, onImported, onEditTone }: { onToneLabel:
     }
   }, [waitMode, gotoWaitBeat])
 
+  // Kids mode is open: the song stops, and what is played there isn't counted here.
+  useEffect(() => {
+    if (suspend && playing) apiRef.current?.pause()
+  }, [suspend, playing])
+
   useNoteOn(
     useCallback(
       (midi: number) => {
+        if (suspend) return
         setTrail((t) => [...t.slice(-7), { midi, t: performance.now() }])
         const cur = expectedFor(beatRef.current)
         // Octave slips are common on low strings, so accept the same note an octave away.
@@ -864,7 +870,7 @@ export function SongMode({ onToneLabel, onImported, onEditTone }: { onToneLabel:
         }
         if (waitRef.current.on) gotoWaitBeat(waitRef.current.i + 1)
       },
-      [gotoWaitBeat],
+      [gotoWaitBeat, suspend],
     ),
   )
 
