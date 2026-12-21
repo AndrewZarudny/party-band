@@ -34,8 +34,8 @@ export const SYNC_KEYS = [
 export const LIVE_KEYS = ['practice-log']
 export const isLiveKey = (k: string): boolean => LIVE_KEYS.includes(k)
 
-// One key per song or song part.
-export const SYNC_PREFIXES = ['conv:', 'song-tone:', 'tone:', 'original-tone:', 'song-levels:', 'song-runs:']
+// One key per song or song part ('timeline:': a song made in the Record tab).
+export const SYNC_PREFIXES = ['conv:', 'song-tone:', 'tone:', 'original-tone:', 'song-levels:', 'song-runs:', 'timeline:']
 
 // Keys and stores that joined the account later: a browser signed in before then sends what it already has, once.
 export const LATER_KEYS = ['jam-history', 'gig-pads', 'gig-mix', 'gig-looper', 'gig-theme', 'gig-ideas', 'gig-sound-favs']
