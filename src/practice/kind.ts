@@ -16,7 +16,8 @@ export interface KindInput {
 }
 
 export function pickKind(x: KindInput): PracticeKind | null {
-  if (!x.visible) return null
+  // Kids mode keeps its own time (kids/progress.ts): a child's playing is never the grown-up's practice.
+  if (!x.visible || x.tab === 'kids') return null
   for (const k of HELD) if (x.held.has(k)) return k
   if (x.playing) return TAB_KIND[x.tab] ?? 'guitar'
   // Reading and answering a Theory lesson is practice without a note played, while the player is at it.

@@ -32,14 +32,14 @@ export interface GuitarHandlers {
   strum?: (t: number) => void // raw audio time of a pick or strum attack
 }
 
-/** Listens to the guitar while `on`. */
-export function useGuitar(on: boolean, h: GuitarHandlers) {
+/** Listens to the guitar while `on`. `fromMic`: it is a microphone (else as chosen in Lessons). */
+export function useGuitar(on: boolean, h: GuitarHandlers, fromMic?: boolean) {
   const ref = useLatest(h)
   useEffect(() => {
     if (!on) return
     let last = -Infinity
     let rms = 0
-    const mic = loadPrefs().input === 'mic'
+    const mic = fromMic ?? loadPrefs().input === 'mic'
     const ratio = STRUM_RATIO + (mic ? MIC_RATIO : 0)
     const absRms = mic ? MIC_ABS_RMS : ABS_RMS
     const offs = [
@@ -58,7 +58,7 @@ export function useGuitar(on: boolean, h: GuitarHandlers) {
       }),
     ]
     return () => offs.forEach((u) => u())
-  }, [on, ref])
+  }, [on, ref, fromMic])
 }
 
 /** Keys while `on` (ignored while typing in a field). `t` is the raw audio time of the press. */

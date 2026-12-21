@@ -334,6 +334,12 @@ Chords are checked from the sound's note content, so a slightly wrong shape cost
 
 No guitar connected? Every game takes keys instead: Space for a right answer or a beat, X for a wrong one, S to skip, R to hear a phrase again, and note buttons in the note and ear games.
 
+## Kids mode
+
+The **Kids** tab is a guitar course for a child of about 8, on the whole window: five planets (strings, beat, first fingers, songs, one-finger chords), 20 lessons of 3 to 5 minutes. It listens to a guitar on the cable or in front of the microphone, or is played by tapping the screen. Nothing can be failed: finishing a lesson gives one to three stars, and a finished planet a band-mate sticker.
+
+Its progress and minutes are kept apart (key `kids-progress`, saved with the account); playing there never counts in your practice time, lessons or skills. To leave, hold the **Grown-ups** button: that page also shows the child's week and can open all lessons. Code: `src/kids/`, `src/modes/KidsMode.tsx`.
+
 ## Practising
 
 How a practice day works, and what the app does with how you play.
