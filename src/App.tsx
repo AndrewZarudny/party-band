@@ -10,6 +10,7 @@ import { TunerMode } from './modes/TunerMode'
 import { LessonsMode } from './modes/LessonsMode'
 import { ToneMode } from './modes/ToneMode'
 import { GigMode } from './modes/GigMode'
+import { RecordMode } from './modes/RecordMode'
 import { TheoryMode } from './modes/TheoryMode'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useScreenAwake } from './gig/wakeLock'
@@ -22,7 +23,7 @@ import { ChordCard } from './components/ChordName'
 import { onOpenProgress } from './practice/progressLink'
 import { setPracticeTab } from './account/activity'
 
-type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'lessons' | 'theory'
+type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'record' | 'lessons' | 'theory'
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() => {
@@ -73,8 +74,8 @@ export default function App() {
   }, [])
   // The header button already shows the active tone's name.
   const onToneLabel = useCallback(() => {}, [])
-  // The screen stays on in the Gig tab.
-  useScreenAwake(mode === 'gig')
+  // The screen stays on in the Gig and Record tabs.
+  useScreenAwake(mode === 'gig' || mode === 'record')
   // Guitar playing counts in the practice log under the tab it is played on.
   useEffect(() => setPracticeTab(mode), [mode])
   const showSong = useCallback(() => setMode('song'), [])
@@ -124,6 +125,9 @@ export default function App() {
           </button>
           <button className={mode === 'jam' ? 'on' : ''} onClick={() => pick('jam')}>
             Jam
+          </button>
+          <button className={mode === 'record' ? 'on' : ''} onClick={() => pick('record')}>
+            Record
           </button>
           <button className={mode === 'songs' ? 'on' : ''} onClick={() => pick('songs')}>
             Songs
@@ -188,6 +192,13 @@ export default function App() {
             <ErrorBoundary name="The Gig tab">
             <GigMode onConnect={() => setPanel(true)} />
           </ErrorBoundary>
+          </div>
+        )}
+        {mode === 'record' && (
+          <div className="mode-wrap">
+            <ErrorBoundary name="The Record tab">
+              <RecordMode onConnect={() => setPanel(true)} />
+            </ErrorBoundary>
           </div>
         )}
         {mode === 'theory' && (

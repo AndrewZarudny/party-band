@@ -208,6 +208,17 @@ python3 -m venv .cache/align-venv
 
 **Sync the words once per song.** Until then each section's lines are spread over it by guesswork. In **Songs**, open **🎤 Sync the words to the song**, play the song (with the recording if you have it) and tap the big button or press **Enter** the moment each line starts; **Backspace** undoes. Taps just before a section starts (pickups) are fine. Click a section on the progress bar to redo just that part. **Save timings** stores them with the song, so they stay right at any tempo and reach every phone in the session.
 
+## Record (build a whole song)
+
+The **Record** tab puts a whole song on a timeline, against the bars.
+- **Pieces**: drag one onto a track, or press **Add** to put it at the playhead. They are your saved loops (My loops, from the Gig tab), the drum beats (made at the song's tempo), the built-in sounds, the recordings in Songs, and any audio file. The first loop or recording sets the song's tempo.
+- **Clips**: drag to move, drag the edges to trim, drag a loop's right edge to repeat it. `S` splits at the playhead, `⌘D` duplicates, `Delete` removes, `⌘Z` undoes. Each clip has its volume, fades and Repeat; each track its volume, mute and solo. Hold Option while dragging to leave the grid.
+- **Sections** (Intro, Verse, Chorus…) run along the top. Moving, duplicating or deleting one takes everything in it along. To put a finished recording in another order: load it, move the playhead, **Cut a section at the playhead**, and repeat.
+- **Record guitar** (`R`): four clicks, then your guitar (after the amp and effects) is recorded onto the chosen track with the song playing, placed on the beat using your Tap In sync. Up to 5½ minutes a take.
+- **Export WAV**: the whole song, 24-bit stereo at 48 kHz. A mix louder than −1 dBFS is turned down as a whole, never squashed.
+
+Songs and their audio follow your account. Loops and files are copied into the song, so deleting a loop from My loops doesn't change it. Nothing is time-stretched: a loop made at another tempo says so, and can set the song to its own. The code is in `src/timeline/` and `src/modes/RecordMode.tsx`.
+
 ## Live jam session (bandmates' phones)
 
 Everyone on the same Wi-Fi as your Mac can follow the jam on their own phone:
