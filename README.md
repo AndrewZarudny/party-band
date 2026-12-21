@@ -350,6 +350,8 @@ How a practice day works, and what the app does with how you play.
 
 **Looper** (Jam tab): **Free** (press to start, press again to close the loop) or **Bars** (a count-in, then exactly that many bars, on the beat). Overdub layers, Undo, Stop / Play, Clear, and **Keep as a take** (saved in Record yourself). Overdubs line up using your Tap In sync.
 
+**Voice** (Gig tab, under the looper): `A` records the microphone for up to 10 minutes while the loops play. Takes are 24-bit / 48 kHz mono WAVs with the browser's call processing off; they follow your account, play back in time with the loop, and can go on a pad or be saved as a file. To loop a phrase, switch a looper track from Guitar to Voice. The mic is separate from the guitar input (on a two-input interface, pick Input 1 or 2). If the voice sits early or late on the loop, move Timing. Wear headphones, or the mic records the loops too.
+
 **Foot pedal**: a Bluetooth page turner. Page Down is the main pedal (Start, Again, Play, Record / Overdub, Play / Pause in Learn a song), Page Up the next (next step, next pair, next part, Peek during a run, Stop / Play on the looper). On a MacBook: fn + ↓ and fn + ↑. Teach it other keys in Lessons, Settings, Foot pedal.
 
 ## Accounts
