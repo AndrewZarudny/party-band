@@ -264,7 +264,10 @@ export function RecordMode({ onConnect }: { onConnect: () => void }) {
     <div className="tl">
       {/* ---- The song ---- */}
       <div className="tl-bar">
-        <select aria-label="Open a song" value={song.id} onChange={(ev) => leave(() => openTimeline(ev.target.value))}>
+        <select aria-label="Open a song" value={song.id} onChange={(ev) => {
+            const id = ev.target.value // read now: the menu shows the open song again before the take is saved
+            leave(() => openTimeline(id))
+          }}>
           {songs.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
