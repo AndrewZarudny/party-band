@@ -74,7 +74,7 @@ export function SongSetupBar({
     <div className="song-setup">
       <form className="row" onSubmit={setUp}>
         <span className="label">Play a song</span>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. Wonderwall Oasis, Zombie, Knockin' on Heaven's Door" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Song to play" placeholder="e.g. Wonderwall Oasis, Zombie, Knockin' on Heaven's Door" />
         <button className="btn small primary" disabled={busy || !query.trim() || status?.ai === false}>
           {busy ? 'Setting up…' : 'Set up'}
           {!busy && costTag(status, status?.estimates['song-setup'] ?? 0.02) && <span className="cost-tag">{costTag(status, status?.estimates['song-setup'] ?? 0.02)}</span>}

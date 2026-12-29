@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process'
 
 const out = path.resolve(process.argv[2] ?? 'fretwise-account.tgz')
 const ROOT = path.resolve('.cache')
-const STORES = ['songs', 'captures', 'recordings']
+const STORES = ['songs', 'captures', 'recordings', 'pads'] // as in server/accounts.ts: a store missing here is missing from every safety copy
 
 function dbUrl() {
   if (process.env.FRETWISE_DB_URL) return process.env.FRETWISE_DB_URL
@@ -38,7 +38,7 @@ async function fromDb(url) {
     const indexes = {}
     for (const u of users) {
       store.users[u.id] = { id: u.id, name: u.name, nameKey: u.name_key, salt: u.salt, hash: u.hash, created: Number(u.created) }
-      indexes[u.id] = { v: 1, rev: Number(u.rev), kv: {}, records: { songs: {}, captures: {}, recordings: {} } }
+      indexes[u.id] = { v: 1, rev: Number(u.rev), kv: {}, records: Object.fromEntries(STORES.map((s) => [s, {}])) }
     }
     for (const r of kv) if (indexes[r.user_id]) indexes[r.user_id].kv[r.k] = { v: r.v, t: Number(r.t), rev: Number(r.rev) }
     for (const r of records) {
@@ -65,11 +65,10 @@ function fromFiles() {
   const store = JSON.parse(fs.readFileSync(path.join(ROOT, 'accounts.json'), 'utf8'))
   const indexes = {}
   for (const id of Object.keys(store.users)) {
-    try {
-      indexes[id] = JSON.parse(fs.readFileSync(path.join(ROOT, 'accounts', id, 'index.json'), 'utf8'))
-    } catch {
-      /* nothing saved for this user yet */
-    }
+    const file = path.join(ROOT, 'accounts', id, 'index.json')
+    // Nothing saved for this user yet. A damaged file throws instead: a copy without the progress is no safety copy.
+    if (!fs.existsSync(file)) continue
+    indexes[id] = JSON.parse(fs.readFileSync(file, 'utf8'))
   }
   return { store: { v: 1, users: store.users, tokens: {} }, indexes }
 }

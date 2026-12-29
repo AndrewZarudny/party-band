@@ -133,7 +133,7 @@ export function ToneBuilder({ t3kResult, onT3kDone }: { t3kResult: SelectResult 
       </div>
 
       <div className="save-row">
-        <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="Name this tone, e.g. Livin' It Up" />
+        <input value={name} onChange={(ev) => setName(ev.target.value)} aria-label="Tone name" placeholder="Name this tone, e.g. Livin' It Up" />
         {editing && (
           <button className="btn small primary" onClick={() => savePreset(name || editing.name, editing.id)}>
             Update “{editing.name}”

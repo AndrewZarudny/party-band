@@ -3183,14 +3183,14 @@ code {
   }
 }
 
-/* Compact top bar (13-inch screens and narrower windows): everything on one row. The theme shows only the
+/* Compact top bar (any window the full one, guitar connected, doesn't fit in: about 1950 px): everything on one row. The theme shows only the
    current choice (clicking it moves on, ThemeToggle.tsx), the account shows an initial, labels get shorter.
    Keep the width in step with COMPACT in ThemeToggle.tsx. */
 .ai-teacher-btn .short,
 .acct-initial {
   display: none;
 }
-@media (max-width: 1280px) {
+@media (max-width: 1960px) {
   .topbar {
     gap: 8px 14px;
     padding: 8px 14px;
@@ -3214,7 +3214,7 @@ code {
     width: 36px;
   }
   .tone-btn {
-    max-width: 150px;
+    max-width: 170px;
   }
   .tone-btn-label {
     display: block;
@@ -3245,17 +3245,34 @@ code {
     font-size: 0.85em;
   }
 }
-/* Narrower still (a 13-inch screen with the app window not full width): the header tuner needle goes (the
-   Tuner tab has it; the level meter stays), the tone name and logo get smaller. */
-@media (max-width: 1160px) {
+/* Laptop screens: the pick alone stands for the name, and the tabs sit closer. */
+@media (max-width: 1640px) {
+  .brand-name {
+    display: none;
+  }
+  .tabs {
+    gap: 2px;
+  }
+  .tabs button {
+    padding: 6px 8px;
+  }
+}
+/* Narrower still (a 13-inch screen, or the window not full width): the header tuner needle goes (the Tuner tab
+   has it; the level meter stays), the tone name gets shorter. Below about 1200 px the right side wraps. */
+@media (max-width: 1460px) {
+  .topbar {
+    gap: 8px 10px;
+    padding: 8px 10px;
+  }
   .audio-status .tuner {
     display: none;
   }
   .tone-btn {
-    max-width: 120px;
+    max-width: 126px;
+    padding-inline: 10px;
   }
-  .brand {
-    font-size: calc(var(--fs-brand) * 0.85);
+  .tone-btn.primary {
+    max-width: none;
   }
 }
 

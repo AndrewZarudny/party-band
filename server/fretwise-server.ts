@@ -13,6 +13,7 @@ import type { Cost, Feature, ModelId } from './ai'
 import { aiError, aiVia, costSummary, getClient, runJson } from './ai'
 import { handleSession, isLocal } from './session'
 import { accountsReady, closeAccounts, handleAccounts } from './accounts'
+import { fromOtherSite } from './guard'
 import { chordSheet, searchChords } from './ultimateGuitar'
 
 const GP_EXT = /\.(gp|gp3|gp4|gp5|gpx|gp7|gp8|musicxml|mxl|nam|zip)$/i
@@ -61,8 +62,8 @@ const MODELS: Record<Feature, ModelId> = {
   'original-tone': 'claude-haiku-5-5',
   'song-setup': 'claude-haiku-5-5',
   'lyrics-arrange': 'claude-haiku-5-5',
-  coach: 'claude-opus-5-5',
-  'gig-idea': 'claude-sonnet-5-5',
+  coach: 'claude-opus-5-6',
+  'gig-idea': 'claude-sonnet-5-6',
 }
 const CoachSchema = z.object({ message: z.string(), next: z.string() })
 
@@ -233,7 +234,7 @@ async function gigIdea(set: unknown) {
   }
 }
 
-const ALLOWED_MODELS: ModelId[] = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
+const ALLOWED_MODELS: ModelId[] = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6']
 const pickModel = (f: Feature, override?: string) => (ALLOWED_MODELS.includes(override as ModelId) ? (override as ModelId) : MODELS[f])
 
 function searchLinks(q: string) {
@@ -678,6 +679,7 @@ export function fretwiseServer(): Plugin {
           return json(res, 400, { error: 'Bad request' })
         }
         if (!apiPath.startsWith('/api/')) return next()
+        if (fromOtherSite(req.headers)) return json(res, 403, { error: 'origin' })
         try {
           if (await handleSession(req, res, server.config.server.port ?? 5173)) return
           if (await handleAccounts(req, res)) return
@@ -698,7 +700,7 @@ export function fretwiseServer(): Plugin {
           via,
           ...sum,
           estimates: free ? Object.fromEntries(Object.keys(sum.estimates).map((k) => [k, 0])) : sum.estimates,
-          models: free ? Object.fromEntries(Object.keys(sum.models).map((k) => [k, 'Opus 5.5'])) : sum.models,
+          models: free ? Object.fromEntries(Object.keys(sum.models).map((k) => [k, 'Opus'])) : sum.models,
         })
       })
 

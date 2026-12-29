@@ -68,7 +68,7 @@ AI search, like every AI feature, runs through Claude Code on this computer (see
 
 ## AI features
 
-Every AI feature runs through **Claude Code on this computer, on Opus 5.5, on your Claude subscription**: no API key and nothing to pay per call. Sign in once with **AI teacher** at the top.
+Every AI feature runs through **Claude Code on this computer, on the newest Opus it offers, on your Claude subscription**: no API key and nothing to pay per call. Sign in once with **AI teacher** at the top.
 
 | Feature | What Claude does | Typical time |
 |---|---|---|

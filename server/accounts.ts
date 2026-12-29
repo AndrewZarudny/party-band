@@ -119,22 +119,107 @@ function userDir(id: string) {
   return path.join(DATA_DIR, id)
 }
 
+const prevOf = (file: string) => file.replace(/\.json$/, '.prev.json')
+
+/** Keeps the version about to be replaced next to the file, for when the new one turns out damaged. */
+function keepPrevious(file: string) {
+  if (!file.endsWith('.json') || !fs.existsSync(file)) return
+  const prev = prevOf(file)
+  try {
+    fs.rmSync(prev, { force: true })
+    try {
+      fs.linkSync(file, prev) // no copying: the rename that follows leaves the old bytes under this name
+    } catch {
+      fs.copyFileSync(file, prev) // a disk without hard links
+    }
+  } catch (err) {
+    console.warn(`[accounts] could not keep the previous ${path.basename(file)} (${errorCode(err)})`)
+  }
+}
+
+/** Written to a temp file and onto the disk first, so a crash or power cut never leaves half a file. */
 function writeAtomic(file: string, text: string) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
   const tmp = file + '.tmp'
-  fs.writeFileSync(tmp, text, { mode: 0o600 })
+  fs.writeFileSync(tmp, text, { mode: 0o600, flush: true })
+  keepPrevious(file)
   fs.renameSync(tmp, file)
+}
+
+const HISTORY_DAYS = 14
+
+/** One copy of a user's index per day of use, the newest 14 kept (index.json's own folder, history/). */
+function keepDaily(file: string) {
+  const dir = path.join(path.dirname(file), 'history')
+  const copy = path.join(dir, `index-${new Date().toISOString().slice(0, 10)}.json`)
+  try {
+    if (fs.existsSync(copy) || !fs.existsSync(file)) return
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+    fs.copyFileSync(file, copy + '.tmp')
+    fs.renameSync(copy + '.tmp', copy)
+    for (const old of dailyCopies(dir).slice(HISTORY_DAYS)) fs.unlinkSync(path.join(dir, old))
+  } catch (err) {
+    console.warn(`[accounts] could not keep today's copy of an account (${errorCode(err)})`)
+  }
+}
+
+/** The daily copies' names, newest first. */
+function dailyCopies(dir: string): string[] {
+  try {
+    return fs
+      .readdirSync(dir)
+      .filter((n) => /^index-\d{4}-\d\d-\d\d\.json$/.test(n))
+      .sort()
+      .reverse()
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Reads a JSON file with a check on its shape. "missing" and "damaged" are different answers: a damaged file must
+ * never pass for an empty account, or the next save would write over it. Any other failure (no permission, too many
+ * open files) throws, since the file may be fine.
+ */
+function readChecked<T>(file: string, ok: (x: T) => boolean): T | 'missing' | 'damaged' {
+  let text: string
+  try {
+    text = fs.readFileSync(file, 'utf8')
+  } catch (err) {
+    if (errorCode(err) === 'ENOENT') return 'missing'
+    throw err
+  }
+  try {
+    const x = JSON.parse(text) as T
+    return x && typeof x === 'object' && ok(x) ? x : 'damaged'
+  } catch {
+    return 'damaged'
+  }
+}
+
+/** The file's contents, else the newest good copy (`recovered`), else null. A damaged file is kept aside, never overwritten. */
+function readOrRecover<T>(file: string, copies: string[], ok: (x: T) => boolean): { value: T; recovered: boolean } | null {
+  const main = readChecked<T>(file, ok)
+  if (main !== 'missing' && main !== 'damaged') return { value: main, recovered: false }
+  if (main === 'damaged') {
+    const aside = `${file}.damaged-${Date.now()}`
+    fs.renameSync(file, aside)
+    console.warn(`[accounts] ${path.basename(file)} is damaged; kept as ${aside}`)
+  }
+  for (const c of copies) {
+    const x = readChecked<T>(c, ok)
+    if (x === 'missing' || x === 'damaged') continue
+    console.warn(`[accounts] brought ${path.basename(file)} back from ${c}`)
+    return { value: x, recovered: true }
+  }
+  return null
 }
 
 /** The accounts in the JSON files; empty when there are none yet. */
 function load(): Store {
-  try {
-    const s = JSON.parse(fs.readFileSync(FILE, 'utf8')) as Store
-    if (s && s.v === 1 && s.users && s.tokens) return s
-  } catch {
-    /* first run */
-  }
-  return { v: 1, users: {}, tokens: {} }
+  const got = readOrRecover<Store>(FILE, [prevOf(FILE)], (s) => s.v === 1 && isObject(s.users) && isObject(s.tokens))
+  if (got?.recovered) writeAtomic(FILE, JSON.stringify(got.value))
+  return got?.value ?? { v: 1, users: {}, tokens: {} }
 }
 
 // Filled on first use (see accountsReady), from the JSON files or from the database.
@@ -333,27 +418,35 @@ function sweep(l: Loaded) {
   l.content = total
 }
 
-/** A user's index.json; null when nothing was saved yet. */
+// Browsers ask only for changes after the last rev they saw. An index brought back from a copy is behind that, so it
+// jumps well ahead: what is saved from then on reaches every browser.
+const RECOVERED_REV = 100_000
+
+/** A user's index.json, or its newest good copy when it is damaged; null when nothing was saved yet. */
 function readIndex(id: string): UserIndex | null {
-  try {
-    const raw = JSON.parse(fs.readFileSync(path.join(userDir(id), 'index.json'), 'utf8')) as Partial<UserIndex>
-    if (raw && raw.v === 1) {
-      return {
-        v: 1,
-        rev: typeof raw.rev === 'number' ? raw.rev : 0,
-        kv: dict(raw.kv),
-        records: {
-          songs: dict(raw.records?.songs),
-          captures: dict(raw.records?.captures),
-          recordings: dict(raw.records?.recordings),
-          pads: dict(raw.records?.pads),
-        },
-      }
-    }
-  } catch {
-    /* nothing saved yet */
+  const dir = userDir(id)
+  const file = path.join(dir, 'index.json')
+  const history = path.join(dir, 'history')
+  const got = readOrRecover<Partial<UserIndex>>(file, [prevOf(file), ...dailyCopies(history).map((n) => path.join(history, n))], (x) => x.v === 1 && isObject(x.kv) && isObject(x.records))
+  if (!got) return null
+  const raw = got.value
+  const idx: UserIndex = {
+    v: 1,
+    rev: (typeof raw.rev === 'number' ? raw.rev : 0) + (got.recovered ? RECOVERED_REV : 0),
+    kv: dict(raw.kv),
+    records: {
+      songs: dict(raw.records?.songs),
+      captures: dict(raw.records?.captures),
+      recordings: dict(raw.records?.recordings),
+      pads: dict(raw.records?.pads),
+    },
   }
-  return null
+  if (got.recovered) {
+    // Files saved after the copy was made aren't listed in it: leave them all where they are.
+    keepContent = true
+    writeAtomic(file, JSON.stringify(idx))
+  }
+  return idx
 }
 
 /** Counts what an index costs against the limits. */
@@ -454,7 +547,9 @@ async function saveIndex(l: Loaded, kv: string[], records: [StoreName, string][]
   }
   await fs.promises.mkdir(l.dir, { recursive: true, mode: 0o700 })
   const file = path.join(l.dir, 'index.json')
-  await fs.promises.writeFile(file + '.tmp', JSON.stringify(l.idx), { mode: 0o600 })
+  await fs.promises.writeFile(file + '.tmp', JSON.stringify(l.idx), { mode: 0o600, flush: true })
+  keepDaily(file)
+  keepPrevious(file)
   await fs.promises.rename(file + '.tmp', file)
 }
 

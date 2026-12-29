@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as M from '../model'
+import { downbeatShift } from '../sources'
 import type { Clip, Song, Source } from '../model'
 
 // 120 BPM: a beat is half a second, a bar two seconds.
@@ -164,5 +165,13 @@ describe('cutTake', () => {
   })
   it('keeps both sides when they differ', () => {
     expect(M.cutTake([{ frame: 0, ch: [new Float32Array([1, 1]), new Float32Array([1, 0])] }], 0, 2)).toHaveLength(2)
+  })
+})
+
+describe('placing a recording', () => {
+  // Its first beat is 0.9 s in; the song may run at another tempo, and the recording keeps its speed.
+  it.each([90, 100, 120, 137.5])('puts its first beat on a bar line at %s BPM', (bpm) => {
+    const beat = 8 + downbeatShift(0.9, bpm) + 0.9 / M.beatSec(bpm)
+    expect(Math.abs(beat / 4 - Math.round(beat / 4))).toBeLessThan(1e-6)
   })
 })

@@ -15,20 +15,20 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
 import { claudeEnv, claudePath } from './claudeCode'
 
-export type ModelId = 'claude-haiku-5-5' | 'claude-sonnet-5-5' | 'claude-opus-5-5'
+export type ModelId = 'claude-haiku-5-5' | 'claude-sonnet-5-6' | 'claude-opus-5-6'
 
 /** $ per million tokens (prompts ≤ 100K tokens), from the Claude pricing table. */
 const PRICES: Record<ModelId, { input: number; output: number; cacheWrite: number; cacheRead: number }> = {
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.2 },
-  'claude-opus-5-5': { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 },
+  'claude-sonnet-5-6': { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+  'claude-opus-5-6': { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 },
 }
 const WEB_SEARCH_USD = 0.01 // $10 per 1,000 searches
 
 export const MODEL_LABEL: Record<ModelId, string> = {
   'claude-haiku-5-5': 'Haiku 5.5',
-  'claude-sonnet-5-5': 'Sonnet 5.5',
-  'claude-opus-5-5': 'Opus 5.5',
+  'claude-sonnet-5-6': 'Sonnet 5.6',
+  'claude-opus-5-6': 'Opus 5.6',
 }
 
 export interface Cost {
@@ -132,7 +132,7 @@ export function getClient() {
 }
 
 function priceOf(model: string, u: Anthropic.Beta.BetaUsage): number {
-  const p = PRICES[(Object.keys(PRICES).find((k) => model.startsWith(k)) as ModelId) ?? 'claude-opus-5-5']
+  const p = PRICES[(Object.keys(PRICES).find((k) => model.startsWith(k)) as ModelId) ?? 'claude-opus-5-6']
   const m = 1_000_000
   return (
     ((u.input_tokens ?? 0) * p.input) / m +
@@ -152,7 +152,7 @@ export function aiVia(): 'claude-code' | 'api' | null {
   return getClient() ? 'api' : null
 }
 
-const CC_MODEL = 'Opus 5.5 (Claude subscription)'
+const CC_MODEL = 'Opus (Claude subscription)'
 
 /** The schema for Claude Code's --json-schema: without the "$schema" draft line, which it can't resolve. */
 function jsonSchemaOf(schema: z.ZodType): Record<string, unknown> {

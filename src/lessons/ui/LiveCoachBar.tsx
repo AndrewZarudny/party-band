@@ -39,7 +39,7 @@ export function LiveCoachBar() {
           <span className="lc-mic" aria-hidden>
             🎙
           </span>
-          Live coach
+          <span className="lc-label">Live coach</span>
         </button>
       </div>
     )

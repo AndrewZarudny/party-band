@@ -193,7 +193,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
       <section className="tm-section tm-save">
         <h3>Keep this tone</h3>
         <div className="save-row">
-          <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="Name it, e.g. My blues lead" />
+          <input value={name} onChange={(ev) => setName(ev.target.value)} aria-label="Tone name" placeholder="Name it, e.g. My blues lead" />
           {editing && (
             <button
               className="btn small primary"

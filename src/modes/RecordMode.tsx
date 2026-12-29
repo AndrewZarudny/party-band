@@ -116,7 +116,8 @@ export function RecordMode({ onConnect }: { onConnect: () => void }) {
     edit((s0) => {
       // The first piece with a tempo of its own sets the song's.
       const s = empty && p.bpm ? M.setBpm(s0, Math.round(p.bpm * 100) / 100) : s0
-      const start = (at ?? M.snapTo(position(), 'beat')) + (p.firstBeat !== undefined && p.bpm ? downbeatShift(p.firstBeat, p.bpm) : 0)
+      // In the song's own beats: a recording keeps its speed, so at another tempo its first beat falls elsewhere on the grid.
+      const start = (at ?? M.snapTo(position(), 'beat')) + (p.firstBeat !== undefined && p.bpm ? downbeatShift(p.firstBeat, s.bpm) : 0)
       const r = M.addClip(s, p.source, start, to, p.loop)
       id = r.id
       return r.song
