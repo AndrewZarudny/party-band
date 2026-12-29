@@ -162,6 +162,9 @@
 .gig-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
 /* Ambient and Sci-fi draw a sky behind the panels: the page is its own layer and the sky sits at its back. */
 .gig-fx.behind { z-index: -1; }
+/* The 3D scene fades in over the theme's plain sky once its first frame is drawn. */
+.gig-fx.fade { opacity: 0; transition: opacity 900ms ease-out; }
+.gig-fx.fade.on { opacity: 1; }
 .gig-fx.soft { image-rendering: auto; }
 .gig.theme-xmas.fx { padding-top: 64px; }
 .gig.theme-xmas.fx .gig-card { position: relative; }
@@ -427,3 +430,8 @@
 .gig-take > input { width: 12em; padding: 4px 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .gig-take .hint { margin: 0; flex: 1; min-width: 5em; }
 .gig .gig-track-src button { padding: 3px 9px; font-size: 0.8rem; }
+
+/* The 3D scenes have bright spots (moon, mirror ball, lamps), so what sits on them gets a dark ground. */
+.gig.fx .gig-theme { padding: 10px 12px; margin-inline: -12px; border-radius: 14px; background: rgb(6 7 14 / 0.5); }
+.gig.fx .gig-theme .hint { color: var(--text); opacity: 0.86; }
+.gig.fx .gig-card { background-image: linear-gradient(rgb(6 7 14 / 0.34), rgb(6 7 14 / 0.34)); }
