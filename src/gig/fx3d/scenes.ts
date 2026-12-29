@@ -9,7 +9,7 @@ import {
 import type { BufferGeometry, InstancedMesh, Object3D, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three'
 import type { ThemeId } from '../themes'
 import * as sky from './backdrops'
-import { beam, discs, flat, many, mesh, noise, particles, reflections, seeded, shinyFloor, std, terrain } from './kit'
+import { bake, beam, discs, flat, many, mesh, noise, particles, reflections, seeded, shinyFloor, std, terrain } from './kit'
 import type { Put } from './kit'
 
 export interface Stage {
@@ -184,7 +184,7 @@ const xmas: Look = {
     const smoke = particles(26, r, { box: [0.8, 5, 0.8], at: [-5.8, 3.1, -3.6], v: [0, 0.35, 0], size: 0.9, color: '#8fa0c8', a: 0.09, sway: 0.25 })
     const flakes = particles(520, r, { box: [34, 14, 26], at: [0, -1, -4], v: [0.25, -0.9, 0.1], size: 0.09, color: '#e8efff', a: 0.75, sway: 0.4 })
     const stars = particles(260, r, { box: [140, 50, 4], at: [0, 10, -66], v: [0, 0, 0], size: 0.4, color: '#e6ecff', a: 0.8, twinkle: 0.7 })
-    scene.add(cabin, hearth, tree, bulbs.mesh, moon, front, treeGlow, smoke.mesh, flakes.mesh, stars.mesh, new AmbientLight('#7d90d0', 0.75))
+    scene.add(bake(cabin), hearth, tree, bulbs.mesh, moon, front, treeGlow, smoke.mesh, flakes.mesh, stars.mesh, new AmbientLight('#7d90d0', 0.75))
     return (t, _dt, lev, hit) => {
       view(camera, t, 0, 2.6, 9.5, 0, 2.7, -6, 0.6)
       for (let i = 0; i < N; i++) bulbs.alpha(i, (0.35 + 0.65 * Math.max(0, Math.sin(t * 1.4 + i * 1.257))) * (0.8 + 0.8 * lev + 0.5 * hit))
@@ -355,9 +355,12 @@ const jazz: Look = {
     const key2 = new SpotLight('#ffbf80', 300, 0, 0.28, 0.8, 1.9)
     key2.position.set(-7.5, 9.5, 3)
     key2.target.position.set(-3.7, 1.5, 3.1)
-    shinyFloor(scene, [piano, mic, tables, lamps.mesh, spotK.mesh], '#170a06', 0.8)
+    const set = new Group()
+    set.add(piano, mic, tables)
+    const still = bake(set)
+    shinyFloor(scene, [still, lamps.mesh, spotK.mesh], '#170a06', 0.8)
     const dust = particles(120, r, { box: [16, 8, 9], at: [0.5, 0, -1], v: [0.03, 0.05, 0], size: 0.045, color: '#ffdca0', a: 0.7, sway: 0.3, twinkle: 0.8 })
-    scene.add(piano, mic, tables, lamps.mesh, spotK.mesh, second.mesh, key, key.target, key2, key2.target, dust.mesh, new AmbientLight('#a0644a', 0.8))
+    scene.add(still, lamps.mesh, spotK.mesh, second.mesh, key, key.target, key2, key2.target, dust.mesh, new AmbientLight('#a0644a', 0.8))
     return (t, _dt, lev, hit) => {
       view(camera, t, 0, 2.7, 9.4, 0, 2.35, -3, 0.5)
       spotK.k.value = 0.42 + 0.45 * lev + 0.12 * hit
@@ -439,7 +442,10 @@ const blues: Look = {
     halo.set(21, 5.8, 4.3, -2.1, 5, '#ff9a3d', 0.26)
     halo.set(22, -5.4, 5.6, -1.2, 4, '#3f90ff', 0.2)
     halo.set(23, 0, -20, 0, 0, '#ffffff', 0)
-    const { floor } = shinyFloor(scene, [town, neon, posts, halo.mesh], '#090c1c', 0.7)
+    const set = new Group()
+    set.add(town, neon, posts)
+    const still = bake(set)
+    const { floor } = shinyFloor(scene, [still, halo.mesh], '#090c1c', 0.7)
     // Puddles: the road is glassier in patches, and the rain breaks it up.
     const road = new ShaderMaterial({
       uniforms: { uT: { value: 0 } },
@@ -461,7 +467,7 @@ const blues: Look = {
     pl.position.set(-4.6, 4.2, 0)
     const pr = new PointLight('#ffa040', 26, 12, 1.7)
     pr.position.set(4.6, 4.3, -1)
-    scene.add(town, neon, posts, halo.mesh, streak, moon, pl, pr, new AmbientLight('#5a6cc0', 0.8))
+    scene.add(still, halo.mesh, streak, moon, pl, pr, new AmbientLight('#5a6cc0', 0.8))
     return (t, dt, lev, hit) => {
       view(camera, t, 0, 2.3, 9.5, 0, 3.3, -8, 0.5)
       road.uniforms.uT.value = t
@@ -578,14 +584,17 @@ const altrock: Look = {
     right.target.position.set(7, 1.5, -1)
     const back = new PointLight('#ff3010', 60, 16, 1.6)
     back.position.set(0, 3.4, -7.4)
-    shinyFloor(scene, [rig, truss, flares.mesh, ...heads.map((h) => h.mesh)], '#0a0504', 0.72)
+    const set = new Group()
+    set.add(rig, truss)
+    const still = bake(set)
+    const { under } = shinyFloor(scene, [still, flares.mesh, ...heads.map((h) => h.mesh)], '#0a0504', 0.72)
     const embers = particles(130, r, { box: [24, 9, 12], at: [0, 0, -1], v: [0.15, 0.9, 0], size: 0.07, color: '#ff8a30', a: 0.95, sway: 0.5, twinkle: 0.7 })
     const front = new DirectionalLight('#ffb080', 1.1)
     front.position.set(0, 5, 12)
     const kitLight = new SpotLight('#ffd0a0', 110, 0, 0.35, 0.9, 1.8)
     kitLight.position.set(0, 9, 3)
     kitLight.target.position.set(0, 1.4, -5)
-    scene.add(front, kitLight, kitLight.target, rig, truss, flares.mesh, left, left.target, right, right.target, back, embers.mesh, new AmbientLight('#6a3426', 0.5))
+    scene.add(front, kitLight, kitLight.target, still, flares.mesh, left, left.target, right, right.target, back, embers.mesh, new AmbientLight('#6a3426', 0.5))
     const to = new Vector3()
     return (t, _dt, lev, hit) => {
       view(camera, t, 0, 2.5, 10.4, 0, 3.4, -4, 0.6)
@@ -593,6 +602,7 @@ const altrock: Look = {
         const x = b.mesh.position.x + 5 * Math.sin(t * (0.35 + i * 0.05) + i * 1.7)
         const z = 1.5 + 3 * Math.cos(t * 0.3 + i)
         aim(b.mesh, x, 0, z)
+        under.children[2 + i].quaternion.copy(b.mesh.quaternion)
         to.set(x, 0.03, z)
         b.k.value = 0.22 + 0.7 * lev + 0.35 * hit
         flares.set(i + heads.length, to.x, to.y, to.z, 2.6, colors[i], 0.12 + 0.3 * lev)
@@ -719,7 +729,7 @@ const party: Look = {
     const wire = std('#777788', { metalness: 1, roughness: 0.3 })
     const wires = balls.map((b) => mesh(new CylinderGeometry(0.02, 0.02, 6, 6), wire, b.position.x, b.position.y + 3 + b.scale.x, b.position.z))
     // The floor: tiles that light up in waves, over a mirror image of the room.
-    shinyFloor(scene, [...balls], '#07041a', 0.75)
+    const { under } = shinyFloor(scene, [...balls], '#07041a', 0.75)
     const floor = new ShaderMaterial({
       uniforms: { uT: { value: 0 }, uLev: { value: 0 }, uHit: { value: 0 } },
       vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -762,7 +772,7 @@ const party: Look = {
       floor.uniforms.uT.value = t
       floor.uniforms.uLev.value = lev
       floor.uniforms.uHit.value = hit
-      balls.forEach((b, i) => (b.rotation.y = (i ? -1 : 1) * t * 0.35))
+      balls.forEach((b, i) => (under.children[i].rotation.y = b.rotation.y = (i ? -1 : 1) * t * 0.35))
       heads.forEach((b, i) => {
         aim(b.mesh, b.mesh.position.x + 6 * Math.sin(t * (0.5 + i * 0.07) + i * 1.3), 0, 2 + 4 * Math.cos(t * 0.4 + i * 2))
         b.k.value = 0.2 + 0.6 * lev + 0.4 * hit

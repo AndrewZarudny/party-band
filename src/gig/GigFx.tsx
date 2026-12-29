@@ -56,9 +56,10 @@ export function GigFx({ scene }: { scene: ThemeId }) {
       const tag = layer === 'snow' ? 'xmas' : layer === '3d' ? `${scene} (3D)` : layer === 'shader' ? `${scene} (GPU)` : scene
       worker.onerror = (e) => report('gig-fx', `${tag} worker failed: ${e.message || 'no message'} ${e.filename ?? ''}:${e.lineno ?? ''}`)
       worker.onmessageerror = () => report('gig-fx', `${tag} worker message error`)
-      worker.onmessage = (e: MessageEvent<{ type: string; n?: number; err?: string; scale?: number; px?: number }>) => {
+      worker.onmessage = (e: MessageEvent<{ type: string; n?: number; err?: string; scale?: number; px?: number; fps?: number; draws?: number; loadMs?: number; settled?: boolean }>) => {
         const d = e.data
         if (d?.type === 'drawn') report('gig-fx', `${tag}: drawing ${d.n} frames in the first 2 s${d.px ? ` at ${(d.px / 1e6).toFixed(2)} MP` : ''}`)
+        else if (d?.type === 'speed') report('gig-fx', `${tag}: ${d.settled ? 'settled at' : 'started at'} ${d.fps} fps, ${((d.px ?? 0) / 1e6).toFixed(2)} MP, ${d.draws} draws, ready in ${d.loadMs} ms`)
         else if (d?.type === 'error') report('gig-fx', `${tag} worker error: ${d.err}`)
         else if (d?.type === 'shown') cv.classList.add('on')
         else if (d?.type === 'nogl' || d?.type === 'slow') {

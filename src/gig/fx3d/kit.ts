@@ -6,6 +6,7 @@ import {
   InstancedBufferGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, OneFactor, OneMinusSrcAlphaFactor,
   PlaneGeometry, PMREMGenerator, Points, Quaternion, Scene, ShaderMaterial, Vector3,
 } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { BufferGeometry as Geometry, Material, MeshStandardMaterialParameters, Object3D, WebGLRenderer } from 'three'
 
 /** The same "random" numbers every time, so a scene always looks as it was composed. */
@@ -73,6 +74,34 @@ export function many(g: Geometry, m: Material, at: Put[]) {
   })
   o.frustumCulled = false
   return o
+}
+
+/** Joins the still parts of an object into one shape per material: a hundred small draws become a handful.
+ *  Instanced shapes keep their own draw. */
+export function bake(root: Object3D): Group {
+  const out = new Group()
+  const byLook = new Map<string, { m: Material; g: Geometry[] }>()
+  root.updateMatrixWorld(true)
+  root.traverse((o) => {
+    if (o instanceof InstancedMesh) {
+      const c = o.clone()
+      o.matrixWorld.decompose(c.position, c.quaternion, c.scale)
+      out.add(c)
+      return
+    }
+    if (!(o instanceof Mesh)) return
+    const m = o.material as MeshStandardMaterial
+    const look = [m.type, m.color?.getHexString(), Math.max(m.color?.r ?? 0, m.color?.g ?? 0, m.color?.b ?? 0).toFixed(3), m.roughness, m.metalness, m.side, m.flatShading, m.toneMapped].join()
+    const src = o.geometry as Geometry
+    const g = src.index ? src.toNonIndexed() : src.clone()
+    for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name)
+    g.applyMatrix4(o.matrixWorld)
+    const at = byLook.get(look) ?? { m, g: [] }
+    at.g.push(g)
+    byLook.set(look, at)
+  })
+  for (const { m, g } of byLook.values()) out.add(new Mesh(mergeGeometries(g), m))
+  return out
 }
 
 /** Ground raised by `height(x, z)`, facing up. */

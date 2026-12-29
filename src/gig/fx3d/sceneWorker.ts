@@ -86,11 +86,19 @@ function applySize() {
   camera.updateProjectionMatrix()
 }
 
+/** The first second after loading doesn't count: it uploads the scene to the graphics chip. */
+const WARM_UP = 1000
+let ready = false
+let loadMs = 0
+let firstAt = 0
+let windows = 0
 let winStart = 0
 let winFrames = 0
 let good = 0
 let told = false
 function pace(t: number) {
+  firstAt ||= t
+  if (t - firstAt < WARM_UP) return
   winStart ||= t
   winFrames++
   const span = t - winStart
@@ -98,9 +106,10 @@ function pace(t: number) {
   const fps = (winFrames * 1000) / span
   winStart = t
   winFrames = 0
-  if (!told) {
+  // One line in the log when it starts and one when it has settled.
+  if (!told || ++windows === 4) {
     told = true
-    post({ type: 'drawn', n: Math.round((fps * 2 * 10) / 10), px: renderer!.domElement.width * renderer!.domElement.height })
+    post({ type: 'speed', fps: Math.round(fps), px: renderer!.domElement.width * renderer!.domElement.height, loadMs, settled: windows === 4, draws: renderer!.info.render.calls })
   }
   if (fps < FPS * 0.8) {
     good = 0
@@ -120,7 +129,7 @@ function pace(t: number) {
 
 let shown = false
 function frame(now: number) {
-  if (!renderer || !move || paused) {
+  if (!renderer || !move || paused || !ready) {
     running = false
     return
   }
@@ -184,6 +193,19 @@ self.onmessage = (e: MessageEvent<Msg>) => {
       return
     }
     applySize()
+    // Prepare every shader before the first frame, off to the side, so the scene fades in already moving.
+    const began = performance.now()
+    const r = renderer
+    void Promise.all([r.compileAsync(scene, camera), r.compileAsync(backScene, flatCam), r.compileAsync(copyScene, flatCam)])
+      .catch(() => {
+        /* it then compiles on the first frame */
+      })
+      .then(() => {
+        loadMs = Math.round(performance.now() - began)
+        ready = true
+        if (!running && !paused) schedule()
+      })
+    return
   } else if (m.type === 'size') {
     W = m.w
     H = m.h
@@ -196,5 +218,5 @@ self.onmessage = (e: MessageEvent<Msg>) => {
     winStart = 0
     winFrames = 0
   }
-  if (move && !running && !paused && !(still && m.type === 'level')) schedule()
+  if (move && ready && !running && !paused && !(still && m.type === 'level')) schedule()
 }
