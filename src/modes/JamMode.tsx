@@ -54,6 +54,7 @@ import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 import { setCoachPlaying } from '../lessons/liveCoach'
 import { ChordList, ChordName } from '../components/ChordName'
 import { Icon, InstrumentIcon } from '../components/Icon'
+import { JamScene } from '../jam/JamScene'
 
 interface Played {
   midi: number
@@ -85,6 +86,25 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
   const [position, setPosition] = useState<number | null>(null)
   const [running, setRunning] = useState(false)
   const looper = useLooper()
+  // The 3D neck behind the Jam tab (kept per browser; off where WebGL can't run).
+  const stageRef = useRef<HTMLDivElement>(null)
+  const [scene3d, setScene3d] = useState(() => {
+    try {
+      return localStorage.getItem('jam-3d') !== 'off'
+    } catch {
+      return true
+    }
+  })
+  const [no3d, setNo3d] = useState(false)
+  const pickScene3d = (on: boolean) => {
+    setScene3d(on)
+    try {
+      localStorage.setItem('jam-3d', on ? 'on' : 'off')
+    } catch {
+      /* storage unavailable: it still applies now */
+    }
+  }
+  const show3d = view === 'jam' && scene3d && !no3d
   // Phrases made up, or licks from your own songs that fit the scale (worked out when switched on).
   const [fromSongs, setFromSongs] = useState(() => {
     try {
@@ -930,7 +950,11 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
   const chordNames = (c: Chord | null) => (c ? c.tones.map((t) => noteName(t, flats)).join(' ') : '')
 
   return (
-    <div className={`jam-mode${view === 'songs' && song && sheetOpen ? ' with-sheet' : ''}`}>
+    <div className={`jam-mode${view === 'songs' && song && sheetOpen ? ' with-sheet' : ''}${show3d ? ' with-3d' : ''}`}>
+      {/* Only while the tab shows: nothing is drawn behind the others. */}
+      {show3d && active && !suspend && (
+        <JamScene stage={stageRef} chord={chord} next={nextChord} lo={lo} hi={hi} beat={running && countIn === 0 ? beatInChord : null} bar={chordCount} onFail={() => setNo3d(true)} />
+      )}
       <div className="jam-controls">
         {/* What to play over. */}
         {view === 'jam' && (
@@ -1163,10 +1187,11 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
         />
       )}
       <div className="jam-extras">
+        <BandSetup band={band} setBand={setBand} live={!!liveMembers} />
+        {view === 'jam' && !no3d && <Toggle on={scene3d} set={pickScene3d} label="3D neck" />}
         {view === 'jam' && <LooperPanel jamBpm={bpm} bandRunning={running} />}
         <HostSession onMembers={setLiveMembers} />
       </div>
-      <BandSetup band={band} setBand={setBand} live={!!liveMembers} />
 
       <div className="game-plan">
         <span className="label">The plan</span>
@@ -1257,65 +1282,70 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
         </div>
       )}
 
-      <div className="chord-strip">
-        {countIn > 0 && <span className="count-in">Count-in: {5 - countIn}</span>}
-        {song && (
-          <span className="section-tag">
-            {steps[safeIdx]?.section}
-            {(steps[safeIdx]?.passes ?? 1) > 1 && ` · ${(steps[safeIdx]?.pass ?? 0) + 1}/${steps[safeIdx]?.passes}`}
-            {steps[safeIdx]?.solo && ' · solo'}
-          </span>
-        )}
-        {steps.map((st, i) => (song && !(sameSection(steps, i, safeIdx) && st.pass === steps[safeIdx]?.pass) ? null : (
-          <button
-            key={i}
-            className={`chord-cell ${i === safeIdx ? 'now' : ''} ${i === (safeIdx + 1) % chords.length && chords.length > 1 ? 'next' : ''} ${i < safeIdx ? 'past' : ''}`}
-            onClick={() => setChordIdx(i)}
-          >
-            <ChordName symbol={st.chord.symbol} noStrum />
-            {song && st.beats !== 4 && <small className="beats-n">{st.beats}</small>}
-            {i === safeIdx && (
-              <span className="beats">
-                {Array.from({ length: st.beats }, (_, b) => (
-                  <i key={b} className={b <= beatInChord && running ? 'on' : ''} />
-                ))}
-              </span>
-            )}
-          </button>
-        )))}
-        {song && <span className="section-next">then: {nextSectionName(steps, safeIdx)}</span>}
-        {!auto && (
-          <button className="btn" onClick={() => nextManual(1)} title="Right arrow">
-            Next chord →
-          </button>
-        )}
-      </div>
-
-      <div className="jam-now">
-        <div className="big-chord">
-          <span className="label">Now</span>
-          <span className="sym">{chord?.symbol ?? '—'}</span>
-          <span className="tones">notes: {chordNames(chord)}</span>
-        </div>
-        <div className="arrow">→</div>
-        <div className="big-chord next">
-          <span className="label">Next</span>
-          <span className="sym">{nextChord?.symbol ?? '—'}</span>
-          <span className="tones">notes: {chordNames(nextChord)}</span>
-        </div>
-        {soloist && (
-          <div className="solo-now">
-            <span className="label">Solo now</span>
-            <span className="solo-name">
-              <InstrumentIcon of={soloist.instrument} /> {soloist.name}
+      <div className="jam-stage" ref={stageRef}>
+        <div className="chord-strip">
+          {countIn > 0 && <span className="count-in">Count-in: {5 - countIn}</span>}
+          {song && (
+            <span className="section-tag">
+              {steps[safeIdx]?.section}
+              {(steps[safeIdx]?.passes ?? 1) > 1 && ` · ${(steps[safeIdx]?.pass ?? 0) + 1}/${steps[safeIdx]?.passes}`}
+              {steps[safeIdx]?.solo && ' · solo'}
             </span>
-            {rotation > 0 && nextSoloist && nextSoloist.id !== soloist.id && (
-              <span className="tones">
-                next: {nextSoloist.name} in {chordsUntilSwap} chord{chordsUntilSwap > 1 ? 's' : ''}
-              </span>
-            )}
+          )}
+          {steps.map((st, i) => (song && !(sameSection(steps, i, safeIdx) && st.pass === steps[safeIdx]?.pass) ? null : (
+            <button
+              key={i}
+              className={`chord-cell ${i === safeIdx ? 'now' : ''} ${i === (safeIdx + 1) % chords.length && chords.length > 1 ? 'next' : ''} ${i < safeIdx ? 'past' : ''}`}
+              onClick={() => setChordIdx(i)}
+            >
+              <ChordName symbol={st.chord.symbol} noStrum />
+              {song && st.beats !== 4 && <small className="beats-n">{st.beats}</small>}
+              {i === safeIdx && (
+                <span className="beats">
+                  {Array.from({ length: st.beats }, (_, b) => (
+                    <i key={b} className={b <= beatInChord && running ? 'on' : ''} />
+                  ))}
+                </span>
+              )}
+            </button>
+          )))}
+          {song && <span className="section-next">then: {nextSectionName(steps, safeIdx)}</span>}
+          {!auto && (
+            <button className="btn" onClick={() => nextManual(1)} title="Right arrow">
+              Next chord →
+            </button>
+          )}
+        </div>
+
+        <div className="jam-now">
+          <div className="now-plate">
+            <div className="big-chord">
+              <span className="label">Now</span>
+              <span className="sym">{chord?.symbol ?? '—'}</span>
+              <span className="tones">notes: {chordNames(chord)}</span>
+            </div>
+            <div className="arrow">→</div>
+            <div className="big-chord next">
+              <span className="label">Next</span>
+              <span className="sym">{nextChord?.symbol ?? '—'}</span>
+              <span className="tones">notes: {chordNames(nextChord)}</span>
+            </div>
           </div>
-        )}
+          {soloist && (
+            <div className="solo-now">
+              <span className="label">Solo now</span>
+              <span className="solo-name">
+                <InstrumentIcon of={soloist.instrument} /> {soloist.name}
+              </span>
+              {rotation > 0 && nextSoloist && nextSoloist.id !== soloist.id && (
+                <span className="tones">
+                  next: {nextSoloist.name} in {chordsUntilSwap} chord{chordsUntilSwap > 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
       </div>
 
       {chord && (

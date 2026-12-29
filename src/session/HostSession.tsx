@@ -87,10 +87,9 @@ export function HostSession({ onMembers }: { onMembers: (m: SessionMember[] | nu
   if (!session)
     return (
       <div className="host-session">
-        <button className="btn" onClick={() => void start()}>
+        <button className="btn" onClick={() => void start()} title="Bandmates on the same Wi-Fi join from their phones and see their own part.">
           <Icon name="live" /> Start live session
         </button>
-        <span className="hint">Bandmates on the same Wi-Fi join from their phones and see their own part.</span>
         {error && <span className="tone-err">{error}</span>}
       </div>
     )

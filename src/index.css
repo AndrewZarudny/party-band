@@ -703,34 +703,66 @@ input[type='radio'] {
   display: block;
   user-select: none;
 }
-.fb-wood {
-  fill: var(--wood);
+/* Rosewood, lit from the top edge. */
+.fb-w1 {
+  stop-color: color-mix(in srgb, var(--wood) 82%, #a5673f);
+}
+.fb-w2 {
+  stop-color: var(--wood);
+}
+.fb-w3 {
+  stop-color: color-mix(in srgb, var(--wood) 72%, black);
+}
+.fb-grain {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.2);
+}
+.fb-pore {
+  fill: none;
+  stroke: rgb(196 130 84 / 0.16);
+}
+.fb-shade {
+  fill: rgb(0 0 0 / 0.26);
 }
 .fb-window {
   fill: rgb(var(--accent-rgb) / 0.09);
   stroke: rgb(var(--accent-rgb) / 0.45);
   stroke-dasharray: 4 4;
 }
-.fb-fret {
-  stroke: var(--fret);
-  stroke-width: 2;
-}
 .fb-nut {
-  stroke: var(--bone);
-  stroke-width: 6;
+  fill: var(--bone);
 }
 .fb-string {
   stroke: var(--string);
 }
-/* Based on the wood (dark in both themes), so it stays a quiet dot */
+.fb-string.wound {
+  stroke: #c9a878;
+}
+/* The winding on the three low strings. */
+.fb-winding {
+  stroke: rgb(60 36 16 / 0.42);
+  stroke-dasharray: 1 1.6;
+}
+.fb-string-shade {
+  stroke: rgb(0 0 0 / 0.38);
+}
+/* Pearl, kept quiet so it never reads as a note. */
 .fb-inlay {
-  fill: color-mix(in srgb, var(--bone) 18%, var(--wood));
+  opacity: 0.42;
 }
 .fb-open,
 .fb-num {
   fill: var(--muted);
   /* SVG text: viewBox units that scale with the board, not page type */
   font-size: 13px;
+}
+/* Notes sit on the wood with a thin dark edge. */
+.mk-root circle,
+.mk-chord circle,
+.mk-box circle,
+.mk-played circle {
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 1.5;
 }
 .mk text {
   font-size: 14px;
@@ -1203,9 +1235,81 @@ input[type='radio'] {
 .jam-extras > .looper {
   margin: 0;
 }
+.jam-extras > .band-setup {
+  margin-right: auto;
+}
+.jam-extras > .band-setup:has(.band-edit) {
+  flex: 1 0 100%;
+}
 .jam-extras > .looper:not(.closed),
 .jam-extras > .host-session.live {
   flex: 1 0 100%;
+}
+/* The chords, big, on the stage: with the 3D neck on, this is where it shows. */
+.jam-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.jam-3d-host {
+  position: absolute;
+}
+.jam-3d {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: -1;
+  /* Fades in once the first frame is drawn. */
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.jam-3d.on {
+  opacity: 1;
+}
+.jam-mode.with-3d {
+  /* Keeps the scene behind this tab's content and above the page's background. */
+  isolation: isolate;
+  --panel: rgb(var(--panel-rgb) / 0.88);
+}
+.with-3d .jam-stage {
+  min-height: 270px;
+  justify-content: space-between;
+  padding: 6px 0 8px;
+}
+/* Text that sat straight on the page gets a card while the scene is behind it. */
+.with-3d .jam-extras,
+.with-3d .my-part,
+.with-3d .jam-footer,
+.with-3d > .hint {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.with-3d .my-part {
+  padding: 14px;
+}
+.with-3d .solo-now,
+.with-3d .now-plate {
+  background: rgb(var(--bg-rgb) / 0.86);
+}
+.with-3d .chord-cell:not(.now) {
+  background: rgb(var(--panel-rgb) / 0.9);
+}
+.with-3d .chord-cell.past {
+  opacity: 0.75;
+}
+.now-plate {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.with-3d .now-plate {
+  padding: 12px 20px 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.35);
 }
 .chord-strip {
   display: flex;
@@ -1826,11 +1930,25 @@ code {
   gap: 24px;
   padding: 20px;
 }
+/* A lit meter in a case: the lamp sits behind the scale and turns green when the string is in tune. */
 .tuner-dial {
-  width: min(520px, 92vw);
+  width: min(560px, 92vw);
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 26px 34px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  --lamp: var(--accent-rgb);
+  background: radial-gradient(85% 75% at 50% 52%, rgb(var(--lamp) / 0.2), rgb(var(--lamp) / 0.05) 60%, transparent) var(--panel);
+  box-shadow: var(--sheen), var(--float);
+}
+.tuner-dial.in {
+  --lamp: var(--target-rgb);
+  border-color: rgb(var(--target-rgb) / 0.6);
+}
+.tuner-dial.idle {
+  background: radial-gradient(85% 75% at 50% 52%, rgb(var(--lamp) / 0.09), transparent 70%) var(--panel);
 }
 .tuner-dial > svg {
   width: 100%;
