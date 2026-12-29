@@ -24,6 +24,7 @@ import { ThemeToggle } from './components/ThemeToggle'
 import { ChordCard } from './components/ChordName'
 import { onOpenProgress } from './practice/progressLink'
 import { setPracticeTab } from './account/activity'
+import { Icon } from './components/Icon'
 
 type Mode = 'song' | 'jam' | 'songs' | 'tune' | 'tone' | 'gig' | 'record' | 'lessons' | 'theory' | 'kids'
 
@@ -165,7 +166,7 @@ export default function App() {
       </header>}
       {e.running && e.needsResume && (
         <button className="resume-bar" onClick={() => void engine.ensureContext()}>
-          🎸 Guitar reconnected. Click anywhere to turn the sound back on.
+          <Icon name="guitar" /> Guitar reconnected. Click anywhere to turn the sound back on.
         </button>
       )}
       <main>

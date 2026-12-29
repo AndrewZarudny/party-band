@@ -157,7 +157,12 @@
 }
 .lessons.theory .th-lesson:disabled {
   cursor: default;
-  opacity: 0.55;
+  background: none;
+  border-style: dashed;
+  color: var(--muted);
+}
+.lessons.theory .th-lesson:disabled .th-lesson-mark {
+  color: var(--muted);
 }
 .lessons.theory .th-lesson.passed {
   background: var(--ls-done);

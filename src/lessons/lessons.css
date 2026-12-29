@@ -61,7 +61,8 @@
   justify-content: center;
   gap: 6px;
   border: 1px solid var(--line);
-  background: var(--panel-2);
+  background: linear-gradient(color-mix(in srgb, var(--panel-2) 93%, var(--text)), var(--panel-2));
+  box-shadow: var(--sheen), 0 1px 2px rgb(0 0 0 / 0.16);
   color: var(--text);
   padding: 9px 16px;
   border-radius: 10px;
@@ -84,8 +85,8 @@
   cursor: default;
 }
 .lessons .ls-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(color-mix(in srgb, var(--accent) 86%, white), var(--accent) 60%, color-mix(in srgb, var(--accent) 92%, black));
+  border-color: color-mix(in srgb, var(--accent) 80%, black);
   color: var(--on-accent);
   font-weight: 700;
 }
@@ -94,6 +95,7 @@
 }
 .lessons .ls-btn.ghost {
   background: transparent;
+  box-shadow: none;
 }
 .lessons .ls-btn.small {
   padding: 5px 11px;
@@ -305,6 +307,9 @@
 .lessons .ls-welcome-copy > p {
   color: var(--muted);
   font-size: var(--fs-body);
+}
+.lessons .ls-name-form + p {
+  margin-top: 16px;
 }
 .lessons .ls-name-form {
   display: flex;
@@ -908,11 +913,11 @@
 }
 .lessons .ls-select {
   max-width: 100%;
-  background: var(--panel-2);
+  background-color: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--text);
-  padding: 6px 8px;
+  padding: 6px 26px 6px 8px;
   font: inherit;
   font-size: var(--fs-ui);
 }

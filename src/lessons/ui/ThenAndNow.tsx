@@ -9,6 +9,7 @@ import { useEngineState } from '../../audio/hooks'
 import { TakeRecorder } from '../../skills/recorder'
 import type { Milestone } from '../../skills/milestones'
 import { addMilestone, listMilestones, loadPiece, milestoneDue, monthKey, savePiece, thenAndNow } from '../../skills/milestones'
+import { Icon } from '../../components/Icon'
 
 const monthName = (key: string) => new Date(`${key}-15T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
@@ -144,11 +145,11 @@ export function ThenAndNow({ progress }: { progress: Progress }) {
               </span>
               {sec === null ? (
                 <button className="ls-btn small primary" onClick={() => void start()} disabled={!e.running} title={e.running ? undefined : 'Connect your guitar first'}>
-                  ● Record
+                  <Icon name="record" /> Record
                 </button>
               ) : (
                 <button className="ls-btn small primary ls-rec-on" onClick={() => void stop()}>
-                  ■ Stop and keep · {sec} s
+                  <Icon name="stop" /> Stop and keep · {sec} s
                 </button>
               )}
               {!e.running && <span className="ls-muted">Connect your guitar first.</span>}
@@ -160,13 +161,13 @@ export function ThenAndNow({ progress }: { progress: Progress }) {
                 <b>{title}</b>: {monthName(pair.then.month)} and {monthName(pair.now.month)}
               </span>
               <button className="ls-btn small" disabled={!!playing} onClick={() => void listen('then')}>
-                ▶ Then
+                <Icon name="play" /> Then
               </button>
               <button className="ls-btn small" disabled={!!playing} onClick={() => void listen('now')}>
-                ▶ Now
+                <Icon name="play" /> Now
               </button>
               <button className="ls-btn small primary" disabled={!!playing} onClick={() => void listen('both')}>
-                {playing === 'both' ? 'Playing…' : '▶ Both, back to back'}
+                {playing === 'both' ? 'Playing…' : <><Icon name="play" /> Both, back to back</>}
               </button>
             </div>
           )}

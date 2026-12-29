@@ -6,6 +6,7 @@ import { onPreview, previewSound, stopPreview } from '../gig/pads'
 import { refreshSamples, searchSamples, useSamples } from '../gig/samples'
 import { searchSounds } from '../gig/sounds'
 import { listRecordingIds } from './sources'
+import { Icon } from '../components/Icon'
 
 /** What a dragged piece carries: its id. */
 export const PIECE_TYPE = 'application/x-fretwise-piece'
@@ -103,7 +104,7 @@ export function PiecesPanel({ onAdd, onFiles, busy }: { onAdd: (id: string) => v
           >
             {r.preview && (
               <button className={`tl-row-play ${playing === r.id ? 'on' : ''}`} aria-label={`${playing === r.id ? 'Stop' : 'Play'} ${r.name}`} onClick={() => void previewSound(r.id)}>
-                {playing === r.id ? '■' : '▶'}
+                {playing === r.id ? <Icon name="stop" /> : <Icon name="play" />}
               </button>
             )}
             <span className="tl-row-name">

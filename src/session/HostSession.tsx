@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { INSTRUMENTS } from '../music/band'
 import type { SessionMember } from './shared'
 import { HOST_ID } from './hostId'
+import { Icon, InstrumentIcon } from '../components/Icon'
 
 /** Start / end a live session and show how to join; reports who joined via onMembers. */
 export function HostSession({ onMembers }: { onMembers: (m: SessionMember[] | null) => void }) {
@@ -88,7 +88,7 @@ export function HostSession({ onMembers }: { onMembers: (m: SessionMember[] | nu
     return (
       <div className="host-session">
         <button className="btn" onClick={() => void start()}>
-          📡 Start live session
+          <Icon name="live" /> Start live session
         </button>
         <span className="hint">Bandmates on the same Wi-Fi join from their phones and see their own part.</span>
         {error && <span className="tone-err">{error}</span>}
@@ -111,7 +111,7 @@ export function HostSession({ onMembers }: { onMembers: (m: SessionMember[] | nu
           {members.length === 0 && <span className="hint">Nobody has joined yet.</span>}
           {members.map((m) => (
             <span key={m.id} className={`band-chip ${m.online ? '' : 'offline'}`} title={m.online ? 'Connected' : 'Disconnected'}>
-              {m.online ? '🟢' : '⚪'} {INSTRUMENTS[m.instrument].icon} {m.name}
+              <i className={`hs-dot ${m.online ? 'on' : ''}`} title={m.online ? 'Connected' : 'Away'} /> <InstrumentIcon of={m.instrument} /> {m.name}
             </span>
           ))}
         </div>

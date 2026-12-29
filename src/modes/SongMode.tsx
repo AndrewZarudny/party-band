@@ -28,6 +28,7 @@ import { TakeRecorder } from '../skills/recorder'
 import type { Milestone } from '../skills/milestones'
 import { addMilestone, listMilestones, loadPiece, milestoneDue, monthKey } from '../skills/milestones'
 import { usePageVisible } from '../hooks/usePageVisible'
+import { Icon } from '../components/Icon'
 
 interface Conversion {
   to: number[] // low → high
@@ -674,14 +675,14 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
         // TONE3000 downloads are zips of captures; other zips are ignored.
         const what = await importGearZip(file).catch(() => null)
         if (what) {
-          setNotice(`Loaded “${what}” from Downloads into the current tone (🎸 to save it as a preset)`)
+          setNotice(`Loaded “${what}” from Downloads into the current tone (the guitar button at the top saves it as a preset)`)
           setTimeout(() => setNotice(''), 6000)
         }
         return
       }
       if (/\.nam$/i.test(name)) {
         await importGearFile(file)
-        setNotice(`Loaded amp capture “${name}” from Downloads into the current tone (🎸 to save it as a preset)`)
+        setNotice(`Loaded amp capture “${name}” from Downloads into the current tone (the guitar button at the top saves it as a preset)`)
         setTimeout(() => setNotice(''), 5000)
         return
       }
@@ -920,12 +921,12 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
         <div className="library-head">
           <h2>My songs</h2>
           <label className="btn small">
-            + Import
+            <Icon name="upload" /> Import
             <input type="file" accept={ACCEPT} multiple hidden onChange={(e) => e.target.files && importFiles(e.target.files)} />
           </label>
         </div>
         <button className="btn primary find-btn" onClick={() => setFinderOpen(true)}>
-          🔍 Find a song
+          <Icon name="search" /> Find a song
         </button>
         {songs.length === 0 && (
           <p className="hint">
@@ -971,10 +972,10 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
             </select>
             <TuningPicker orig={origTuning} conversion={conversion} onChange={chooseTuning} />
             <button className="btn primary" disabled={!ready || waitMode} onClick={() => apiRef.current?.playPause()} data-pedal="go" title="Main pedal">
-              {playing ? '❚❚ Pause' : '▶ Play'}
+              {playing ? <><Icon name="pause" /> Pause</> : <><Icon name="play" /> Play</>}
             </button>
-            <button className="btn" disabled={!ready} onClick={() => apiRef.current?.stop()}>
-              ■
+            <button className="btn" disabled={!ready} onClick={() => apiRef.current?.stop()} title="Stop" aria-label="Stop">
+              <Icon name="stop" />
             </button>
             <label className="speed">
               Speed {speed}%
@@ -1010,11 +1011,42 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
           </div>
         ) : (
           <div className="empty-state">
-            <h2>Pick a song or drop a Guitar Pro file</h2>
+            {!finderOpen && <EmptyStaff />}
+            <h2>{songs.length ? 'Pick a song to play' : 'Learn your first song'}</h2>
             <p>
-              <b>.gp / .gp5 / .gpx / .gp7</b> files and MusicXML work. You get interactive tab, playback with the backing tracks, slow-down, looping (drag across bars), and
-              a tone picked for the song.
+              {songs.length ? 'Choose one of your songs on the left, find a new one,' : 'Find a song,'} or drop a Guitar Pro file anywhere here (<b>.gp, .gp5, .gpx, .gp7</b> or MusicXML).
             </p>
+            {/* The finder opens right below: nothing in between. */}
+            {!finderOpen && (
+              <>
+                <div className="empty-acts">
+                  <button className="btn primary big" onClick={() => setFinderOpen(true)}>
+                    <Icon name="search" /> Find a song
+                  </button>
+                  <label className="btn big">
+                    <Icon name="upload" /> Import a file
+                    <input type="file" accept={ACCEPT} multiple hidden onChange={(e) => e.target.files && importFiles(e.target.files)} />
+                  </label>
+                </div>
+                <ul className="empty-perks">
+                  <li>
+                    <Icon name="tab" />
+                    <b>Tab that follows you</b>
+                    <span>It lights up each note you play right.</span>
+                  </li>
+                  <li>
+                    <Icon name="loop" />
+                    <b>Slow down and loop</b>
+                    <span>Drag across bars to repeat the hard part.</span>
+                  </li>
+                  <li>
+                    <Icon name="guitar" />
+                    <b>The right tone</b>
+                    <span>An amp sound picked for the song.</span>
+                  </li>
+                </ul>
+              </>
+            )}
             {!ready && loadPct > 0 && loadPct < 100 && <p className="hint">Loading instrument sounds… {loadPct}%</p>}
           </div>
         )}
@@ -1063,7 +1095,7 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
                   setTakeNote("Kept: this month's take is in Then & now on the Lessons home.")
                 }}
               >
-                ■ Stop and keep
+                <Icon name="stop" /> Stop and keep
               </button>
             ) : (
               <button
@@ -1079,7 +1111,7 @@ export function SongMode({ onToneLabel, onImported, onEditTone, suspend = false 
                 }}
                 title={engineNow.running ? 'For Then & now on the Lessons home' : 'Connect your guitar first'}
               >
-                ● Record this month's take of {sections[takePart].name}
+                <Icon name="record" /> Record this month's take of {sections[takePart].name}
               </button>
             ))}
             {takeNote && <span className="song-levels-note">{takeNote}</span>}
@@ -1303,7 +1335,7 @@ function ToneStrip(props: {
           ))}
         </select>
         <button className="btn small" onClick={props.onEdit}>
-          🎸 Edit tone
+          <Icon name="guitar" /> Edit tone
         </button>
         {switches && <Toggle on={auto} set={props.onAuto} label="Switch with the song" />}
         {switches && (
@@ -1324,12 +1356,40 @@ function ToneStrip(props: {
   )
 }
 
+/** Six strings and a few notes, over the empty Learn a song screen. */
+function EmptyStaff() {
+  const notes: [number, number, string][] = [
+    [70, 5, '0'],
+    [120, 4, '2'],
+    [170, 3, '2'],
+    [220, 2, '1'],
+    [270, 1, '0'],
+    [320, 2, '1'],
+    [370, 3, '2'],
+  ]
+  return (
+    <svg className="empty-staff" viewBox="0 0 440 116" aria-hidden="true">
+      {[0, 1, 2, 3, 4, 5].map((s) => (
+        <line key={s} x1="0" x2="440" y1={13 + s * 18} y2={13 + s * 18} strokeWidth={1 + s * 0.25} />
+      ))}
+      {notes.map(([x, s, n], i) => (
+        <g key={x} className={i === 3 ? 'now' : undefined}>
+          <circle cx={x} cy={13 + s * 18} r="11" />
+          <text x={x} y={13 + s * 18 + 5} textAnchor="middle">
+            {n}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 /** Loudness of the metronome and count-in (shared by every tab). */
 export function MetronomeVolume() {
   const e = useEngineState()
   return (
     <label className="metro-vol" title="Metronome volume">
-      🔊
+      <Icon name="volume" />
       <input type="range" min={0} max={3} step={0.1} value={e.metronomeLevel} onChange={(ev) => engine.setMetronomeLevel(Number(ev.target.value))} />
       <span>{Math.round(e.metronomeLevel * 100)}%</span>
     </label>

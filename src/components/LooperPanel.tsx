@@ -1,16 +1,26 @@
 // The looper in the Jam tab: one big button (also the main foot pedal) for record, close the loop, overdub;
 // Stop/Play (the second pedal), Undo, Clear. Free length, or a number of bars at a tempo with a count-in.
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useEngineState } from '../audio/hooks'
 import { looperClear, looperMain, looperMixdown, looperSecond, looperUndo, setLooper, useLooper } from '../audio/looper'
 import { addTake } from '../skills/takes'
+import { Icon } from './Icon'
 
-const MAIN: Record<string, string> = {
-  idle: '● Record',
+const MAIN: Record<string, ReactNode> = {
+  idle: (
+    <>
+      <Icon name="record" /> Record
+    </>
+  ),
   recording: 'Close the loop',
   playing: '＋ Overdub',
   overdubbing: 'Overdub off',
-  stopped: '▶ Play',
+  stopped: (
+    <>
+      <Icon name="play" /> Play
+    </>
+  ),
 }
 
 const STATUS: Record<string, string> = {
@@ -50,7 +60,7 @@ export function LooperPanel({ jamBpm, startOpen = false, bandRunning = false }: 
     return (
       <div className="looper closed">
         <button className="btn" onClick={() => setOpen(true)}>
-          🔁 Looper{busy ? ` · ${STATUS[lp.state]}` : ''}
+          <Icon name="loop" /> Looper{busy ? ` · ${STATUS[lp.state]}` : ''}
         </button>
       </div>
     )
@@ -58,7 +68,7 @@ export function LooperPanel({ jamBpm, startOpen = false, bandRunning = false }: 
   return (
     <section className={`looper ${lp.state}`} aria-label="Looper">
       <header className="looper-head">
-        <h3>🔁 Looper</h3>
+        <h3><Icon name="loop" /> Looper</h3>
         <span className="looper-status" role="status">
           {lp.countIn !== null ? `Count-in: ${lp.countIn}` : STATUS[lp.state]}
           {lp.layers > 0 && ` · ${lp.layers} layer${lp.layers > 1 ? 's' : ''} · ${lp.lenSec.toFixed(1)} s`}
@@ -95,7 +105,7 @@ export function LooperPanel({ jamBpm, startOpen = false, bandRunning = false }: 
           {barsRecording ? (lp.countIn !== null ? `Count-in ${lp.countIn}` : 'Recording…') : MAIN[lp.state]}
         </button>
         <button className="btn" onClick={() => void looperSecond()} disabled={!busy} data-pedal="next" title="Next pedal (Page Up)">
-          {lp.state === 'stopped' ? '▶ Play' : '■ Stop'}
+          {lp.state === 'stopped' ? <><Icon name="play" /> Play</> : <><Icon name="stop" /> Stop</>}
         </button>
         <button className="btn" onClick={looperUndo} disabled={lp.layers < 2}>
           Undo layer

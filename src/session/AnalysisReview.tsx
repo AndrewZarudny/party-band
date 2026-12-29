@@ -35,7 +35,7 @@ export function AnalysisReview({ song, result, onApply, onClose }: { song: SongS
   return (
     <div className="panel-backdrop center" onClick={onClose}>
       <div className="dialog analysis" onClick={(e) => e.stopPropagation()}>
-        <h2>🔬 What's in the recording</h2>
+        <h2>What's in the recording</h2>
         <p className="hint">
           {result.bpm.toFixed(1)} BPM · the song's first bar starts at {mmss(result.songStart)} · {result.barChords.length} bars ·{' '}
           <b className={result.agreement >= 0.75 ? 'good' : result.agreement >= 0.5 ? 'ok' : 'bad'}>{Math.round(result.agreement * 100)}%</b> of bars agree with the

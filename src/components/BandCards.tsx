@@ -9,6 +9,7 @@ import type { Chord } from '../music/theory'
 import { noteName, pc } from '../music/theory'
 import { ChordDiagram, Keyboard, RhythmGrid } from './PartViews'
 import { ChordName } from './ChordName'
+import { Icon, InstrumentIcon } from './Icon'
 
 export interface CardContext {
   chord: Chord
@@ -45,7 +46,9 @@ export function MemberCard({ m, ctx }: { m: Member; ctx: CardContext }) {
   return (
     <div className={`member-card ${lead ? 'lead' : ''} ${m.me ? 'me' : ''}`}>
       <div className="mc-head">
-        <span className="mc-icon">{info.icon}</span>
+        <span className="mc-icon">
+          <InstrumentIcon of={m.instrument} />
+        </span>
         <span className="mc-name">{m.name}</span>
         <span className="mc-inst">{info.label}</span>
         <span className={`mc-role ${lead ? 'solo' : ''}`}>{role}</span>
@@ -85,7 +88,7 @@ function CardWords({ lines, beat }: { lines: LyricLine[]; beat: number }) {
   return (
     <div className={`mc-words ${show ? '' : 'off'}`}>
       <button className="link mc-words-toggle" onClick={() => setWords(!show)}>
-        {show ? 'hide words' : '🎤 show words'}
+        {show ? 'hide words' : <><Icon name="mic" /> show words</>}
       </button>
       {show && <Karaoke lines={lines} beat={beat} playing compact />}
     </div>
@@ -208,10 +211,10 @@ function LyricsLink({ songTitle }: { songTitle: string }) {
   return (
     <div className="lyrics-link">
       <a className="btn primary big" href={geniusSongUrl(title, artist)} target="_blank" rel="noreferrer">
-        📖 Open “{title}” lyrics ↗
+        <Icon name="book" /> Open “{title}” lyrics ↗
       </a>
       <a className="btn big" href={amdmSearchUrl(title, artist)} target="_blank" rel="noreferrer">
-        🎸 AmDm: words + chords ↗
+        <Icon name="guitar" /> AmDm: words + chords ↗
       </a>
       <a className="link" href={geniusSearchUrl(title, artist)} target="_blank" rel="noreferrer">
         Genius page wrong? search instead
@@ -290,7 +293,7 @@ function AccompanyPart({ m, ctx }: { m: Member; ctx: CardContext }) {
       <RhythmGrid rows={[{ cells: [...(ctx.strum || feel.strum)] }]} now={eighth} />
       {ctx.technique ? (
         <p className="mc-technique">
-          🎸 {ctx.section ? <b>{ctx.section}: </b> : null}
+          <Icon name="guitar" /> {ctx.section ? <b>{ctx.section}: </b> : null}
           {ctx.technique}
         </p>
       ) : null}
@@ -314,7 +317,7 @@ export function BandSetup({ band, setBand, live }: { band: Member[]; setBand: (b
       {!editing &&
         band.map((m) => (
           <span key={m.id} className={`band-chip ${m.me ? 'me' : ''}`}>
-            {INSTRUMENTS[m.instrument].icon} {m.name}
+            <InstrumentIcon of={m.instrument} /> {m.name}
             <small>{INSTRUMENTS[m.instrument].label}</small>
           </span>
         ))}
@@ -329,7 +332,7 @@ export function BandSetup({ band, setBand, live }: { band: Member[]; setBand: (b
               <select value={m.instrument} disabled={live && !m.me} onChange={(e) => update(m.id, { instrument: e.target.value as Instrument })}>
                 {Object.entries(INSTRUMENTS).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {v.icon} {v.label}
+                    {v.label}
                   </option>
                 ))}
               </select>

@@ -5,6 +5,7 @@ import { clearHistory, loadFavorites, loadHistory, loadLibrary, removeFromLibrar
 import { SongSetupBar } from './SongSetupBar'
 import { agoText, learnedState, loadSongNote, normTitle, rehearseList, saveSongNote, songStatus } from '../music/songStatus'
 import { loadGoal } from '../lessons/goal'
+import { Icon } from '../components/Icon'
 
 const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 const when = (t: number) => {
@@ -83,14 +84,14 @@ export function SongsPanel(props: {
               </ul>
               {toRehearse.length > 1 && (
                 <button className="btn small" onClick={() => props.onPlaySet(toRehearse.slice(0, 4).map((x) => x.song))} title="Each one comes up when the one before ends">
-                  ▶ Rehearse {Math.min(4, toRehearse.length)} back to back
+                  <Icon name="play" /> Rehearse {Math.min(4, toRehearse.length)} back to back
                 </button>
               )}
             </div>
           )}
           {favOnly && shown.length > 1 && (
             <button className="btn small" onClick={() => props.onPlaySet(shown)} title="Each one comes up when the one before ends">
-              ▶ Play the favourites back to back
+              <Icon name="play" /> Play the favourites back to back
             </button>
           )}
           <ul>
@@ -116,23 +117,23 @@ export function SongsPanel(props: {
                   <small>
                     {s.key}
                     {s.minor ? 'm' : ''} · {s.bpm} BPM · {totalMin(s)}
-                    {s.lyrics?.some(Boolean) ? ' · 🎤 lyrics' : ''}
+                    {s.lyrics?.some(Boolean) ? ' · lyrics' : ''}
                   </small>
                   <small className="song-state">
-                    {isGoal(s) && <span className="goal-tag">🎯 your goal song</span>}
+                    {isGoal(s) && <span className="goal-tag"><Icon name="target" /> your goal song</span>}
                     {st.lastAt !== null ? `played ${agoText(st.lastAt)} · ${st.finished}/${st.plays} to the end` : 'not played yet'}
                     {learned?.state === 'ready' && (
                       <span className="ready-tag" title="Your part: a whole run at full tempo in Learn a song">
-                        🎸 band-ready
+                        <Icon name="guitar" /> band-ready
                       </span>
                     )}
                     {learned?.state === 'learning' && (
                       <span title="Your part in Learn a song: parts passed">
-                        🎸 {learned.done}/{learned.total} parts
+                        <Icon name="guitar" /> {learned.done}/{learned.total} parts
                       </span>
                     )}
                   </small>
-                  {note && noteOpen !== songKey(s) && <small className="song-note">📝 {note}</small>}
+                  {note && noteOpen !== songKey(s) && <small className="song-note"><Icon name="pencil" /> {note}</small>}
                 </button>
                 <button
                   className={`icon-btn ${note ? 'on' : ''}`}
@@ -140,7 +141,7 @@ export function SongsPanel(props: {
                   aria-pressed={noteOpen === songKey(s)}
                   onClick={() => setNoteOpen(noteOpen === songKey(s) ? null : songKey(s))}
                 >
-                  📝
+                  <Icon name="pencil" />
                 </button>
                 <button
                   className="icon-btn"
@@ -200,13 +201,13 @@ export function SongsPanel(props: {
                     <small>
                       {when(h.startedAt)} · {mmss(h.playedSec)}
                       {h.totalSec ? ` / ${mmss(h.totalSec)}` : ''} {h.finished ? '· ✓ played to the end' : h.endedAt ? '· stopped' : '· playing'}
-                      {h.withRecording ? ' · 🎧 with the record' : ''}
+                      {h.withRecording ? ' · with the record' : ''}
                     </small>
                     {h.players.length > 0 && <small className="hist-players">{h.players.join(' · ')}</small>}
                   </div>
                   {lib && (
                     <button className="btn small" onClick={() => props.onPlay(lib)}>
-                      ▶ again
+                      <Icon name="play" /> again
                     </button>
                   )}
                 </li>

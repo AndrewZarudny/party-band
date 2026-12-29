@@ -1,4 +1,5 @@
 import { sectionJump, segmentAt, type Segment } from '../music/songForm'
+import { Icon } from './Icon'
 
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
@@ -35,7 +36,9 @@ export function SongProgress({
     <div className="song-progress">
       {onSeek && (
         <button className="btn small sp-step" disabled={prev === null} onClick={() => prev !== null && onSeek(prev)} title="Back to the start of this section (twice: the one before)">
-          ◀
+          <span className="flip">
+            <Icon name="play" />
+          </span>
         </button>
       )}
       <div className="sp-bar">
@@ -59,7 +62,7 @@ export function SongProgress({
       </div>
       {onSeek && (
         <button className="btn small sp-step" disabled={next === null} onClick={() => next !== null && onSeek(next)} data-pedal="next" title="Next section (the next pedal)">
-          ▶
+          <Icon name="play" />
         </button>
       )}
       {onLoop && (
@@ -69,12 +72,12 @@ export function SongProgress({
           onClick={() => onLoop(loopIdx !== null ? null : here)}
           title={loopIdx !== null ? `Looping ${segments[loopIdx]?.section}: click to play on` : `Loop ${segments[here]?.section} until you stop it`}
         >
-          🔁{loopIdx !== null ? ` ${segments[loopIdx]?.section}` : ''}
+          <Icon name="loop" />{loopIdx !== null ? ` ${segments[loopIdx]?.section}` : ''}
         </button>
       )}
       <div className="sp-time">
         {ended ? (
-          <b>🏁 End of song</b>
+          <b><Icon name="flag" /> End of song</b>
         ) : (
           <>
             {clock(pos * spb)} / {clock(total * spb)}

@@ -9,6 +9,7 @@ import { getPracticeSnapshot } from '../../practice/log'
 import { practiceDaySec } from '../../practice/data'
 import { minutesByActivity } from '../../practice/stats'
 import { dayKey, loadProgress } from '../progress'
+import { Icon } from '../../components/Icon'
 
 const STATUS: Record<string, string> = {
   listening: 'Listening',
@@ -37,7 +38,7 @@ export function LiveCoachBar() {
           title="A coach you can talk to: it speaks after each run and answers what you ask"
         >
           <span className="lc-mic" aria-hidden>
-            🎙
+            <Icon name="mic" />
           </span>
           <span className="lc-label">Live coach</span>
         </button>

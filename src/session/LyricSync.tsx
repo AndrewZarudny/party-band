@@ -3,6 +3,7 @@ import type { Segment, SongSetup } from '../music/songForm'
 import { sungLines } from '../music/lyrics'
 import type { AutoSyncResult, Recording } from './autoSync'
 import { LANGUAGES, autoSync, guessLanguage } from './autoSync'
+import { Icon } from '../components/Icon'
 
 interface Cue {
   formIdx: number
@@ -131,12 +132,12 @@ export function LyricSync(props: {
     return (
       <div className="lyric-sync closed">
         <button className="btn" onClick={() => setOpen(true)}>
-          🎤 Sync the words to the song
+          <Icon name="mic" /> Sync the words to the song
         </button>
         {props.recording && helper?.ready && (
           <>
             <button className="btn primary" disabled={auto.busy} onClick={() => void runAuto()} title="Finds when each word is sung on the recording (runs on this Mac)">
-              {auto.busy ? '🤖 Syncing…' : '🤖 Auto-sync to the recording'}
+              {auto.busy ? <><Icon name="sparkles" /> Syncing…</> : <><Icon name="sparkles" /> Auto-sync to the recording</>}
             </button>
             <select value={language} onChange={(e) => setLanguage(e.target.value)} disabled={auto.busy} title="Language of the words">
               {LANGUAGES.map(([code, label]) => (
@@ -163,7 +164,7 @@ export function LyricSync(props: {
   return (
     <div className="lyric-sync">
       <div className="row spread">
-        <b>🎤 Sync the words</b>
+        <b><Icon name="mic" /> Sync the words</b>
         <span className="hint">
           {tapped} line{tapped === 1 ? '' : 's'} tapped · {synced}/{sections.length} sections saved before
         </span>
@@ -174,7 +175,7 @@ export function LyricSync(props: {
       </p>
       {!props.running ? (
         <button className="btn primary big" onClick={props.onStart}>
-          ▶ Play the song
+          <Icon name="play" /> Play the song
         </button>
       ) : cue ? (
         <button

@@ -3,6 +3,7 @@
 import { BEATS, BEAT_STYLES, beatById, fitBars } from './beatPatterns'
 import { pickBeat, setBeatVolume, toggleBeat, useBeat } from './beats'
 import { setLoopPrefs, useGigLoop } from './tracks'
+import { Icon } from '../components/Icon'
 
 export function BeatBar({ hasLoop }: { hasLoop: boolean }) {
   const bt = useBeat()
@@ -37,7 +38,7 @@ export function BeatBar({ hasLoop }: { hasLoop: boolean }) {
         ))}
       </select>
       <button className={`btn small ${bt.on ? 'primary' : ''}`} aria-pressed={bt.on} onClick={() => void toggleBeat()} title="Play the beat at the looper's tempo (key D)">
-        {bt.loading ? '…' : bt.on ? '■ Stop drums' : '▶ Drums'} <kbd>D</kbd>
+        {bt.loading ? '…' : bt.on ? <><Icon name="stop" /> Stop drums</> : <><Icon name="play" /> Drums</>} <kbd>D</kbd>
       </button>
       <label className="gig-beat-vol" title="The beat's own volume (the Loops fader turns it down too)">
         <input type="range" min={0} max={1.5} step={0.01} value={bt.vol} onChange={(ev) => setBeatVolume(Number(ev.target.value))} aria-label="Drum volume" />

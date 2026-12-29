@@ -9,6 +9,7 @@ import { AMP_MODELS, isOn, modelOf, withBlock } from '../audio/tone'
 import type { CaptureEntry } from '../music/library'
 import { listCaptures } from '../music/library'
 import { BOXES, type BoxDef, type KnobDef, type Slot, turnKnob } from '../audio/toneBoard'
+import { Icon } from '../components/Icon'
 
 const AMP_SHORT: Record<AmpModel, { name: string; hint: string }> = {
   clean: { name: 'US Clean', hint: 'Sparkly, lots of headroom' },
@@ -210,7 +211,7 @@ export function ToneMode({ onConnect }: { onConnect: () => void }) {
             disabled={!name.trim()}
             onClick={() => {
               savePreset(name)
-              setSaved(`Saved “${name.trim()}” to My tones. It's in the 🎸 panel and Learn a song too.`)
+              setSaved(`Saved “${name.trim()}” to My tones. It's in the guitar panel and Learn a song too.`)
             }}
           >
             Save as new
@@ -246,7 +247,7 @@ function FreezeControl({ tone, frozen, onLevel }: { tone: Tone; frozen: boolean;
   return (
     <div className="tm-freeze">
       <button className={`btn ${frozen ? 'primary' : ''}`} aria-pressed={frozen} onClick={() => engine.setFreeze(!frozen)}>
-        {frozen ? '❄ Frozen: click to let go' : '❄ Freeze'}
+        {frozen ? <><Icon name="freeze" /> Frozen: click to let go</> : <><Icon name="freeze" /> Freeze</>}
       </button>
       <label>
         Level <input type="range" min={0} max={10} step={0.5} value={tone.freezeLevel ?? 8} onChange={(ev) => onLevel(Number(ev.target.value))} />
@@ -364,7 +365,7 @@ function Board(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; sel:
         )
       })}
       <div className="tm-jack" title="Your headphones or speakers">
-        <span className="tm-jack-icon">🎧</span>
+        <span className="tm-jack-icon"><Icon name="headphones" /></span>
         <small>Out</small>
       </div>
     </div>
@@ -376,7 +377,7 @@ function InJack() {
   const hot = useLevel() > 0.004
   return (
     <div className={`tm-jack ${hot ? 'hot' : ''}`} title="Your guitar">
-      <span className="tm-jack-icon">🎸</span>
+      <span className="tm-jack-icon"><Icon name="guitar" /></span>
       <small>In</small>
     </div>
   )
@@ -444,7 +445,7 @@ function AmpPicker(props: { tone: Tone; setup: ReturnType<typeof currentSetup>; 
             ))}
           </select>
         ) : (
-          <span className="muted">None yet. Find one on TONE3000 from the 🎸 panel, or import a .nam file.</span>
+          <span className="muted">None yet. Find one on TONE3000 from the guitar panel (the button at the top right), or import a .nam file.</span>
         )}
         <label className="btn small">
           Import .nam

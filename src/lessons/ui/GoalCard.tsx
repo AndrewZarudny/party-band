@@ -5,6 +5,7 @@ import { isPassed } from '../progress'
 import { goalPace, loadGoal, pathShare, saveGoal } from '../goal'
 import { partsOf, songPath } from '../../music/songPath'
 import type { MapSong, MapSongPart } from './LessonMap'
+import { Icon } from '../../components/Icon'
 
 const STATUS = { done: 'Band-ready. Goal reached.', ahead: 'Ahead of schedule.', 'on track': 'On track.', behind: 'Behind schedule: the Song block works on it every session.', past: 'The date has passed. Pick a new one.' } as const
 
@@ -73,7 +74,7 @@ export function GoalCard({ progress, songs, songParts, onOpen, onSong }: { progr
       {pace.status === 'done' ? (
         <div className="ls-then-row">
           <span>
-            🎸 <b>Goal reached:</b> {goal.title} is band-ready. Play it with the band.
+            <Icon name="guitar" /> <b>Goal reached:</b> {goal.title} is band-ready. Play it with the band.
           </span>
           <button className="ls-btn small primary" onClick={() => set(null)}>
             Set the next goal

@@ -9,6 +9,7 @@ import { gigLoop, useGigLoop } from './tracks'
 import { autoVoiceDelayMs, closeMic, micPeak, openMic, setMicDevice, setMicPrefs, setVoiceDelay, useMic, voiceDelayMs } from './voiceMic'
 import { looksBluetooth } from './voiceMath'
 import { MAX_TAKE_SEC, deleteTake, downloadTake, fitsLoop, playTake, setVoiceVolume, stopTake, toggleTake, useVoice } from './voiceTakes'
+import { Icon } from '../components/Icon'
 
 /** The mic's level about 20 times a second; "too loud" stays lit for a second and a half. */
 function MicMeter() {
@@ -40,7 +41,7 @@ function TakeRow({ s, state }: { s: SavedSample; state?: 'waiting' | 'playing' }
   return (
     <li className="gig-take">
       <button className={`gig-browser-play ${state ? 'on' : ''}`} aria-label={state ? `Stop ${s.name}` : `Play ${s.name}`} onClick={() => void playTake(s.id)}>
-        {state ? '■' : '▶'}
+        {state ? <Icon name="stop" /> : <Icon name="play" />}
       </button>
       <input
         aria-label="Name of the take"
@@ -76,7 +77,7 @@ function TakeRow({ s, state }: { s: SavedSample; state?: 'waiting' | 'playing' }
         ⤓ WAV
       </button>
       <button className={`btn small ${sure ? 'primary' : 'ghost'}`} aria-label={`Delete ${s.name}`} onBlur={() => setSure(false)} onClick={() => (sure ? void deleteTake(s.id) : setSure(true))}>
-        {sure ? 'Delete?' : '🗑'}
+        {sure ? 'Delete?' : <Icon name="trash" />}
       </button>
     </li>
   )
@@ -102,9 +103,9 @@ export function VoiceCard() {
   return (
     <div className="gig-voice">
       <div className="gig-voice-row">
-        <span className="gig-voice-title">🎤 Voice</span>
+        <span className="gig-voice-title"><Icon name="mic" /> Voice</span>
         <button className={`btn gig-rec ${v.recording ? 'on' : ''}`} disabled={v.saving || m.opening} onClick={() => void toggleTake()} title={`Records the microphone, up to ${MAX_TAKE_SEC / 60} minutes, while the loops play (key A)`}>
-          {v.recording ? `■ Stop · ${clock(v.sec)}` : v.saving ? 'Saving…' : m.opening ? 'Starting the mic…' : '● Record voice'} <kbd>A</kbd>
+          {v.recording ? <><Icon name="stop" /> Stop · {clock(v.sec)}</> : v.saving ? 'Saving…' : m.opening ? 'Starting the mic…' : <><Icon name="record" /> Record voice</>} <kbd>A</kbd>
         </button>
         {m.on ? (
           <>
@@ -173,7 +174,7 @@ export function VoiceCard() {
       )}
       {m.on && looksBluetooth(m.label) && <p className="hint gig-err">This looks like a Bluetooth mic: those record in phone-call quality. The Mac's own mic or a wired one sounds much better.</p>}
       <p className="hint gig-help">
-        {running ? 'Sing over the loops for as long as you like; the take remembers its place in the loop.' : 'Sing on your own, or record a loop first and sing over it.'} To loop a phrase, switch a track to 🎤. Wear headphones, or the
+        {running ? 'Sing over the loops for as long as you like; the take remembers its place in the loop.' : 'Sing on your own, or record a loop first and sing over it.'} To loop a phrase, switch a track to Voice. Wear headphones, or the
         mic records the loops too.
       </p>
       {takes.length > 0 && (

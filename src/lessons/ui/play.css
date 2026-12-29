@@ -843,10 +843,10 @@
 }
 .lp-track select {
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 26px 4px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background-color: var(--panel);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-ui);
@@ -858,8 +858,6 @@
 .lp-vol input {
   flex: 0 1 220px;
   min-width: 120px;
-  height: 28px;
-  accent-color: var(--accent);
 }
 .lp-vol b {
   min-width: 4ch;
