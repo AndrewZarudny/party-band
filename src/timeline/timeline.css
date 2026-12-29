@@ -22,8 +22,8 @@
 .tl-grid { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
 .tl-heads { width: 190px; flex: none; border-right: 1px solid var(--line); background: var(--panel); }
 .tl-corner { height: 56px; padding: 32px 10px 0; font-size: 0.75rem; color: var(--muted); border-bottom: 1px solid var(--line); }
-.tl-head { height: 72px; padding: 8px 8px 6px 10px; border-left: 4px solid var(--trk); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
-.tl-head.sel { background: var(--panel-2); }
+.tl-head { height: 72px; padding: 8px 8px 6px 10px; border-left: 4px solid var(--trk); background: linear-gradient(90deg, color-mix(in srgb, var(--trk) 16%, transparent), transparent 70%); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+.tl-head.sel { background: linear-gradient(90deg, color-mix(in srgb, var(--trk) 26%, transparent), transparent 80%) var(--panel-2); }
 .tl-head-top { display: flex; gap: 3px; }
 .tl-head-top input { flex: 1; width: 0; padding: 3px 5px !important; background: transparent !important; border-color: transparent !important; font-weight: 600; font-size: var(--fs-ui); }
 .tl-head-top input:focus { border-color: var(--line) !important; }
@@ -55,7 +55,7 @@
 .tl-lane.sel { background: rgb(var(--text-rgb) / 0.04); }
 .tl-lane.quiet .tl-clip { opacity: 0.4; }
 .tl-empty { position: absolute; left: 24px; top: 26px; margin: 0; color: var(--muted); pointer-events: none; }
-.tl-clip { position: absolute; top: 4px; bottom: 4px; border-radius: 7px; border: 1px solid var(--trk); background: color-mix(in srgb, var(--trk) 24%, var(--bg)); overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.tl-clip { position: absolute; top: 4px; bottom: 4px; border-radius: 7px; border: 1px solid var(--trk); background: linear-gradient(color-mix(in srgb, var(--trk) 38%, var(--bg)), color-mix(in srgb, var(--trk) 20%, var(--bg)) 45%); box-shadow: var(--lift); overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
 .tl-clip:active { cursor: grabbing; }
 .tl-clip.sel { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); z-index: 1; }
 .tl-clip.missing { border-style: dashed; }

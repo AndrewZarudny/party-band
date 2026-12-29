@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { STANDARD_TUNING, noteName } from '../music/theory'
 import type { Finger } from '../lessons/types'
 
@@ -31,6 +32,8 @@ const STRING_GAP = 30
 const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21]
 
 export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, flats, tuning = STANDARD_TUNING, arrow, onPick }: Props) {
+  // Gradient names must differ between boards: one inside a hidden tab would leave the others unpainted.
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
   // Blend of real fret spacing and linear spacing so high frets stay readable.
   const fretX = (f: number) => {
     const real = (1 - Math.pow(2, -f / 12)) / (1 - Math.pow(2, -maxFret / 12))
@@ -43,6 +46,29 @@ export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, f
 
   return (
     <svg className="fretboard" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={arrow ? `Fretboard. ${arrow.label}` : 'Fretboard'}>
+      <defs>
+        <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1">
+          <stop className="fb-w1" offset="0" />
+          <stop className="fb-w2" offset="0.45" />
+          <stop className="fb-w3" offset="1" />
+        </linearGradient>
+        <pattern id={`${id}g`} width="260" height="46" patternUnits="userSpaceOnUse">
+          <path className="fb-grain" d="M0 5C70 2 150 9 260 5M0 14C90 18 170 10 260 14M0 24C60 21 190 28 260 24M0 33C110 37 160 30 260 33M0 41C80 39 180 44 260 41" />
+          <path className="fb-pore" d="M12 9h26M88 20h18M150 29h34M40 37h22M206 11h20M224 36h28M118 4h16" />
+        </pattern>
+        <linearGradient id={`${id}m`}>
+          <stop offset="0" stopColor="#8d8371" />
+          <stop offset="0.4" stopColor="#f6efdf" />
+          <stop offset="1" stopColor="#6f6656" />
+        </linearGradient>
+        <radialGradient id={`${id}p`} cx="0.35" cy="0.3" r="0.9">
+          <stop offset="0" stopColor="#d9d0be" />
+          <stop offset="0.6" stopColor="#a1957f" />
+          <stop offset="1" stopColor="#736854" />
+        </radialGradient>
+      </defs>
+      <rect className="fb-wood" fill={`url(#${id}w)`} x={NUT_X} y={TOP - 11} width={fretX(maxFret) - NUT_X} height={bottom - TOP + 22} rx={3} />
+      <rect fill={`url(#${id}g)`} x={NUT_X} y={TOP - 11} width={fretX(maxFret) - NUT_X} height={bottom - TOP + 22} rx={3} />
       {highlightFrom !== undefined && highlightTo !== undefined && (
         <rect
           className="fb-window"
@@ -53,22 +79,26 @@ export function Fretboard({ markers, maxFret = 22, highlightFrom, highlightTo, f
           rx={8}
         />
       )}
-      <rect className="fb-wood" x={NUT_X} y={TOP - 8} width={fretX(maxFret) - NUT_X} height={bottom - TOP + 16} />
       {INLAYS.filter((f) => f <= maxFret).map((f) => (
-        <circle key={f} className="fb-inlay" cx={noteX(f)} cy={(TOP + bottom) / 2} r={6} />
+        <circle key={f} className="fb-inlay" fill={`url(#${id}p)`} cx={noteX(f)} cy={(TOP + bottom) / 2} r={6} />
       ))}
       {maxFret >= 12 && (
         <>
-          <circle className="fb-inlay" cx={noteX(12)} cy={stringY(1.5)} r={6} />
-          <circle className="fb-inlay" cx={noteX(12)} cy={stringY(3.5)} r={6} />
+          <circle className="fb-inlay" fill={`url(#${id}p)`} cx={noteX(12)} cy={stringY(1.5)} r={6} />
+          <circle className="fb-inlay" fill={`url(#${id}p)`} cx={noteX(12)} cy={stringY(3.5)} r={6} />
         </>
       )}
       {Array.from({ length: maxFret + 1 }, (_, f) => (
-        <line key={f} className={f === 0 ? 'fb-nut' : 'fb-fret'} x1={fretX(f)} x2={fretX(f)} y1={TOP - 8} y2={bottom + 8} />
+        <g key={f}>
+          <rect className="fb-shade" x={fretX(f) + 1} y={TOP - 11} width={f === 0 ? 7 : 4} height={bottom - TOP + 22} />
+          <rect className={f === 0 ? 'fb-nut' : undefined} fill={f === 0 ? undefined : `url(#${id}m)`} x={fretX(f) - (f === 0 ? 4 : 1.5)} y={TOP - 11} width={f === 0 ? 7 : 3} height={bottom - TOP + 22} rx={1} />
+        </g>
       ))}
       {tuning.map((open, s) => (
         <g key={s}>
-          <line className="fb-string" x1={NUT_X} x2={fretX(maxFret)} y1={stringY(s)} y2={stringY(s)} strokeWidth={0.8 + (5 - s) * 0.35} />
+          <line className="fb-string-shade" x1={NUT_X} x2={fretX(maxFret)} y1={stringY(s) + 2.5} y2={stringY(s) + 2.5} strokeWidth={1.2 + (5 - s) * 0.35} />
+          <line className={s < 3 ? 'fb-string wound' : 'fb-string'} x1={NUT_X - 4} x2={fretX(maxFret)} y1={stringY(s)} y2={stringY(s)} strokeWidth={1 + (5 - s) * 0.42} />
+          {s < 3 && <line className="fb-winding" x1={NUT_X - 4} x2={fretX(maxFret)} y1={stringY(s)} y2={stringY(s)} strokeWidth={1 + (5 - s) * 0.42} />}
           <text className="fb-open" x={4} y={stringY(s) + 4}>
             {noteName(open)}
           </text>
