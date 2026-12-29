@@ -23,6 +23,7 @@ import { CheckInCard } from './CheckInCard'
 import { Dino } from './Dino'
 import { TodayCard } from './TodayPlan'
 import { PocketCard, WeekDots, WeeklyNote } from './SessionCards'
+import { Icon } from '../../components/Icon'
 
 // A guitar pick, point down. The node shape, star pips and bullets all reuse it.
 const PICK = 'M20 41C13 34 3 23 3 13.5 3 6 10.5 2.5 20 2.5S37 6 37 13.5C37 23 27 34 20 41Z'
@@ -229,7 +230,7 @@ function StageRow({ stage, progress, current, onOpen, parts = [] }: { stage: Sta
         <span className="ls-world-skill">{stage.skill}</span>
         {video && (
           <a className="ls-world-video" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer" title={`${video.title} · ${video.by}`}>
-            ▶ See it played
+            <Icon name="play" /> See it played
           </a>
         )}
         {max > 0 && (

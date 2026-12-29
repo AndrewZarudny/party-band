@@ -36,6 +36,7 @@ import { practice } from '../account/activity'
 import { KINDS, daysBefore, dayKey } from '../practice/data'
 import { getPracticeSnapshot, subscribePractice } from '../practice/log'
 import { fmtDuration } from '../practice/stats'
+import { Icon } from '../components/Icon'
 
 type Screen =
   | { at: 'home' }
@@ -249,7 +250,7 @@ function LessonRow({ id, title, goal, p, now, onOpen }: { id: string; title: str
     <li>
       <button className={`th-lesson${passed ? ' passed' : ''}`} disabled={!open} onClick={() => onOpen(id)}>
         <span className="th-lesson-mark" aria-hidden>
-          {passed ? '✓' : open ? '○' : '·'}
+          {passed ? '✓' : open ? '○' : <Icon name="lock" />}
         </span>
         <span className="th-lesson-text">
           <b>{title}</b>
@@ -297,7 +298,7 @@ function Learn({ lesson, onQuiz, onBack }: { lesson: TheoryLesson; onQuiz: () =>
               )}
               {c.sound && (
                 <button className="ls-btn small" onClick={() => c.sound && void playNotes(c.sound.midis, c.sound.together)}>
-                  ▶ {c.sound.label}
+                  <Icon name="play" /> {c.sound.label}
                 </button>
               )}
             </li>

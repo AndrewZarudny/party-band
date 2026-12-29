@@ -3,6 +3,7 @@ import type { SavedPhrase } from '../music/pinned'
 export type { SavedPhrase } from '../music/pinned'
 import { Toggle } from '../modes/SongMode'
 import { ChordName } from './ChordName'
+import { Icon } from './Icon'
 
 
 
@@ -28,7 +29,7 @@ function PhraseCard(props: { phrase: SavedPhrase; ptr?: number; small?: boolean;
             props.onPin()
           }}
         >
-          📌
+          <Icon name="pin" />
         </button>
         {props.extra}
       </div>
@@ -115,7 +116,7 @@ export function PhraseBoard(props: {
         <div className="phrase-set-head">
           <span className="label">My set ({pinned.length})</span>
           {pinned.length > 0 && <Toggle on={props.setMode} set={props.onSetMode} label="Practise my set" />}
-          <span className="hint">{pinned.length ? 'Drag to reorder · click to play' : 'Pin phrases you like (📌) to build your own set to practise.'}</span>
+          <span className="hint">{pinned.length ? 'Drag to reorder · click to play' : 'Pin phrases you like to build your own set to practise.'}</span>
         </div>
         {pinned.length > 0 && (
           <div className="phrase-scroll">

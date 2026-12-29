@@ -17,6 +17,7 @@ import type { Piece } from '../timeline/sources'
 import { exportSong, play, player, position, record, seek, setClick, stop, toggle, usePlayer } from '../timeline/player'
 import { createTimeline, deleteTimeline, edit, endMerge, openTimeline, redo, saveNow, setError, timeline, undo, useTimeline } from '../timeline/store'
 import '../timeline/timeline.css'
+import { Icon } from '../components/Icon'
 
 const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8', '#dc7464', '#a6c77f']
 const LANE = 72 // a track's height, as in timeline.css
@@ -305,18 +306,18 @@ export function RecordMode({ onConnect }: { onConnect: () => void }) {
       {/* ---- Transport ---- */}
       <div className="tl-bar">
         <button className="btn small" onClick={() => seek(0)} aria-label="Back to the start" title="Home">
-          ⏮
+          <Icon name="rewind" />
         </button>
         <button className="btn primary tl-play" disabled={pl.recording !== null} onClick={() => void toggle()}>
-          {pl.loading ? 'Loading…' : pl.playing ? '■ Stop' : '▶ Play'} <kbd>Space</kbd>
+          {pl.loading ? 'Loading…' : pl.playing ? <><Icon name="stop" /> Stop</> : <><Icon name="play" /> Play</>} <kbd>Space</kbd>
         </button>
         {e.running ? (
           <button className={`btn tl-rec ${pl.recording ? 'on' : ''}`} onClick={() => void record(onTrack)} title="Records your guitar from the playhead onto the chosen track, after four clicks">
-            {pl.recording ? '■ Stop recording' : `● Record guitar on ${song.tracks.find((t) => t.id === onTrack)!.name}`} <kbd>R</kbd>
+            {pl.recording ? <><Icon name="stop" /> Stop recording</> : <><Icon name="record" /> Record guitar on {song.tracks.find((t) => t.id === onTrack)!.name}</>} <kbd>R</kbd>
           </button>
         ) : (
           <button className="btn" onClick={onConnect}>
-            🎸 Connect your guitar to record
+            <Icon name="guitar" /> Connect your guitar to record
           </button>
         )}
         <span className="tl-clock" ref={text} />
@@ -524,7 +525,7 @@ export function RecordMode({ onConnect }: { onConnect: () => void }) {
               Delete
             </button>
             <button className="btn small" onClick={() => (seek(starts[secIdx]), void play())}>
-              ▶ Play from here
+              <Icon name="play" /> Play from here
             </button>
           </>
         ) : (

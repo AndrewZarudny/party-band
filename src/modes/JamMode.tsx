@@ -53,6 +53,7 @@ import { AudioClock } from '../lessons/clock'
 import { defaultOffsetMs, deviceKey, loadLatency } from '../lessons/calibration'
 import { setCoachPlaying } from '../lessons/liveCoach'
 import { ChordList, ChordName } from '../components/ChordName'
+import { Icon, InstrumentIcon } from '../components/Icon'
 
 interface Played {
   midi: number
@@ -931,110 +932,113 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
   return (
     <div className={`jam-mode${view === 'songs' && song && sheetOpen ? ' with-sheet' : ''}`}>
       <div className="jam-controls">
+        {/* What to play over. */}
         {view === 'jam' && (
-          <>
-        <label>
-          Key
-          <select value={keyRoot} onChange={(e) => setKeyRoot(Number(e.target.value))}>
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i} value={i}>
-                {noteName(i, prefersFlats(i, scale.minor))}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Scale
-          <select value={scaleId} onChange={(e) => setScaleId(e.target.value)}>
-            {Object.entries(SCALES).map(([id, s]) => (
-              <option key={id} value={id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Progression
-          <select value={progIdx} onChange={(e) => setProgIdx(Number(e.target.value))} disabled={!!custom.trim() || !!song}>
-            {PROGRESSIONS.map((p, i) => (
-              <option key={i} value={i}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grow">
-          …or type chords
-          <input value={custom} placeholder="e.g. Am F C G   or   i bVII bVI V" onChange={(e) => setCustom(e.target.value)} />
-        </label>
-          </>
+          <div className="jam-row">
+            <label>
+              Key
+              <select value={keyRoot} onChange={(e) => setKeyRoot(Number(e.target.value))}>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <option key={i} value={i}>
+                    {noteName(i, prefersFlats(i, scale.minor))}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Scale
+              <select value={scaleId} onChange={(e) => setScaleId(e.target.value)}>
+                {Object.entries(SCALES).map(([id, s]) => (
+                  <option key={id} value={id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Progression
+              <select value={progIdx} onChange={(e) => setProgIdx(Number(e.target.value))} disabled={!!custom.trim() || !!song}>
+                {PROGRESSIONS.map((p, i) => (
+                  <option key={i} value={i}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Beats / chord
+              <select value={beatsPerChord} onChange={(e) => setBeatsPerChord(Number(e.target.value))}>
+                {[2, 3, 4, 6, 8].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grow">
+              …or type chords
+              <input value={custom} placeholder="e.g. Am F C G   or   i bVII bVI V" onChange={(e) => setCustom(e.target.value)} />
+            </label>
+          </div>
         )}
-        <label title={recLocked ? 'Playing along with the record: the tempo is the record’s. Turn the record off to change it.' : undefined}>
-          BPM {Math.round(bpm * 10) / 10}
-          {recLocked && ' · the record’s'}
-          <input type="range" min={50} max={180} value={bpm} disabled={recLocked} onChange={(e) => setBpm(Number(e.target.value))} />
-        </label>
-        {view === 'jam' && (
+        {/* How the band plays it, what you hear, and Start. */}
+        <div className="jam-row">
+          <label title={recLocked ? 'Playing along with the record: the tempo is the record’s. Turn the record off to change it.' : undefined}>
+            BPM {Math.round(bpm * 10) / 10}
+            {recLocked && ' · the record’s'}
+            <input type="range" min={50} max={180} value={bpm} disabled={recLocked} onChange={(e) => setBpm(Number(e.target.value))} />
+          </label>
           <label>
-            Beats / chord
-            <select value={beatsPerChord} onChange={(e) => setBeatsPerChord(Number(e.target.value))}>
-              {[2, 3, 4, 6, 8].map((n) => (
-                <option key={n}>{n}</option>
+            Position: fret {pos}
+            <input type="range" min={0} max={15} value={pos} onChange={(e) => setPosition(Number(e.target.value))} />
+          </label>
+          <label>
+            Feel
+            <select value={feelId} onChange={(e) => setFeelId(e.target.value)}>
+              {Object.entries(FEELS).map(([id, f]) => (
+                <option key={id} value={id}>
+                  {f.label}
+                </option>
               ))}
             </select>
           </label>
-        )}
-        <label>
-          Position: fret {pos}
-          <input type="range" min={0} max={15} value={pos} onChange={(e) => setPosition(Number(e.target.value))} />
-        </label>
-        <label>
-          Feel
-          <select value={feelId} onChange={(e) => setFeelId(e.target.value)}>
-            {Object.entries(FEELS).map(([id, f]) => (
-              <option key={id} value={id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Solos
-          <select value={rotation} onChange={(e) => setRotation(Number(e.target.value))}>
-            <option value={0}>Fixed (no rotation)</option>
-            <option value={1}>Swap every round</option>
-            <option value={2}>Swap every 2 rounds</option>
-            <option value={4}>Swap every 4 rounds</option>
-          </select>
-        </label>
-        <Toggle on={click} set={setClick} label="Click" />
-        <MetronomeVolume />
-        <div className="backing-ctl">
-          <Toggle on={backingOn} set={setBackingOn} label="Backing track" />
-          {backingOn &&
-            (['drums', 'bass', 'keys'] as BackingPart[]).map((p) => (
-              <button
-                key={p}
-                className={`seg ${parts[p] ? 'on' : ''}`}
-                title={covered(p === 'keys' ? 'keys' : p) ? 'Someone in the band plays this' : 'Nobody in the band plays this'}
-                onClick={() => setPartOverride({ ...partOverride, [p]: !parts[p] })}
-              >
-                {p === 'drums' ? '🥁 Drums' : p === 'bass' ? '🎸 Bass' : '🎹 Keys'}
-              </button>
-            ))}
-          {backingOn && <input type="range" min={0} max={1} step={0.05} value={backingVol} onChange={(e) => setBackingVol(Number(e.target.value))} title="Backing volume" />}
-          {backingOn && <BandSoundSwitch />}
+          <label>
+            Solos
+            <select value={rotation} onChange={(e) => setRotation(Number(e.target.value))}>
+              <option value={0}>Fixed (no rotation)</option>
+              <option value={1}>Swap every round</option>
+              <option value={2}>Swap every 2 rounds</option>
+              <option value={4}>Swap every 4 rounds</option>
+            </select>
+          </label>
+          <span className="jam-click">
+            <Toggle on={click} set={setClick} label="Click" />
+            <MetronomeVolume />
+          </span>
+          <Toggle on={auto} set={setAuto} label="Auto-advance" />
+          <div className="backing-ctl">
+            <Toggle on={backingOn} set={setBackingOn} label="Backing track" />
+            {backingOn &&
+              (['drums', 'bass', 'keys'] as BackingPart[]).map((p) => (
+                <button
+                  key={p}
+                  className={`seg ${parts[p] ? 'on' : ''}`}
+                  title={covered(p === 'keys' ? 'keys' : p) ? 'Someone in the band plays this' : 'Nobody in the band plays this'}
+                  onClick={() => setPartOverride({ ...partOverride, [p]: !parts[p] })}
+                >
+                  {p === 'drums' ? <><Icon name="drums" /> Drums</> : p === 'bass' ? <><Icon name="bass" /> Bass</> : <><Icon name="keys" /> Keys</>}
+                </button>
+              ))}
+            {backingOn && <input type="range" min={0} max={1} step={0.05} value={backingVol} onChange={(e) => setBackingVol(Number(e.target.value))} title="Backing volume" />}
+            {backingOn && <BandSoundSwitch />}
+          </div>
+          {/* The main pedal starts and stops the band, unless the looper is open (then it records). */}
+          <button className="btn primary" onClick={() => (running ? stop() : start())} data-pedal={looper.panelOpen ? undefined : 'go'} title="Space, or the main pedal">
+            {running ? <><Icon name="stop" /> Stop</> : <><Icon name="play" /> Start</>}
+          </button>
         </div>
-        <Toggle on={auto} set={setAuto} label="Auto-advance" />
-        {/* The main pedal starts and stops the band, unless the looper is open (then it records). */}
-        <button className="btn primary" onClick={() => (running ? stop() : start())} data-pedal={looper.panelOpen ? undefined : 'go'} title="Space, or the main pedal">
-          {running ? '■ Stop' : '▶ Start'}
-        </button>
       </div>
 
       {view === 'jam' && <GoalSongBar current={songSel} onPlay={playSong} />}
       {view === 'jam' && jamDone?.s && <JamSummaryCard s={jamDone.s} usual={jamDone.usual} timing={jamDone.timing} onClose={() => setJamDone(null)} />}
-      {view === 'jam' && <LooperPanel jamBpm={bpm} bandRunning={running} />}
 
       {view === 'songs' && (
         <SongsPanel
@@ -1158,7 +1162,10 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
           }}
         />
       )}
-      <HostSession onMembers={setLiveMembers} />
+      <div className="jam-extras">
+        {view === 'jam' && <LooperPanel jamBpm={bpm} bandRunning={running} />}
+        <HostSession onMembers={setLiveMembers} />
+      </div>
       <BandSetup band={band} setBand={setBand} live={!!liveMembers} />
 
       <div className="game-plan">
@@ -1231,12 +1238,12 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
       {song && setPos >= 0 && (
         <div className="set-bar hint">
           <span>
-            🎶 Set: song {setPos + 1} of {set.length}
+            <Icon name="music" /> Set: song {setPos + 1} of {set.length}
             {nextInSet ? ` · next: ${nextInSet.title}` : ' · the last one'}
           </span>
           {nextInSet && ended && !running && (
             <button className="btn small primary" onClick={() => playSong(nextInSet)} data-pedal="next" title="The next pedal">
-              ▶ Load {nextInSet.title}
+              <Icon name="play" /> Load {nextInSet.title}
             </button>
           )}
           {nextInSet && !(ended && !running) && (
@@ -1300,7 +1307,7 @@ export function JamMode({ view = 'jam', active = true, suspend = false }: { view
           <div className="solo-now">
             <span className="label">Solo now</span>
             <span className="solo-name">
-              {INSTRUMENTS[soloist.instrument].icon} {soloist.name}
+              <InstrumentIcon of={soloist.instrument} /> {soloist.name}
             </span>
             {rotation > 0 && nextSoloist && nextSoloist.id !== soloist.id && (
               <span className="tones">
@@ -1436,7 +1443,7 @@ function SongRunCard({ end, s, timing, onClose }: { end: SongRunEnd; s: JamSumma
     <section className="jam-summary" aria-label="Your run of the song">
       <header>
         <b>{end.title}</b>
-        <span className="ls-num">{end.finished ? `🏁 played to the end · ${mmss(end.totalSec)}` : `stopped${end.section ? ` in ${end.section}` : ''} at ${mmss(end.sec)} of ${mmss(end.totalSec)}`}</span>
+        <span className="ls-num">{end.finished ? <><Icon name="flag" /> played to the end · {mmss(end.totalSec)}</> : `stopped${end.section ? ` in ${end.section}` : ''} at ${mmss(end.sec)} of ${mmss(end.totalSec)}`}</span>
         <button className="btn small ghost" onClick={onClose}>
           Close
         </button>
@@ -1449,7 +1456,7 @@ function SongRunCard({ end, s, timing, onClose }: { end: SongRunEnd; s: JamSumma
         <p className="hint">Connect your guitar (top right) to hear how your notes sat against the band.</p>
       )}
       {timing?.text && <p>Timing: {timing.text}.</p>}
-      {!end.finished && end.section && <p className="hint">Stuck in {end.section}? 🔁 loops it until it sits.</p>}
+      {!end.finished && end.section && <p className="hint">Stuck in {end.section}? The loop button repeats it until it sits.</p>}
     </section>
   )
 }

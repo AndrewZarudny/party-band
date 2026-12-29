@@ -13,6 +13,7 @@ import { amdmSearchUrl, geniusSongUrl } from '../music/lyricsLinks'
 import { TabPicker } from './TabPicker'
 import type { UgSheet, UgVersion } from '../../server/ultimateGuitar'
 import { ChordName } from '../components/ChordName'
+import { Icon } from '../components/Icon'
 
 /** "Play a song": AI sets up the jam with the song's key, tempo and form (host only). */
 export function SongSetupBar({
@@ -80,20 +81,20 @@ export function SongSetupBar({
           {!busy && costTag(status, status?.estimates['song-setup'] ?? 0.02) && <span className="cost-tag">{costTag(status, status?.estimates['song-setup'] ?? 0.02)}</span>}
         </button>
         <button type="button" className="btn small" onClick={() => setTabOpen(true)} title="Sections, chords, strum and words from a Guitar Pro tab you downloaded (free)">
-          🎼 From a tab
+          <Icon name="tab" /> From a tab
         </button>
         {song && (
           <span className="playing">
-            🎵 <b>{song.title}</b> – {song.artist}
+            <Icon name="music" /> <b>{song.title}</b> – {song.artist}
             <button type="button" className="btn small" onClick={() => setPreview({ song })} title="Section lengths and order">
-              ✎ Form
+              <Icon name="pencil" /> Form
             </button>
             <button type="button" className="btn small" onClick={() => setLyricsOpen(true)} title="Words for the singer's screen">
-              🎤 Lyrics{song.lyrics?.some(Boolean) ? ' ✓' : ''}
+              <Icon name="mic" /> Lyrics{song.lyrics?.some(Boolean) ? ' ✓' : ''}
             </button>
             {onFullSong && (
               <button type="button" className={`btn small${fullSongOn ? ' on' : ''}`} aria-pressed={fullSongOn} onClick={onFullSong} title="The whole song on the right: chords and words">
-                📄 Full song
+                <Icon name="page" /> Full song
               </button>
             )}
             <KeyShift song={song} onUpdate={onUpdate} />
@@ -105,7 +106,7 @@ export function SongSetupBar({
       </form>
       {song && singers.length > 0 && !song.lyrics?.some(Boolean) && !lyricsOpen && (
         <div className="lyrics-prompt">
-          🎤 {singers.join(', ')} {singers.length > 1 ? 'have' : 'has'} a one-tap link to the {song.title} lyrics page, with section cues in Fretwise. For words inside the
+          <Icon name="mic" /> {singers.join(', ')} {singers.length > 1 ? 'have' : 'has'} a one-tap link to the {song.title} lyrics page, with section cues in Fretwise. For words inside the
           app, timed to each section, paste them once:
           <button className="btn small" onClick={() => setLyricsOpen(true)}>
             Add lyrics (optional)
@@ -199,7 +200,7 @@ export function SongSetupBar({
                 setPreview(null)
               }}
             >
-              ▶ Play from the start
+              <Icon name="play" /> Play from the start
             </button>
             {preview.cost && <span className="hint cost-line">{describeCost(preview.cost)}</span>}
           </div>
@@ -301,7 +302,7 @@ function LyricsEditor({ song, onClose, onSave }: { song: SongSetup; onClose: () 
   return (
     <div className="panel-backdrop center" onClick={onClose}>
       <div className="dialog lyrics-dialog" onClick={(e) => e.stopPropagation()}>
-        <h2>🎤 Lyrics for {song.title}</h2>
+        <h2><Icon name="mic" /> Lyrics for {song.title}</h2>
         <p className="hint">
           Paste the words from your songbook or the lyrics site you use. Headings like <code>[Verse 1]</code>, <code>[Chorus]</code> put each part in the right
           place; without them, paragraphs fill the sung sections in order. A chorus written once is reused for every chorus. Copied from a chord site (AmDm,
@@ -309,10 +310,10 @@ function LyricsEditor({ song, onClose, onSave }: { song: SongSetup; onClose: () 
         </p>
         <div className="row">
           <a className="btn small" href={geniusSongUrl(song.title, song.artist)} target="_blank" rel="noreferrer">
-            🔎 Genius
+            <Icon name="search" /> Genius
           </a>
           <button className="btn small primary" disabled={ugBusy} onClick={() => void loadUg()} title="The words with the chords over them, from the best-rated Chords version on Ultimate Guitar">
-            {ugBusy ? 'Reading Ultimate Guitar…' : '🎸 Chords from Ultimate Guitar'}
+            {ugBusy ? 'Reading Ultimate Guitar…' : <><Icon name="guitar" /> Chords from Ultimate Guitar</>}
           </button>
           <a className="btn small" href={amdmSearchUrl(song.title, song.artist)} target="_blank" rel="noreferrer">
             AmDm
@@ -333,10 +334,10 @@ function LyricsEditor({ song, onClose, onSave }: { song: SongSetup; onClose: () 
                 .catch(() => {})
             }
           >
-            📋 Paste
+            <Icon name="clipboard" /> Paste
           </button>
           <button className="btn small" disabled={arranging || !text.trim()} onClick={() => void arrange()} title="AI maps your text onto the song's sections (it returns line numbers only)">
-            {arranging ? 'Arranging…' : '✨ Arrange with AI'}
+            {arranging ? 'Arranging…' : <><Icon name="sparkles" /> Arrange with AI</>}
             {!arranging && costTag(aiStatus, aiStatus?.estimates['lyrics-arrange'] ?? 0.002) && <span className="cost-tag">{costTag(aiStatus, aiStatus?.estimates['lyrics-arrange'] ?? 0.002)}</span>}
           </button>
         </div>
@@ -387,14 +388,14 @@ function LyricsEditor({ song, onClose, onSave }: { song: SongSetup; onClose: () 
               <span className="label">
                 {i + 1}. {name}
               </span>{' '}
-              {blocks[i] ? (sungLines(blocks[i])[0] ?? '🎸 chords only') : solos.has(name) ? '(solo)' : '—'}
+              {blocks[i] ? (sungLines(blocks[i])[0] ?? <><Icon name="guitar" /> chords only</>) : solos.has(name) ? '(solo)' : '—'}
             </div>
           ))}
         </div>
         {hasChords && (
           <label className="lyrics-check">
             <input type="checkbox" checked={playChords} onChange={(e) => setPlayChords(e.target.checked)} />
-            🎸 The band plays these chords (instead of the ones it has now), each where it stands over the words
+            <Icon name="guitar" /> The band plays these chords (instead of the ones it has now), each where it stands over the words
           </label>
         )}
         {hasChords && (

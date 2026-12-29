@@ -6,6 +6,7 @@ import type { SelectResult } from '../tone3000/client'
 import { ToneBuilder } from './ToneBuilder'
 import { BandSoundSection } from './BandSound'
 import { midiName } from '../music/theory'
+import { Icon } from './Icon'
 
 const DEVICE_KEY = 'audio-devices'
 
@@ -32,7 +33,7 @@ export function AudioStatus({ onOpen }: { onOpen: () => void }) {
         </>
       )}
       <button className={`btn tone-btn ${e.running ? '' : 'primary'}`} onClick={onOpen} title={e.running ? `Tone: ${e.tone.name}` : undefined}>
-        <span className="tone-btn-label">{e.running ? `🎸 ${e.tone.name}` : '🎸 Connect guitar'}</span>
+        <span className="tone-btn-label">{e.running ? <><Icon name="guitar" /> {e.tone.name}</> : <><Icon name="guitar" /> Connect guitar</>}</span>
       </button>
     </div>
   )

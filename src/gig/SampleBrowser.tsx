@@ -10,6 +10,7 @@ import { PAD_KEYS, getPreviewVolume, loadPadFile, onPreview, previewSound, setPa
 import type { PadMeta } from './pads'
 import { deleteSample, isSampleId, isVoiceId, refreshSamples, searchSamples, useSamples } from './samples'
 import type { SavedSample } from './samples'
+import { Icon } from '../components/Icon'
 
 type Group = SoundFilter | 'My loops'
 const GROUPS: Group[] = ['All', 'Favorites', 'My loops', 'Vocal pack', 'Vocals', 'Ambient', 'Christmas', 'Sci-fi', 'Jazz', 'Blues', 'Alt rock', 'Pop', 'Party', 'FX', 'Drums']
@@ -237,7 +238,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
                   void previewSound(s.id, meta.pitch ?? 0)
                 }}
               >
-                {playing === s.id ? '■' : '▶'}
+                {playing === s.id ? <Icon name="stop" /> : <Icon name="play" />}
               </button>
               <button
                 className={`gig-browser-star ${favs.includes(s.id) ? 'on' : ''}`}
@@ -270,7 +271,7 @@ export function SampleBrowser({ pad, meta, onClose }: { pad: number; meta: PadMe
                     }}
                     onBlur={() => setConfirmDel(null)}
                   >
-                    {confirmDel === s.id ? 'Delete?' : '🗑'}
+                    {confirmDel === s.id ? 'Delete?' : <Icon name="trash" />}
                   </button>
                 )}
               </span>

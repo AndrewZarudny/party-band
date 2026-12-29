@@ -30,20 +30,22 @@ import type { ThemeId } from '../gig/themes'
 import { VoiceCard } from '../gig/VoiceCard'
 import { stopTake, stopTakes, toggleTake } from '../gig/voiceTakes'
 import '../gig/gig.css'
+import { Icon } from '../components/Icon'
+import type { IconName } from '../components/Icon'
 
 const TRACK_KEYS = ['q', 'w', 'e', 'r']
 const TRACK_COLORS = ['#d0a85c', '#5fbca5', '#86a8e8', '#c88ec8']
 
 
 /** The big button's words: what pressing it does now, and a second line on how it stops. */
-function trackLabel(t: TrackView, first: boolean, lp: ReturnType<typeof useGigLoop>, now: number, key: string): { main: string; sub?: string } {
+function trackLabel(t: TrackView, first: boolean, lp: ReturnType<typeof useGigLoop>, now: number, key: string): { main: string; icon?: IconName; sub?: string } {
   if (t.armed) return { main: 'Waiting for the top', sub: 'starts at the loop\'s next turn' }
   const k = key.toUpperCase()
   switch (t.state) {
     case 'idle':
-      return { main: '● Record', sub: `click or ${k}` }
+      return { icon: 'record', main: 'Record', sub: `click or ${k}` }
     case 'recording': {
-      if (first && lp.mode === 'free') return { main: '■ Stop recording', sub: `click again or press ${k}: that closes the loop` }
+      if (first && lp.mode === 'free') return { icon: 'stop', main: 'Stop recording', sub: `click again or press ${k}: that closes the loop` }
       // Bars mode, or a track after the first: it stops by itself at the loop's end.
       if (lp.origin !== null && lp.loopSec > 0) {
         const into = (((now - lp.origin) % lp.loopSec) + lp.loopSec) % lp.loopSec
@@ -58,9 +60,9 @@ function trackLabel(t: TrackView, first: boolean, lp: ReturnType<typeof useGigLo
     case 'playing':
       return { main: '＋ Overdub', sub: `click or ${k} to add a layer` }
     case 'overdubbing':
-      return { main: '■ Stop overdub', sub: `click again or press ${k}` }
+      return { icon: 'stop', main: 'Stop overdub', sub: `click again or press ${k}` }
     case 'stopped':
-      return { main: '▶ Play', sub: `click or ${k}` }
+      return { icon: 'play', main: 'Play', sub: `click or ${k}` }
   }
 }
 
@@ -122,7 +124,7 @@ const secs = (t: number) => `${t.toFixed(1)} s`
 /** Where the loop is: a big running timer for the looper. */
 function LoopClock({ lp, now }: { lp: ReturnType<typeof useGigLoop>; now: number }) {
   if (lp.countIn !== null) return <div className="gig-clock count">Count-in {lp.countIn}</div>
-  if (lp.recStart !== null) return <div className="gig-clock rec">● {secs(Math.max(0, now - lp.recStart))}</div>
+  if (lp.recStart !== null) return <div className="gig-clock rec"><Icon name="record" /> {secs(Math.max(0, now - lp.recStart))}</div>
   if (!lp.loopSec || lp.origin === null) return <div className="gig-clock idle">0.0 s</div>
   const pos = lp.playing ? (((now - lp.origin) % lp.loopSec) + lp.loopSec) % lp.loopSec : 0
   if (lp.mode === 'bars') {
@@ -153,7 +155,7 @@ function TrackProgress({ t, first, lp, now }: { t: TrackView; first: boolean; lp
           <div />
         </div>
         <div className="gig-progress-time">
-          <span>● {secs(Math.max(0, now - lp.recStart))}</span>
+          <span><Icon name="record" /> {secs(Math.max(0, now - lp.recStart))}</span>
           <span>press again to close</span>
         </div>
       </div>
@@ -365,18 +367,18 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             </>
           ) : (
             <button className="btn primary" onClick={onConnect}>
-              🎸 Connect your guitar
+              <Icon name="guitar" /> Connect your guitar
             </button>
           )}
         </div>
         <div className="gig-set">
           {rec.on ? (
             <button className="btn gig-rec on" onClick={() => void stopSet()}>
-              ■ Stop recording · {clock(rec.sec)}
+              <Icon name="stop" /> Stop recording · {clock(rec.sec)}
             </button>
           ) : (
             <button className="btn gig-rec" onClick={() => void startSet()} title="Records guitar, loops and pads together as a 24-bit WAV">
-              ● Record the set
+              <Icon name="record" /> Record the set
             </button>
           )}
           {rec.last && !rec.on && (
@@ -396,7 +398,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             <div className="gig-head">
               <h3>Tone</h3>
               <button className={`btn small ${e.frozen ? 'primary' : ''}`} aria-pressed={e.frozen} title="Hold what's ringing as an endless pad (key F)" onClick={() => engine.setFreeze(!e.frozen)}>
-                {e.frozen ? '❄ Frozen' : '❄ Freeze'} <kbd>F</kbd>
+                {e.frozen ? <><Icon name="freeze" /> Frozen</> : <><Icon name="freeze" /> Freeze</>} <kbd>F</kbd>
               </button>
               <button className="btn small ghost" onClick={() => window.dispatchEvent(new CustomEvent('fretwise-open-tab', { detail: 'tone' }))}>
                 Edit in Tone builder
@@ -450,7 +452,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                   Click (metronome)
                 </label>
                 <button className="btn gig-play" data-pedal="next" disabled={!lp.loopSec} onClick={togglePlay}>
-                  {lp.playing ? '■ Stop all' : '▶ Play all'} <kbd>Space</kbd>
+                  {lp.playing ? <><Icon name="stop" /> Stop all</> : <><Icon name="play" /> Play all</>} <kbd>Space</kbd>
                 </button>
                 <button className="btn small ghost" disabled={!hasLoop} onClick={clearAll}>
                   Clear all
@@ -462,7 +464,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             {meters.silent.some(Boolean) && (
               <p className="hint gig-err">
                 {meters.silent.some((s, i) => s && lp.tracks[i].source === 'guitar')
-                  ? 'A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open 🎸 Connect guitar and pick Input 2 / inst), then clear the track and record again.'
+                  ? 'A track is playing but it recorded silence. Check the Guitar meter at the top moves when you play (if not, open the guitar button at the top right and pick Input 2 / inst), then clear the track and record again.'
                   : 'A voice track is playing but it recorded silence. Check the Voice meter under the tracks moves when you sing (if not, pick another mic), then clear the track and record again.'}
               </p>
             )}
@@ -479,7 +481,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
             </p>
             {lp.trimNote && (
               <p className="hint gig-trim">
-                ✂ {lp.trimNote}{' '}
+                <Icon name="scissors" /> {lp.trimNote}{' '}
                 {canUndoTrim() && lp.tracks.filter((t) => t.state !== 'idle').length === 1 && (
                   <button className="btn small ghost" onClick={undoTrim}>
                     Undo trim
@@ -510,7 +512,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                             setTrackSource(i, s)
                           }}
                         >
-                          {s === 'guitar' ? '🎸 Guitar' : '🎤 Voice'}
+                          {s === 'guitar' ? <><Icon name="guitar" /> Guitar</> : <><Icon name="mic" /> Voice</>}
                         </button>
                       ))}
                     </div>
@@ -535,7 +537,9 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                             const l = trackLabel(t, i === firstIdx, lp, now, TRACK_KEYS[i])
                             return (
                               <span className="gig-main-label">
-                                {l.main}
+                                <span>
+                                  {l.icon && <Icon name={l.icon} />} {l.main}
+                                </span>
                                 {l.sub && <span className="gig-main-sub">{l.sub}</span>}
                               </span>
                             )
@@ -743,7 +747,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 </div>
                 <div className="gig-edit-row">
                   <button className={`btn ${pads.recording === editing ? 'gig-rec on' : ''}`} onClick={() => void recordPad(editing)}>
-                    {pads.recording === editing ? `■ Stop (${pads.recSec.toFixed(1)} s)` : '● Record from guitar'}
+                    {pads.recording === editing ? <><Icon name="stop" /> Stop ({pads.recSec.toFixed(1)} s)</> : <><Icon name="record" /> Record from guitar</>}
                   </button>
                   <button className="btn" onClick={() => fileIn.current?.click()}>
                     Load a sound file…
@@ -766,7 +770,7 @@ export function GigMode({ onConnect }: { onConnect: () => void }) {
                 <div className="gig-edit-row">
                   <span className="gig-label">Sound: {ed.sound ? soundName(ed.sound) : ed.user ? 'your own' : 'none'}</span>
                   <button className="btn" onClick={() => setBrowsing(editing)}>
-                    🔎 Browse sounds…
+                    <Icon name="search" /> Browse sounds…
                   </button>
                 </div>
                 <div className="gig-edit-row">

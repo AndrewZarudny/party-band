@@ -3,6 +3,7 @@ import { engine } from '../audio/engine'
 import { useEngineState, useLevel, usePitch } from '../audio/hooks'
 import { freqToMidiFloat, midiName, midiToFreq, noteName } from '../music/theory'
 import { TUNINGS, describeTuning, getSongTuning, onSongTuning, tuningLabel } from '../music/tunings'
+import { Icon } from '../components/Icon'
 
 function savedChoice() {
   try {
@@ -10,6 +11,15 @@ function savedChoice() {
   } catch {
     return 'song'
   }
+}
+
+/** Part of the dial's edge, between two angles in degrees (0 is straight up). */
+function arc(from: number, to: number): string {
+  const at = (deg: number) => {
+    const rad = ((deg - 90) * Math.PI) / 180
+    return `${(150 + 138 * Math.cos(rad)).toFixed(2)} ${(165 + 138 * Math.sin(rad)).toFixed(2)}`
+  }
+  return `M${at(from)}A138 138 0 0 1 ${at(to)}`
 }
 
 export function TunerMode({ onConnect }: { onConnect: () => void }) {
@@ -69,26 +79,14 @@ export function TunerMode({ onConnect }: { onConnect: () => void }) {
     </select>
   )
 
-  if (!e.running) {
-    return (
-      <div className="tuner-mode">
-        <div className="tuner-empty">
-          <h2>Tuner</h2>
-          {picker}
-          <p className="hint">Connect your guitar to tune.</p>
-          <button className="btn primary" onClick={onConnect}>
-            🎸 Connect guitar
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="tuner-mode">
       {picker}
-      <div className={`tuner-dial ${inTune ? 'in' : ''}`}>
-        <svg viewBox="0 0 300 180">
+      <div className={`tuner-dial ${inTune ? 'in' : ''} ${pitch ? '' : 'idle'}`}>
+        <svg viewBox="0 0 300 180" aria-hidden="true">
+          {/* The arc, with the in-tune zone in the middle. */}
+          <path d={arc(-60, 60)} className="arc" />
+          <path d={arc(-4, 4)} className="arc zone" />
           {Array.from({ length: 21 }, (_, i) => {
             const a = ((i - 10) / 10) * 60
             const r1 = 130
@@ -111,15 +109,19 @@ export function TunerMode({ onConnect }: { onConnect: () => void }) {
           <text x={260} y={170} className="tick-label" textAnchor="end">
             +50
           </text>
-          {pitch && <line x1={150} y1={165} x2={150} y2={45} className="needle" transform={`rotate(${angle} 150 165)`} />}
+          <line x1={150} y1={165} x2={150} y2={45} className="needle" style={{ transform: `rotate(${pitch ? angle : -60}deg)` }} />
           <circle cx={150} cy={165} r={6} className="hub" />
         </svg>
-        <div className="tuner-big">
-          {pitch ? (showStringMode && target !== null ? noteName(target, true) : noteName(pitch.midi, true)) : '—'}
+        <div className="tuner-big" hidden={!e.running}>
+          {pitch ? (showStringMode && target !== null ? noteName(target, true) : noteName(pitch.midi, true)) : '–'}
           <small>{pitch ? (showStringMode && target !== null ? midiName(target) : midiName(pitch.midi)) : ''}</small>
         </div>
         <div className="tuner-read">
-          {pitch ? (
+          {!e.running ? (
+            <button className="btn primary big" onClick={onConnect}>
+              <Icon name="guitar" /> Connect guitar
+            </button>
+          ) : pitch ? (
             <>
               {inTune ? 'In tune ✓' : cents < 0 ? `${-cents}¢ flat: tune up` : `${cents}¢ sharp: tune down`}
               <span className="hz">
@@ -133,13 +135,14 @@ export function TunerMode({ onConnect }: { onConnect: () => void }) {
       </div>
       <div className="tuner-strings">
         {tuning.map((m, i) => (
-          <div key={m} className={`ts ${i === stringIdx && showStringMode ? (inTune ? 'in' : 'active') : ''}`}>
+          <div key={i} className={`ts ${i === stringIdx && showStringMode ? (inTune ? 'in' : 'active') : ''}`}>
+            <i className="ts-string" style={{ height: `${4 - i * 0.55}px` }} />
             <b>{noteName(m, true)}</b>
             <span>{midiName(m)}</span>
           </div>
         ))}
       </div>
-      <p className="hint">The amp is muted while you tune. Pluck one string at a time and let it ring.</p>
+      <p className="hint">{e.running ? 'The amp is muted while you tune. Pluck one string at a time and let it ring.' : 'Connect your guitar, then pluck one string at a time and let it ring.'}</p>
     </div>
   )
 }

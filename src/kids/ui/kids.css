@@ -165,7 +165,8 @@
   margin: 3vh auto 24px;
   padding: 28px;
   border-radius: 30px;
-  background: rgb(0 0 0 / 0.28);
+  /* Solid, so no star lands between the words. */
+  background: #1a1240;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { RecordingEntry } from '../music/library'
+import { Icon } from '../components/Icon'
 
 /** The song's original recording (the user's own file): add it, play along, line up the beat. */
 export function RecordingBar(props: {
@@ -24,7 +25,7 @@ export function RecordingBar(props: {
       <div className="recording-bar">
         <span className="label">Original recording</span>
         <label className="btn small">
-          {busy ? 'Finding the beat…' : '🎧 Add your copy of the song (MP3/M4A)'}
+          {busy ? 'Finding the beat…' : <><Icon name="headphones" /> Add your copy of the song (MP3/M4A)</>}
           <input
             type="file"
             accept="audio/*"
@@ -39,9 +40,9 @@ export function RecordingBar(props: {
           />
         </label>
         <button className="btn small" disabled title="Add the recording first">
-          🔬 Analyse
+          <Icon name="analyse" /> Analyse
         </button>
-        <span className="hint">Add the recording first: then 🔬 Analyse and 🤖 Auto-sync of the words work on it. The band plays along with the record.</span>
+        <span className="hint">Add the recording first: then Analyse and Auto-sync of the words work on it. The band plays along with the record.</span>
       </div>
     )
   return (
@@ -71,13 +72,13 @@ export function RecordingBar(props: {
       )}
       <span className="rec-volume" title="The record's volume (changes live while it plays)">
         <button className="icon-btn" onClick={() => props.onMute(!props.muted)} title={props.muted ? 'Unmute the record' : 'Mute the record'}>
-          {props.muted || props.volume === 0 ? '🔇' : props.volume < 0.5 ? '🔉' : '🔊'}
+          {props.muted || props.volume === 0 ? <Icon name="mute" /> : props.volume < 0.5 ? <Icon name="volume" /> : <Icon name="volume" />}
         </button>
         <input type="range" min={0} max={100} value={props.muted ? 0 : Math.round(props.volume * 100)} onChange={(e) => props.onVolume(Number(e.target.value) / 100)} aria-label="Record volume" />
         <span className="hint">{props.muted ? 'muted' : `${Math.round(props.volume * 100)}%`}</span>
       </span>
       <button className="btn small" disabled={props.analysing} onClick={props.onAnalyse} title="Find the song's sections, bar lines and chords in the recording">
-        {props.analysing ? 'Analysing…' : '🔬 Analyse'}
+        {props.analysing ? 'Analysing…' : <><Icon name="analyse" /> Analyse</>}
       </button>
       <button className="link" onClick={props.onRemove}>
         remove

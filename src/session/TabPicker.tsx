@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SongSetup } from '../music/songForm'
 import type { TabInfo } from '../music/tabImport'
 import { songFromTab } from '../music/tabImport'
+import { Icon } from '../components/Icon'
 
 const when = (t: number) => new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' })
 
@@ -43,7 +44,7 @@ export function TabPicker({ onUse, onClose }: { onUse: (s: SongSetup) => void; o
       <div className="dialog tab-picker" onClick={(e) => e.stopPropagation()}>
         {!result ? (
           <>
-            <h2>🎼 Set up a song from a tab</h2>
+            <h2><Icon name="tab" /> Set up a song from a tab</h2>
             <p className="hint">
               Pick a Guitar Pro tab you downloaded. The song gets the tab's own sections and bar counts, tempo, chords, the rhythm guitar's strum, and the words in time when
               the tab has a vocal part. Nothing leaves this Mac and there's no AI cost.
@@ -108,10 +109,10 @@ function TabPreview({ song, info, onBack, onUse }: { song: SongSetup; info: TabI
       </p>
       <p className="tab-words">
         {info.words
-          ? `🎤 ${info.words} words with their timing from "${info.vocalTrack}": the singer's screen follows them word by word.`
+          ? <><Icon name="mic" /> {info.words} words with their timing from "{info.vocalTrack}": the singer's screen follows them word by word.</>
           : info.phrases
-            ? `🎤 "${info.vocalTrack}" has the vocal melody (${info.phrases} phrases) but no words: add the words with 🎤 Lyrics and each line lands on its phrase.`
-            : '🎤 No vocal part in this tab: add the words with 🎤 Lyrics and tap-sync them once.'}
+            ? <><Icon name="mic" /> "{info.vocalTrack}" has the vocal melody ({info.phrases} phrases) but no words: add the words with Lyrics and each line lands on its phrase.</>
+            : <><Icon name="mic" /> No vocal part in this tab: add the words with Lyrics and tap-sync them once.</>}
       </p>
       <div className="an-sections">
         {song.form.map((name, i) => {
@@ -136,7 +137,7 @@ function TabPreview({ song, info, onBack, onUse }: { song: SongSetup; info: TabI
       </div>
       <div className="row">
         <button className="btn primary" onClick={onUse}>
-          ▶ Use this song
+          <Icon name="play" /> Use this song
         </button>
         <button className="btn" onClick={onBack}>
           ← Other tab

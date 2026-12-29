@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { ChordDiagram } from './PartViews'
 import { holdChord, splitChords } from '../music/chordNames'
 import { strum } from '../audio/strum'
+import { Icon } from './Icon'
 
 // ---- The one card ---------------------------------------------------------------------------
 
@@ -83,7 +84,7 @@ export function ChordCard() {
         1 index … 4 pinky · × skip · ○ open
       </p>
       <button type="button" className="btn small chord-card-play" onClick={hear} onFocus={keep}>
-        ▶ Hear it
+        <Icon name="play" /> Hear it
       </button>
     </div>,
     document.body,

@@ -77,7 +77,6 @@
 .gig-edit-vol { display: inline-flex; align-items: center; gap: 6px; }
 .gig-mix { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 18px; }
 .gig-mix label { display: inline-flex; align-items: center; gap: 8px; }
-.gig-mix input[type='range'] { accent-color: var(--accent); }
 .gig-foot { text-align: center; }
 
 @keyframes gig-blink { 50% { opacity: 0.55; } }
@@ -249,14 +248,19 @@
 /* The looper's drum beat row */
 .gig-beat { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; }
 .gig-beat-label { color: var(--muted); font-size: 0.85rem; }
-.gig-beat select { padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-beat select { padding: 5px 24px 5px 8px; background-color: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .gig-beat-vol { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
 .gig-beat-vol input { width: 90px; }
 .gig-beat .hint { margin: 0; }
 
 /* ---- Theme looks: each theme recolours the whole tab (panels, lines, accents, pads) and has a sky behind it.
    The sky is a still gradient; the moving effect (GigFx) draws over it and has its own off switch. ---- */
-.gig { position: relative; z-index: 0; color-scheme: dark; color: var(--text); }
+.gig {
+  position: relative; z-index: 0; color-scheme: dark; color: var(--text);
+  /* Dark in both app themes, so its buttons and sliders take the dark set's edges. */
+  --root-text: #e58a7c; --oxblood: #b5584a; --oxblood-rgb: 181 88 74;
+  --sheen: inset 0 1px 0 rgb(255 255 255 / 0.07); --track: rgb(255 255 255 / 0.2);
+}
 .gig-sky { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
 
 /* Ambient: night sea and aurora. Soft teal and violet, rounded, calm. */
@@ -415,7 +419,7 @@
 .gig-voice-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .gig-voice-title { font-weight: 700; }
 .gig-voice-meter { width: 160px; }
-.gig-voice select { max-width: 240px; padding: 5px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.gig-voice select { max-width: 240px; padding: 5px 24px 5px 8px; background-color: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .gig-voice-range { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .gig-voice-range input { width: 90px; }
 .gig-takes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }

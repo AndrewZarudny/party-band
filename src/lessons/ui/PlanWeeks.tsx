@@ -6,6 +6,7 @@ import { loadStats } from '../../skills/store'
 import type { CheckState } from '../weeks'
 import { PLAN_WEEKS, pace, planWeek } from '../weeks'
 import './metrics.css'
+import { Icon } from '../../components/Icon'
 
 const CHIP: Record<CheckState, string> = { met: 'Met', partial: 'Getting there', open: 'Not yet' }
 
@@ -54,7 +55,7 @@ export function PlanWeeks({ progress: p, onBack, onOpen }: { progress: Progress;
               <p>{w.focus}</p>
               <p className="mt-video">
                 <a href={`https://www.youtube.com/watch?v=${w.video.id}`} target="_blank" rel="noreferrer">
-                  ▶ See it played: {w.video.title}
+                  <Icon name="play" /> See it played: {w.video.title}
                 </a>
                 <span className="ls-muted"> · {w.video.by}</span>
               </p>

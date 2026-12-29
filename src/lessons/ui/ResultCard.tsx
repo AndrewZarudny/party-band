@@ -18,6 +18,7 @@ import { RestTimer } from './RestTimer'
 import { playBar, replayFor } from '../barReplay'
 import type { Chart } from '../types'
 import './timing.css'
+import { Icon } from '../../components/Icon'
 
 const COUNT_ORDER: Verdict[] = ['perfect', 'good', 'early', 'late', 'miss', 'wrong', 'clean-stop', 'ringing']
 const METRIC_NAME: Record<ImprovMetric, string> = {
@@ -571,7 +572,7 @@ function HearBar({ lesson, chart, bar }: { lesson: Lesson; chart: Chart; bar: nu
         })
       }}
     >
-      {busy ? `Playing bar ${bar + 1}: you, then as written…` : `▶ Hear bar ${bar + 1}: you, then as written`}
+      {busy ? `Playing bar ${bar + 1}: you, then as written…` : <><Icon name="play" /> Hear bar {bar + 1}: you, then as written</>}
     </button>
   )
 }

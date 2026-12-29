@@ -3,14 +3,14 @@
 .tl kbd { font: 600 0.7rem/1 ui-monospace, Menlo, monospace; padding: 2px 5px; border: 1px solid currentColor; border-radius: 4px; opacity: 0.7; }
 .tl-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tl-gap { flex: 1; }
-.tl input:not([type='range']):not([type='checkbox']), .tl select { padding: 5px 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
-.tl input[type='range'], .tl input[type='checkbox'] { accent-color: var(--accent); }
+.tl input:not([type='range']):not([type='checkbox']), .tl select { padding: 5px 8px; background-color: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+.tl select { padding-right: 24px; }
 .tl-name { width: 200px; font-weight: 600; }
 .tl-field, .tl-slide { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-ui); color: var(--muted); }
 .tl-field input[type='text'], .tl-field input[type='number'] { width: 64px; }
 .tl .gig-bpm { display: inline-flex; }
 .tl .gig-bpm input { border-radius: 6px 0 0 6px; }
-.tl .gig-bpm select { width: 26px; padding: 0 2px; border-left: 0; border-radius: 0 6px 6px 0; }
+.tl .gig-bpm select { width: 26px; padding: 0 2px; background-image: none; border-left: 0; border-radius: 0 6px 6px 0; }
 .tl-slide input { width: 90px; }
 .tl-slide span { min-width: 3.2em; font-variant-numeric: tabular-nums; }
 .tl-play { min-width: 130px; }
@@ -47,7 +47,7 @@
 .tl-section.c4 { --sc: #e0a196; }
 .tl-section.c5 { --sc: #b9d19b; }
 .tl-addsec { position: absolute; top: 3px; }
-.tl-addsec select { width: 108px; padding: 3px 6px !important; font-size: 0.8rem; }
+.tl-addsec select { width: 108px; padding: 3px 22px 3px 6px !important; font-size: 0.8rem; }
 
 .tl-lanes { position: relative; background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: var(--bar) 100%; }
 .tl-lanes.beats { background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--text-rgb) / 0.06) 1px, transparent 1px); background-size: var(--bar) 100%, var(--beat) 100%; }

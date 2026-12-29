@@ -6,6 +6,7 @@ import type { T3kModel } from '../tone3000/client'
 import { captureKindFor, downloadModel, getClientId, getTone, listModels, loadToneInPopup } from '../tone3000/client'
 import type { Cost } from '../aiCost'
 import { costTag, describeCost, usd, useAiStatus } from '../aiCost'
+import { Icon } from './Icon'
 
 interface Match {
   toneId: string
@@ -176,7 +177,7 @@ export function OriginalTone({ onReady, needKey }: { onReady: (name: string) => 
       {song && !lookup && (
         <>
           <button className="btn primary" disabled={!!busy} onClick={() => void find()}>
-            ✨ Get original tone for “{song.title}”
+            <Icon name="sparkles" /> Get original tone for “{song.title}”
             {costTag(status, status?.estimates['original-tone'] ?? 0) && <span className="cost-tag">{costTag(status, status?.estimates['original-tone'] ?? 0)}</span>}
           </button>
           {status?.ai && (

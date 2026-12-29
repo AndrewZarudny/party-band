@@ -9,6 +9,7 @@ import { SongProgress } from '../components/SongProgress'
 import { songSegments } from '../music/songForm'
 import { lyricTimeline } from '../music/lyrics'
 import { ChordList } from '../components/ChordName'
+import { Icon, InstrumentIcon } from '../components/Icon'
 
 const memberKey = (code: string) => `session-member:${code}`
 
@@ -132,7 +133,7 @@ export function ParticipantView({ code }: { code: string }) {
         <div className="instrument-pick">
           {(Object.keys(INSTRUMENTS) as Instrument[]).map((i) => (
             <button key={i} className={`seg big ${instrument === i ? 'on' : ''}`} onClick={() => setInstrument(i)}>
-              {INSTRUMENTS[i].icon} {INSTRUMENTS[i].label}
+              <InstrumentIcon of={i} /> {INSTRUMENTS[i].label}
             </button>
           ))}
         </div>
@@ -169,9 +170,9 @@ export function ParticipantView({ code }: { code: string }) {
       <header className="p-head">
         <span className="brand">Fretwise</span>
         <span className="p-me">
-          {INSTRUMENTS[me.instrument].icon} {me.name}
+          <InstrumentIcon of={me.instrument} /> {me.name}
         </span>
-        <span className={`p-status ${status}`}>{status === 'live' ? `● ${code}` : 'reconnecting…'}</span>
+        <span className={`p-status ${status}`}>{status === 'live' ? <><Icon name="record" /> {code}</> : 'reconnecting…'}</span>
         <button
           className="link"
           onClick={() => {
@@ -193,7 +194,7 @@ export function ParticipantView({ code }: { code: string }) {
           )}
           {state.songTitle && (
             <div className="p-section">
-              <span>🎵 {state.songTitle}</span>
+              <span><Icon name="music" /> {state.songTitle}</span>
               {t.section && (
                 <b>
                   {t.section}
@@ -219,17 +220,17 @@ export function ParticipantView({ code }: { code: string }) {
           </div>
           {!state.running && !t.ended && <p className="hint p-wait">Waiting for {state.hostName} to start · <ChordList symbols={state.chords} />
             </p>}
-          {t.ended && <p className="p-ended">🏁 That's the end of {state.songTitle?.split(' – ')[0] ?? 'the song'}. Nice one!</p>}
+          {t.ended && <p className="p-ended"><Icon name="flag" /> That's the end of {state.songTitle?.split(' – ')[0] ?? 'the song'}. Nice one!</p>}
           {!t.soloist && !soloComing && state.songTitle && <div className="p-solo">Everyone plays the song</div>}
           {soloComing ? (
             <div className={`p-solo coming ${t.chordsUntilSwap <= 2 ? 'soon' : ''}`}>
-              🎤 Your solo in {t.chordsUntilSwap} chord{t.chordsUntilSwap > 1 ? 's' : ''}
+              <Icon name="mic" /> Your solo in {t.chordsUntilSwap} chord{t.chordsUntilSwap > 1 ? 's' : ''}
               {t.chordsUntilSwap <= 2 ? ': get ready!' : ` · now: ${t.soloist?.name ?? '—'}`}
             </div>
           ) : (
             t.soloist && (
               <div className={`p-solo ${iSolo ? 'mine' : ''}`}>
-                {iSolo ? '🎤 Your solo!' : `Solo: ${t.soloist.name}`}
+                {iSolo ? <><Icon name="mic" /> Your solo!</> : `Solo: ${t.soloist.name}`}
                 {t.nextSoloist && t.nextSoloist.id !== t.soloist.id && !iSolo && <small> · next: {t.nextSoloist.name} in {t.chordsUntilSwap}</small>}
                 {iSolo && t.soloLeft > 0 && <small> · {t.soloLeft} chord{t.soloLeft > 1 ? 's' : ''} left</small>}
               </div>
@@ -268,7 +269,7 @@ export function ParticipantView({ code }: { code: string }) {
             <SoloGuide chord={t.chord} next={t.next} chordIdx={t.chordIdx} scalePcs={t.scalePcs} position={state.position} flats={t.flats} />
           )}
           <p className="hint p-band">
-            Band: {members.filter((m) => m.online).map((m) => `${INSTRUMENTS[m.instrument].icon} ${m.name}`).join(' · ')} · {state.bpm} BPM · key of {t.keyName}
+            Band: {members.filter((m) => m.online).map((m) => m.name).join(' · ')} · {state.bpm} BPM · key of {t.keyName}
           </p>
         </>
       )}

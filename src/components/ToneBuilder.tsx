@@ -10,6 +10,7 @@ import type { SelectResult, T3kModel, T3kTone } from '../tone3000/client'
 import { captureKindFor, downloadModel, getClientId, licenseLabel, startSelect } from '../tone3000/client'
 import { ModelPicker, Tone3000Setup } from './ToneGear'
 import { OriginalTone } from './OriginalTone'
+import { Icon } from './Icon'
 
 function Credit({ g }: { g: GearRef }) {
   return (
@@ -229,7 +230,7 @@ export function ToneBuilder({ t3kResult, onT3kDone }: { t3kResult: SelectResult 
           <span className="label">Freeze</span>
           <div className="knobs">
             <button className={`btn small ${e.frozen ? 'primary' : ''}`} aria-pressed={e.frozen} onClick={() => engine.setFreeze(!e.frozen)} title="Hold what's ringing as an endless pad (key F in the Gig tab)">
-              {e.frozen ? '❄ Frozen' : '❄ Freeze'}
+              {e.frozen ? <><Icon name="freeze" /> Frozen</> : <><Icon name="freeze" /> Freeze</>}
             </button>
             <Knob label="Level" v={e.tone.freezeLevel ?? 8} min={0} max={10} step={0.5} set={(freezeLevel) => setTone({ freezeLevel })} />
           </div>
