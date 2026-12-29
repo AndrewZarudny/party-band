@@ -182,7 +182,7 @@ export function OriginalTone({ onReady, needKey }: { onReady: (name: string) => 
           {status?.ai && (
             <p className="hint cost-line">
               {status.via === 'claude-code'
-                ? 'Opus 5.5 through Claude Code, on your Claude subscription, + tone3000.com search'
+                ? 'Opus through Claude Code, on your Claude subscription, + tone3000.com search'
                 : `${status.models['original-tone']} + tone3000.com search · about ${usd(status.estimates['original-tone'])}, free if asked again · this month ${usd(status.monthUsd)}`}
             </p>
           )}

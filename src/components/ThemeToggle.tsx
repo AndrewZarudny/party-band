@@ -34,7 +34,7 @@ function Icon({ v }: { v: Theme }) {
 
 /** Light / dark / match device, as a small radio group for the top bar. */
 /** Must match the compact top bar media query in index.css. */
-const COMPACT = '(max-width: 1280px)'
+const COMPACT = '(max-width: 1960px)'
 
 export function ThemeToggle() {
   const [theme, setLocal] = useState<Theme>(getTheme)

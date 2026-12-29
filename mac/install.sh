@@ -54,8 +54,14 @@ if [ -e .cache/accounts.json ]; then
   copy="$backups/fretwise-account-$(date +%Y%m%d-%H%M%S).tgz"
   node scripts/export-account.mjs "$copy" >/dev/null 2>&1 || fail "Couldn't make a safety copy of your progress, so nothing was changed. Run this again; if it keeps failing, ask for help before updating."
   echo "Saved $copy"
-  # Keep the 30 newest copies.
-  ls -1t "$backups"/fretwise-account-*.tgz 2>/dev/null | tail -n +31 | while IFS= read -r old; do rm -f "$old"; done
+  # Keep the 5 newest copies always, and up to 30 while they take less than 5 GB together (loops and takes add up).
+  n=0
+  total=0
+  ls -1t "$backups"/fretwise-account-*.tgz 2>/dev/null | while IFS= read -r old; do
+    n=$((n + 1))
+    total=$((total + $(wc -c <"$old")))
+    if [ "$n" -gt 30 ] || { [ "$n" -gt 5 ] && [ "$total" -gt 5000000000 ]; }; then rm -f "$old"; fi
+  done
 else
   echo "No progress on this Mac yet: nothing to copy."
 fi

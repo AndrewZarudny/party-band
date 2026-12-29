@@ -2285,6 +2285,29 @@
 .lc-start:hover {
   border-color: var(--accent);
 }
+/* A round button until it is pointed at or focused, so it covers as little of the tab under it as it can. */
+@media (hover: hover) {
+  .lc-start {
+    gap: 0;
+    padding: 9px 11px;
+  }
+  .lc-label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: max-width 0.15s ease, margin 0.15s ease;
+  }
+  .lc-start:hover .lc-label,
+  .lc-start:focus-visible .lc-label {
+    max-width: 120px;
+    margin-left: 8px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .lc-label {
+    transition: none;
+  }
+}
 .lc-bar.on {
   width: 380px;
   background: var(--panel);

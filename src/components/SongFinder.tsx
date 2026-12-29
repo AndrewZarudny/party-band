@@ -71,7 +71,7 @@ export function SongFinder({ onClose, onPicked }: { onClose: () => void; onPicke
       {aiOn && status && (
         <p className="hint cost-line">
           {status.via === 'claude-code'
-            ? 'AI search with Opus 5.5 through Claude Code, on your Claude subscription · repeat searches are instant'
+            ? 'AI search with Opus through Claude Code, on your Claude subscription · repeat searches are instant'
             : `AI search with ${status.models['song-search']} · about ${usd(status.estimates['song-search'])} per new search, repeat searches are free · this month ${usd(status.monthUsd)}`}
         </p>
       )}
