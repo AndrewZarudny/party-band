@@ -196,13 +196,13 @@ const isTyping = (t: EventTarget | null) => {
 const THEME_ICON: Record<ThemeId, string> = { ambient: '☾ ', xmas: '🎄 ', scifi: '🚀 ', jazz: '🎷 ', blues: '🎸 ', altrock: '🤘 ', pop: '🎤 ', party: '🪩 ' }
 const FX_LABEL: Record<ThemeId, string> = {
   ambient: '✧ Aurora and lake',
-  xmas: '❄ Snow, lights and winter night',
-  scifi: '✦ Nebula, planet and grid',
-  jazz: '✧ Smoke and spotlight',
-  blues: '✧ Rain on the glass',
-  altrock: '✧ Stage beams and embers',
-  pop: '✧ Bubbles and clouds',
-  party: '✧ Lights, lasers and confetti',
+  xmas: '❄ Cabin in the snow',
+  scifi: '✦ Ringed planet and neon valley',
+  jazz: '✧ Piano in the spotlight',
+  blues: '✧ Rainy street and neon',
+  altrock: '✧ Stage, amps and beams',
+  pop: '✧ Bubbles, hearts and stars',
+  party: '✧ Mirror balls and dance floor',
 }
 
 export function GigMode({ onConnect }: { onConnect: () => void }) {

@@ -8,7 +8,7 @@ export const VERTEX = `#version 300 es
 in vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }`
 
-const COMMON = `#version 300 es
+export const COMMON = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
 uniform float uT;
@@ -53,7 +53,7 @@ float cone(vec2 p, vec2 src, vec2 dir, float w0, float spread, float fade) {
 }
 `
 
-const MAIN = `
+export const MAIN = `
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;

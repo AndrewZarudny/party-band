@@ -1,7 +1,8 @@
 // Theme effects for the Gig tab: full-window canvases drawn by workers on OffscreenCanvases, so drawing never
 // runs on the main thread.
-//  - Behind the panels, every theme has a GPU shader scene (fx/shaderWorker.ts with fx/shaders.ts). Where
-//    WebGL2 isn't there, the older 2D scene takes its place (fx/auroraWorker, spaceWorker, stageWorker).
+//  - Behind the panels, every theme has a 3D scene (fx3d/sceneWorker.ts with fx3d/scenes.ts, three.js). A
+//    computer too slow for it gets the flat shader scene (fx/shaderWorker.ts with fx/shaders.ts), and one
+//    without WebGL2 the older 2D scene (fx/auroraWorker, spaceWorker, stageWorker).
 //  - In front, Christmas keeps its snow and string of lights (fx/fxWorker.ts).
 // This side only tells the workers the window size, where the lights hang (under the app's top bar) and the
 // music's level, ten times a second.
@@ -11,10 +12,11 @@ import { gigBus } from './bus'
 import { report } from '../diag/clientLog'
 import type { ThemeId } from './themes'
 
-type Layer = 'shader' | '2d' | 'snow'
+type Layer = '3d' | 'shader' | '2d' | 'snow'
 
 // Each worker named in full, so the bundler finds it. The name tells shared workers which scene to draw.
 function makeWorker(layer: Layer, scene: ThemeId): Worker | null {
+  if (layer === '3d') return new Worker(new URL('./fx3d/sceneWorker.ts', import.meta.url), { type: 'module', name: scene })
   if (layer === 'shader') return new Worker(new URL('./fx/shaderWorker.ts', import.meta.url), { type: 'module', name: scene })
   if (layer === 'snow') return new Worker(new URL('./fx/fxWorker.ts', import.meta.url), { type: 'module' })
   if (scene === 'xmas') return null // its sky is the CSS gradient
@@ -47,22 +49,25 @@ export function GigFx({ scene }: { scene: ThemeId }) {
       cv.className = layer === 'snow' ? 'gig-fx' : 'gig-fx behind'
       // The shader draws at part resolution; the browser scales it up smoothly.
       if (layer === 'shader') cv.classList.add('soft')
+      if (layer === '3d') cv.classList.add('fade')
       host.appendChild(cv)
       const entry = { layer, worker, cv }
       live.push(entry)
-      const tag = layer === 'snow' ? 'xmas' : layer === 'shader' ? `${scene} (GPU)` : scene
+      const tag = layer === 'snow' ? 'xmas' : layer === '3d' ? `${scene} (3D)` : layer === 'shader' ? `${scene} (GPU)` : scene
       worker.onerror = (e) => report('gig-fx', `${tag} worker failed: ${e.message || 'no message'} ${e.filename ?? ''}:${e.lineno ?? ''}`)
       worker.onmessageerror = () => report('gig-fx', `${tag} worker message error`)
       worker.onmessage = (e: MessageEvent<{ type: string; n?: number; err?: string; scale?: number; px?: number }>) => {
         const d = e.data
         if (d?.type === 'drawn') report('gig-fx', `${tag}: drawing ${d.n} frames in the first 2 s${d.px ? ` at ${(d.px / 1e6).toFixed(2)} MP` : ''}`)
         else if (d?.type === 'error') report('gig-fx', `${tag} worker error: ${d.err}`)
-        else if (d?.type === 'nogl') {
-          report('gig-fx', `${scene}: no WebGL2 here, using the 2D scene`)
+        else if (d?.type === 'shown') cv.classList.add('on')
+        else if (d?.type === 'nogl' || d?.type === 'slow') {
+          const next = layer === '3d' ? 'shader' : '2d'
+          report('gig-fx', `${tag}: ${d.type === 'slow' ? 'too slow' : 'no WebGL2'} here, using the ${next} scene`)
           worker.terminate()
           cv.remove()
           live.splice(live.indexOf(entry), 1)
-          start('2d')
+          start(next)
         }
       }
       const off = cv.transferControlToOffscreen()
@@ -70,7 +75,7 @@ export function GigFx({ scene }: { scene: ThemeId }) {
       if (top >= 0) worker.postMessage({ type: 'top', y: top })
     }
 
-    start('shader')
+    start('3d')
     if (scene === 'xmas') start('snow')
 
     const place = () => {
